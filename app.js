@@ -50,3 +50,5 @@ $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del
 $('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.settings)settings={...defaults,...d.settings};if(Array.isArray(d.custom))custom=d.custom;save('ww_settings',settings);save('ww_custom',custom);loadSettings();loadCustom();toast('بیک اپ بحال ہوگیا');}catch{toast('بیک اپ فائل درست نہیں')}e.target.value='';});
 loadSettings();loadCustom();
+
+// Build marker: web assets are copied into www before Capacitor sync.
