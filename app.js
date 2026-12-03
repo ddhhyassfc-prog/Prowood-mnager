@@ -33,8 +33,8 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 function saveRates(){['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'].forEach(k=>settings[k]=Math.max(0,Number($(k).value)||0));save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');}
 function addCustom(){let name=$('customName').value.trim(),rate=Number($('customRate').value);if(!name||rate<0||!Number.isFinite(rate)){toast('نام اور درست ریٹ درج کریں');return}custom.push({name,rate});save('ww_custom',custom);$('customName').value='';$('customRate').value='';loadCustom();toast('میٹریل شامل ہوگیا')}
 function calculate(){
- const type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=Math.max(0,Math.floor(Number($('shelves').value)||0)),doors=Math.max(0,Math.floor(Number($('doors').value)||0)),drawers=Math.max(0,Math.floor(Number($('drawers').value)||0));
- if([w,h,d].some(v=>!Number.isFinite(v)||v<=0)||[w,h,d].some(v=>v>240)){toast('چوڑائی، اونچائی اور گہرائی درست درج کریں');return}
+ const type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=Math.max(0,Math.floor(Number($('shelves').value)||0)),doors=Math.max(0,Math.floor(Number($('doors').value)||0)),drawers=Math.max(0,Math.floor(Number($('drawers').value)||0)),doorHeight=Number($('doorHeight').value);
+ if([w,h,d].some(v=>!Number.isFinite(v)||v<=0)||[w,h,d].some(v=>v>240)||!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240){toast('چوڑائی، اونچائی اور گہرائی درست درج کریں');return}
  if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
  const thick=mat==='lasani'?Number(settings.lasaniThickness):Number(settings.uvThickness),thickLabel=thick+'mm',parts=[];
  const add=(name,a,b,q,t=thickLabel)=>parts.push({name,size:a+' × '+b,q,t});
@@ -53,14 +53,14 @@ function calculate(){
  const gola=$('gola').value==='yes'?Math.ceil((w/12)/(Number(settings.golaLength)||8)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
  const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*h/12+(s>0? w/12:0))/(Number(settings.woodLength)||10)):0;
- const hinge6=$('hinge').value==='patti'?Math.ceil(doors/3):0;
- const hinge7=$('hinge').value==='patti'?0:0;
+ const hinge6=$('hinge').value==='patti'&&doorHeight<=24?Math.ceil(doors/3):0;
+ const hinge7=$('hinge').value==='patti'&&doorHeight>24?doors:0;
  const otherHinges=$('hinge').value==='patti'?0:doors*2;
  const runners=drawers;
  let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner;
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
- const hingeText=$('hinge').value==='patti'?'پٹی ہنج: '+hinge6+' عدد 6 فٹ اسٹاک (ہر 3 دروازوں کے لیے ایک ابتدائی تخمینہ)':'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
+ const hingeText=$('hinge').value==='patti'?'پٹی ہنج: '+(doorHeight>24?hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
  const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'ڈیزائن کے مطابق '+gola+' اسٹک کا سادہ تخمینہ۔':'شامل نہیں۔'),'لکڑی صرف پٹی ہنج کے لیے ابتدائی تخمینہ ہے؛ 2D/3D میں شامل نہیں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
  customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
