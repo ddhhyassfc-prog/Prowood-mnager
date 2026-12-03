@@ -35,6 +35,7 @@ function addCustom(){let name=$('customName').value.trim(),rate=Number($('custom
 function calculate(){
  const type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=Math.max(0,Math.floor(Number($('shelves').value)||0)),doors=Math.max(0,Math.floor(Number($('doors').value)||0)),drawers=Math.max(0,Math.floor(Number($('drawers').value)||0));
  if([w,h,d].some(v=>!Number.isFinite(v)||v<=0)||[w,h,d].some(v=>v>240)){toast('چوڑائی، اونچائی اور گہرائی درست درج کریں');return}
+ if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
  const thick=mat==='lasani'?Number(settings.lasaniThickness):Number(settings.uvThickness),thickLabel=thick+'mm',parts=[];
  const add=(name,a,b,q,t=thickLabel)=>parts.push({name,size:a+' × '+b,q,t});
  // Side panels full height; top/bottom fit between sides.
