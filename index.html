@@ -1,65 +1,12 @@
 <!doctype html>
-<html lang="ur" dir="rtl">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#183b32"><meta name="description" content="WoodPro Manager - لکڑی اور انٹیریئر کاروبار کا حساب">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css">
-<title>WoodPro Manager</title>
-</head>
-<body>
-<div id="auth" class="auth-screen">
- <div class="auth-card"><div class="logo">🪵</div><h1>WoodPro Manager</h1><p>آپ کے لکڑی اور انٹیریئر کاروبار کا مکمل حساب</p>
- <label>ای میل<input id="email" type="email" placeholder="اپنی ای میل لکھیں"></label>
- <label>پاس ورڈ<input id="password" type="password" placeholder="کم از کم 6 حروف"></label>
- <button id="loginBtn">لاگ اِن</button><button id="signupBtn" class="secondary">نیا اکاؤنٹ بنائیں</button>
- <small id="authMsg">کلاؤڈ استعمال کرنے سے پہلے README میں دی گئی سیٹنگ مکمل کریں۔</small></div>
-</div>
-<div id="app" class="hidden">
-<header><div><div class="brand">🪵 WoodPro Manager</div><small>کاروبار، کام اور حساب ایک جگہ</small></div><button id="logoutBtn" class="outline">لاگ آؤٹ</button></header>
-<nav id="nav">
-<button data-page="home" class="active">🏠<span>ہوم</span></button>
-<button data-page="customers">👥<span>کسٹمرز</span></button>
-<button data-page="jobs">🪚<span>کام</span></button>
-<button data-page="payments">💰<span>ادائیگیاں</span></button>
-<button data-page="reports">📊<span>رپورٹ</span></button>
-</nav>
-<main>
-<section id="home" class="page">
-<div class="welcome"><h2>السلام علیکم!</h2><p>آج کے کاروبار کی صورتحال</p></div>
-<div class="stats">
-<div class="stat"><small>کل کسٹمرز</small><b id="sCustomers">0</b></div>
-<div class="stat"><small>جاری کام</small><b id="sActive">0</b></div>
-<div class="stat"><small>کل وصولی</small><b id="sReceived">Rs. 0</b></div>
-<div class="stat warning"><small>کل بقایا</small><b id="sDue">Rs. 0</b></div>
-</div>
-<div class="section-head"><h3>آج اور آنے والے کام</h3><button class="link" data-go="jobs">تمام کام</button></div><div id="upcoming" class="cards empty">ابھی کوئی کام درج نہیں۔</div>
-<div class="quick"><button data-action="customer">＋ نیا کسٹمر</button><button data-action="job">＋ نیا کام</button><button data-action="payment">＋ ادائیگی درج کریں</button></div>
-</section>
-<section id="customers" class="page hidden">
-<div class="section-head"><h2>کسٹمرز</h2><button data-action="customer">＋ نیا کسٹمر</button></div>
-<input id="customerSearch" class="search" placeholder="نام یا موبائل نمبر سے تلاش کریں">
-<div id="customerList" class="cards empty">کسٹمر ریکارڈ موجود نہیں۔</div>
-</section>
-<section id="jobs" class="page hidden">
-<div class="section-head"><h2>کام کا ریکارڈ</h2><button data-action="job">＋ نیا کام</button></div>
-<div class="filters"><select id="jobFilter"><option value="">تمام کام</option><option>نیا</option><option>جاری</option><option>مکمل</option><option>روکا گیا</option></select><input id="jobSearch" placeholder="کسٹمر یا کام تلاش کریں"></div>
-<div id="jobList" class="cards empty">ابھی کوئی کام درج نہیں۔</div>
-</section>
-<section id="payments" class="page hidden">
-<div class="section-head"><h2>ادائیگیاں</h2><button data-action="payment">＋ ادائیگی درج کریں</button></div>
-<div id="paymentList" class="cards empty">ابھی کوئی ادائیگی درج نہیں۔</div>
-</section>
-<section id="reports" class="page hidden">
-<h2>کاروباری رپورٹ</h2><div class="report-grid">
-<div class="stat"><small>کل طے شدہ رقم</small><b id="rTotal">Rs. 0</b></div>
-<div class="stat"><small>کل وصول شدہ</small><b id="rReceived">Rs. 0</b></div>
-<div class="stat warning"><small>باقی رقم</small><b id="rDue">Rs. 0</b></div>
-<div class="stat"><small>مکمل کام</small><b id="rDone">0</b></div>
-</div><p class="note">یہ رپورٹ درج کیے گئے کاموں اور ادائیگیوں کی بنیاد پر بنتی ہے۔ منافع کے درست حساب کے لیے میٹریل اور مزدوری کی لاگت بھی ہر کام میں درج کریں۔</p>
-</section>
-</main>
-</div>
-<dialog id="modal"><form id="modalForm" method="dialog"><div class="modal-head"><h3 id="modalTitle">نیا ریکارڈ</h3><button type="button" id="closeModal" class="close">✕</button></div><div id="modalFields"></div><div class="modal-actions"><button type="submit">محفوظ کریں</button><button type="button" id="cancelModal" class="secondary">منسوخ</button></div><p id="formMsg" class="form-msg"></p></form></dialog>
-<div id="toast" role="status"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script>
-</body></html>
+<html lang="ur" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#183b32"><meta name="description" content="Wood Work Pro kitchen and woodworking calculator"><link rel="manifest" href="./manifest.webmanifest"><link rel="stylesheet" href="./styles.css"><title>Wood Work Pro</title></head>
+<body><header><div class="brand">🪵 Wood Work Pro</div><div class="sub">ورکشاپ میٹریل اور کٹنگ کیلکولیٹر</div></header>
+<nav><button class="tab active" data-tab="calculator">کیلکولیٹر</button><button class="tab" data-tab="materials">میٹریل اور ریٹ</button><button class="tab" data-tab="settings">سیٹنگز</button></nav><main>
+<section id="calculator" class="page"><h2>کچن کیبنٹ کیلکولیٹر</h2><div class="panel"><div class="grid">
+<label>کیبنٹ کی قسم<select id="cabinetType"><option value="lower">لوئر کیبنٹ</option><option value="upper">اپر کیبنٹ</option><option value="tall">ٹال کیبنٹ</option></select></label>
+<label>باڈی میٹریل<select id="materialType"><option value="lasani">لسانی 16mm</option><option value="uv">UV شیٹ 17mm</option></select></label>
+<label>چوڑائی (انچ)<input id="width" type="number" min="1" value="36"></label><label>اونچائی (انچ)<input id="height" type="number" min="1" value="30"></label><label>گہرائی (انچ)<input id="depth" type="number" min="1" value="22"></label><label>شیلف کی تعداد<input id="shelves" type="number" min="0" value="1"></label><label>دروازوں کی تعداد<input id="doors" type="number" min="0" value="2"></label><label>درازوں کی تعداد<input id="drawers" type="number" min="0" value="0"></label>
+<label>ہنج کی قسم<select id="hinge"><option value="patti">پٹی ہنج</option><option value="2d">2D ہنج</option><option value="3d">3D ہنج</option></select></label><label>گولا پروفائل<select id="gola"><option value="yes">ڈیزائن کے مطابق شامل</option><option value="no">شامل نہیں</option></select></label><label>بیک شیٹ<select id="back"><option value="4">4mm پریس</option><option value="5">5mm پریس</option><option value="0">بیک شامل نہیں</option></select></label></div><p class="hint">تمام پیمائش انچ میں درج کریں۔ کٹنگ اور شیٹ کی مقدار ابتدائی تخمینہ ہے، اصل ڈیزائن کے مطابق تصدیق کریں۔</p><button id="calculate" class="primary">حساب کریں</button></div>
+<div id="results" class="results hidden"><div class="summary-grid"><div class="metric"><small>4×8 شیٹ</small><b id="sheetCount">0</b></div><div class="metric"><small>گولا 8 فٹ اسٹک</small><b id="golaCount">0</b></div><div class="metric"><small>لکڑی 10 فٹ اسٹک</small><b id="woodCount">0</b></div><div class="metric"><small>اندازاً لاگت</small><b id="totalCost">Rs. 0</b></div></div><h3>کٹنگ لسٹ</h3><div class="table-wrap"><table><thead><tr><th>پارٹ</th><th>سائز (انچ)</th><th>تعداد</th><th>موٹائی</th></tr></thead><tbody id="cutList"></tbody></table></div><h3>ہارڈویئر اور نوٹس</h3><ul id="hardware"></ul><p id="calculationNote" class="hint"></p><button id="print" class="secondary">رپورٹ پرنٹ کریں</button></div></section>
+<section id="materials" class="page hidden"><h2>میٹریل اور ریٹس</h2><div class="panel"><div class="grid"><label>لسانی شیٹ ریٹ<input id="rateLasani" type="number"></label><label>UV شیٹ ریٹ<input id="rateUv" type="number"></label><label>پریس شیٹ ریٹ<input id="ratePress" type="number"></label><label>گولا 8 فٹ ریٹ<input id="rateGola" type="number"></label><label>لکڑی 10 فٹ ریٹ<input id="rateWood" type="number"></label><label>پٹی ہنج 6 فٹ ریٹ<input id="rateHinge6" type="number"></label><label>پٹی ہنج 7 فٹ ریٹ<input id="rateHinge7" type="number"></label><label>2D/3D ہنج فی عدد<input id="rateHingeOther" type="number"></label><label>سافٹ کلوز رنر فی جوڑا<input id="rateRunner" type="number"></label></div><button id="saveRates" class="primary">ریٹس محفوظ کریں</button></div><div class="panel"><h3>اپنا میٹریل شامل کریں</h3><div class="grid"><label>نام<input id="customName"></label><label>ریٹ<input id="customRate" type="number"></label></div><button id="addCustom" class="secondary">شامل کریں</button><div id="customList"></div></div></section>
+<section id="settings" class="page hidden"><h2>ورکشاپ سیٹنگز</h2><div class="panel"><div class="grid"><label>شیٹ چوڑائی<input id="sheetWidth" type="number" value="48"></label><label>شیٹ لمبائی<input id="sheetLength" type="number" value="96"></label><label>لسانی موٹائی mm<input id="lasaniThickness" type="number" value="16"></label><label>UV موٹائی mm<input id="uvThickness" type="number" value="17"></label><label>پریس موٹائی mm<input id="pressThickness" type="number" value="4"></label><label>لکڑی کا سائز<input id="woodSize" value="1 × 2.5 انچ"></label><label>لکڑی اسٹاک فٹ<input id="woodLength" type="number" value="10"></label><label>گولا اسٹاک فٹ<input id="golaLength" type="number" value="8"></label></div><button id="saveSettings" class="primary">سیٹنگز محفوظ کریں</button></div><div class="panel"><h3>ڈیٹا بیک اپ</h3><button id="backup" class="secondary">بیک اپ ڈاؤن لوڈ کریں</button><label class="file-label">بیک اپ بحال کریں<input id="restore" type="file" accept="application/json"></label><p class="hint">ڈیٹا اسی موبائل میں محفوظ ہوتا ہے۔</p></div></section></main><footer>Wood Work Pro · آف لائن استعمال</footer><div id="toast" role="status"></div><script src="./app.js"></script><script>if('serviceWorker'in navigator)addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script></body></html>
