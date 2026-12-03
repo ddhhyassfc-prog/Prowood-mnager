@@ -3,10 +3,30 @@ const defaults={rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWoo
 let settings={...defaults,...JSON.parse(localStorage.getItem('ww_settings')||'{}')};
 let custom=JSON.parse(localStorage.getItem('ww_custom')||'[]');
 let customerRows=[];
+let workshop=JSON.parse(localStorage.getItem('ww_workshop')||'{}');
+let workshopLogoData=localStorage.getItem('ww_workshop_logo')||'';
+
 const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
 const money=n=>'Rs. '+Math.round(n).toLocaleString('en-PK');
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function loadSettings(){Object.keys(settings).forEach(k=>{if($(k))$(k).value=settings[k]});}
+function loadWorkshop(){
+ ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'].forEach(k=>{if($(k))$(k).value=workshop[k]||''});
+}
+function saveWorkshop(){
+ workshop={workshopName:$('workshopName').value.trim(),ownerName:$('ownerName').value.trim(),workshopPhone:$('workshopPhone').value.trim(),workshopEmail:$('workshopEmail').value.trim(),workshopAddress:$('workshopAddress').value.trim()};
+ localStorage.setItem('ww_workshop',JSON.stringify(workshop));
+ toast('ورکشاپ کی معلومات محفوظ ہوگئیں');
+}
+function readWorkshopLogo(file){
+ if(!file)return;
+ if(file.size>1200000){toast('لوگو کی تصویر 1.2MB سے کم رکھیں');$('workshopLogo').value='';return}
+ const reader=new FileReader();
+ reader.onload=()=>{workshopLogoData=String(reader.result);localStorage.setItem('ww_workshop_logo',workshopLogoData);toast('لوگو محفوظ ہوگیا')};
+ reader.onerror=()=>toast('لوگو محفوظ نہیں ہوسکا');
+ reader.readAsDataURL(file);
+}
+
 function saveSettings(){Object.keys(defaults).forEach(k=>{if($(k))settings[k]=$(k).type==='number'?Number($(k).value):$(k).value});save('ww_settings',settings);toast('سیٹنگز محفوظ ہوگئیں');}
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
@@ -55,10 +75,10 @@ function calculate(){
  $('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
-$('calculate').addEventListener('click',calculate);$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);
+$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.settings)settings={...defaults,...d.settings};if(Array.isArray(d.custom))custom=d.custom;save('ww_settings',settings);save('ww_custom',custom);loadSettings();loadCustom();toast('بیک اپ بحال ہوگیا');}catch{toast('بیک اپ فائل درست نہیں')}e.target.value='';});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.settings)settings={...defaults,...d.settings};if(Array.isArray(d.custom))custom=d.custom;save('ww_settings',settings);save('ww_custom',custom);loadSettings();loadCustom();loadWorkshop();toast('بیک اپ بحال ہوگیا');}catch{toast('بیک اپ فائل درست نہیں')}e.target.value='';});
 loadSettings();loadCustom();
 
 
@@ -67,19 +87,24 @@ function exportCustomerBill(format){
  const lang=$('billLanguage').value;
  const enNames={'سائیڈ پینل':'Side Panel','اوپر اور نیچے':'Top and Bottom','شیلف':'Shelf','درمیانی سپورٹ':'Middle Support','بیک شیٹ':'Back Sheet','4×8 شیٹ':'4×8 Sheet','PVC گولا پروفائل':'PVC Gola Profile','لکڑی 1×2.5 انچ':'Wood 1×2.5 inch','پٹی ہنج 6 فٹ':'Patti Hinge 6 ft','پٹی ہنج 7 فٹ':'Patti Hinge 7 ft','2D/3D ہنج':'2D/3D Hinges','سافٹ کلوز رنر':'Soft Close Runners','پریس بیک شیٹ':'Press Back Sheet'};
  const title=lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List';
+ const workshopLines=[workshop.workshopName,workshop.ownerName?((lang==='ur'?'مالک: ':'Owner: ')+workshop.ownerName):'',workshop.workshopPhone?((lang==='ur'?'رابطہ: ':'Contact: ')+workshop.workshopPhone):'',workshop.workshopEmail||'',workshop.workshopAddress||''].filter(Boolean);
+ const customer=$('customerName').value.trim();
+ const billNo=$('billNumber').value.trim();
+ const billDate=new Date().toLocaleDateString(lang==='ur'?'ur-PK':'en-PK');
+
  const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد']:['Material','Size / Measurement','Quantity'];
  const rows=customerRows.map(r=>({name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty}));
  if(format==='pdf'){
   const win=window.open('','_blank');if(!win){toast('پاپ اپ کی اجازت دیں');return}
   const dir=lang==='ur'?'rtl':'ltr';
-  win.document.write('<!doctype html><html lang="'+lang+'" dir="'+dir+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172b25}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#edf3ef}@media print{button{display:none}}</style><h2>'+title+'</h2><table><thead><tr><th>'+labels[0]+'</th><th>'+labels[1]+'</th><th>'+labels[2]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.size)+'</td><td>'+escapeHtml(r.qty)+'</td></tr>').join('')+'</tbody></table><script>window.onload=function(){window.print()}<\/script></html>');
+  win.document.write('<!doctype html><html lang="'+lang+'" dir="'+dir+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172b25}h2{text-align:center}.head{text-align:center;line-height:1.7;border-bottom:2px solid #183b32;padding-bottom:12px}.meta{display:flex;justify-content:space-between;margin-top:14px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#edf3ef}@media print{button{display:none}}</style><div class="head">'+(workshopLogoData?'<img src="'+workshopLogoData+'" style="max-width:100px;max-height:70px;object-fit:contain"><br>':'')+'<h2>'+escapeHtml(workshop.workshopName||title)+'</h2>'+workshopLines.slice(1).map(escapeHtml).join('<br>')+'</div><div class="meta"><span>'+escapeHtml(customer)+'</span><span>'+(lang==='ur'?'بل نمبر: ':'Bill No: ')+escapeHtml(billNo)+'<br>'+(lang==='ur'?'تاریخ: ':'Date: ')+escapeHtml(billDate)+'</span></div><h2>'+title+'</h2><table><thead><tr><th>'+labels[0]+'</th><th>'+labels[1]+'</th><th>'+labels[2]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.size)+'</td><td>'+escapeHtml(r.qty)+'</td></tr>').join('')+'</tbody></table><script>window.onload=function(){window.print()}<\/script></html>');
   win.document.close();return;
  }
  const scale=2,w=1100,rowH=52,h=170+rows.length*rowH,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
- const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillText(title,w/2,55);
- const x=lang==='ur'?[850,500,170]:[170,550,930];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,88,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px Arial';
- labels.forEach((v,i)=>ctx.fillText(v,x[i],120));ctx.font='21px Arial';
- rows.forEach((r,i)=>{const y=160+i*rowH;ctx.fillStyle=i%2?'#f4f7f5':'#fff';ctx.fillRect(35,y-25,w-70,rowH);ctx.fillStyle='#20312c';ctx.fillText(r.name,x[0],y);ctx.fillText(r.size,x[1],y);ctx.fillText(String(r.qty),x[2],y)});
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.textAlign='center';let headY=38;if(workshopLogoData){const logo=new Image();logo.onload=()=>{ctx.drawImage(logo,w/2-35,8,70,52);};logo.src=workshopLogoData;}ctx.font='bold 26px Arial';ctx.fillText(workshop.workshopName||title,w/2,headY);ctx.font='16px Arial';ctx.fillText(workshopLines.slice(1).join(' | '),w/2,headY+26);ctx.font='16px Arial';ctx.fillText((lang==='ur'?'کسٹمر: ':'Customer: ')+customer+'   '+(lang==='ur'?'بل نمبر: ':'Bill No: ')+billNo+'   '+(lang==='ur'?'تاریخ: ':'Date: ')+billDate,w/2,headY+53);ctx.font='bold 23px Arial';ctx.fillText(title,w/2,headY+88);
+ const x=lang==='ur'?[850,500,170]:[170,550,930];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,145,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px Arial';
+ labels.forEach((v,i)=>ctx.fillText(v,x[i],177));ctx.font='21px Arial';
+ rows.forEach((r,i)=>{const y=210+i*rowH;ctx.fillStyle=i%2?'#f4f7f5':'#fff';ctx.fillRect(35,y-25,w-70,rowH);ctx.fillStyle='#20312c';ctx.fillText(r.name,x[0],y);ctx.fillText(r.size,x[1],y);ctx.fillText(String(r.qty),x[2],y)});
  const link=document.createElement('a');link.download='wood-work-pro-customer-bill.'+format;link.href=canvas.toDataURL(format==='jpg'?'image/jpeg':'image/png',.94);link.click();
 }
 
