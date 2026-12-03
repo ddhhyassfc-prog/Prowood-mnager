@@ -52,3 +52,14 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Works offline for manual dimension workflows.
 - No prices in customer bill exports.
 - Successful Android build is necessary but not sufficient; calculation tests and on-device workflow checks are required before calling it ready.
+
+
+## Workshop identity and customer bill header
+- Add editable workshop profile settings: workshop/business name, owner name, logo image, phone/mobile/WhatsApp number, address, optional email, and optional tax/registration details.
+- Persist these details locally and let the owner edit them from Settings.
+- Customer material bill must show workshop name/logo and selected contact details in a clear printable header. Include bill number, date, and optional customer name.
+- Owner can choose which contact fields appear on the customer bill; phone number should be easy to read.
+- Support Urdu RTL and English LTR layouts in PDF, PNG, and JPG.
+- Customer bill contains only material description/name, size/specification, unit (if useful), and quantity. Never include unit price, rate, line amount, subtotal, grand total, cost, margin, or profit.
+- Owner's internal estimate remains separate and may show material rates, costs, and profit.
+- If workshop details are not configured, prompt the owner to fill them before exporting, but allow a clearly marked draft preview.
