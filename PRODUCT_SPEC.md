@@ -1,0 +1,54 @@
+# Wood Work Pro — Rebuild Specification
+
+## Product goal
+Build a polished, Urdu-first Android woodworking estimator for real workshop use. The app must produce measured material schedules and cutting lists, not only a price estimate.
+
+## Main workflows
+1. Create a project by entering dimensions manually.
+2. Upload a photo of a hand-drawn paper sketch. Show the image and provide a dimension-confirmation step; never guess unreadable measurements.
+3. Choose project type: kitchen, wardrobe, bed, door, or custom furniture.
+4. Configure components, partitions, shelves, doors, drawers, back panels, hardware, and finish.
+5. Generate a parts/cutting list, sheet estimate, hardware list, stock-length estimate, and owner cost summary.
+6. Export a customer material list in Urdu or English as PDF/PNG/JPG. Customer exports must never include rates, costs, totals, or profit.
+
+## Workshop defaults and rules to preserve
+- Standard sheet: 48 × 96 inches (4 × 8 ft).
+- Lasani: 16 mm; UV sheet: 17 mm.
+- Back/press sheet: 4 mm or 5 mm, selectable; do not assume it is always used.
+- Wood: 1 × 2.5 inches, usually 10 ft stock; use for Patti-hinge arrangements and under kitchen shelves with doors where applicable. Do not add it automatically to sheet-based lower boxes without Patti hinges.
+- PVC Gola profile: 8 ft stock.
+- Drawer runners: Soft Close, one pair per drawer unless user changes the rule.
+- Patti hinge stock: 6 ft and 7 ft. A 6 ft length serves three 2 ft doors; use 7 ft stock for doors taller than 2 ft. Preserve user-supplied workshop cutting rules and ask for confirmation where a rule is not defined.
+- Hinge options: Patti, 2D, 3D. For 2D/3D kitchen hinges, do not add Patti-hinge wood allowance.
+- Battan and steel nails/keel are included only when required by the selected design.
+- UV fronts do not receive extra press/lamination on the UV face.
+- Accessories are included only when selected/required.
+
+## Required screens
+- Home/dashboard
+- Project type selection
+- Kitchen calculator
+- Wardrobe calculator
+- Bed calculator
+- Door/custom furniture calculator
+- Sketch/photo import and dimension confirmation
+- 2D drawing and 3D preview (3D preview must be labelled as a visual preview unless dimensions are validated)
+- Cutting list and material summary
+- Hardware/accessories
+- Rates and editable material catalogue
+- Workshop settings and backup/restore
+- Customer bill export
+
+## Calculation integrity
+- Keep material quantities separate from cost calculations.
+- Show formulas/assumptions and warnings beside estimates.
+- Do not label area-based sheet estimates as optimized cutting plans.
+- Never invent missing dimensions or hardware requirements.
+- Make every stock length, thickness, rate, and workshop rule editable.
+- Add tests for common dimension cases before releasing an APK.
+
+## Release acceptance
+- Mobile-first, polished UI with RTL Urdu default and English switch.
+- Works offline for manual dimension workflows.
+- No prices in customer bill exports.
+- Successful Android build is necessary but not sufficient; calculation tests and on-device workflow checks are required before calling it ready.
