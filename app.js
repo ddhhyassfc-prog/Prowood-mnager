@@ -2,6 +2,7 @@ const $=id=>document.getElementById(id);
 const defaults={rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodSize:'1 × 2.5 انچ',woodLength:10,golaLength:8};
 let settings={...defaults,...JSON.parse(localStorage.getItem('ww_settings')||'{}')};
 let custom=JSON.parse(localStorage.getItem('ww_custom')||'[]');
+let customerRows=[];
 const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
 const money=n=>'Rs. '+Math.round(n).toLocaleString('en-PK');
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
@@ -41,14 +42,45 @@ function calculate(){
  const hingeText=$('hinge').value==='patti'?'پٹی ہنج: '+hinge6+' عدد 6 فٹ اسٹاک (ہر 3 دروازوں کے لیے ایک ابتدائی تخمینہ)':'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
  const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'ڈیزائن کے مطابق '+gola+' اسٹک کا سادہ تخمینہ۔':'شامل نہیں۔'),'لکڑی صرف پٹی ہنج کے لیے ابتدائی تخمینہ ہے؛ 2D/3D میں شامل نہیں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
+ customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
+ if(sheetRounded)customerRows.push({name:'4×8 شیٹ',size:'48 × 96 in',qty:sheetRounded});
+ if(gola)customerRows.push({name:'PVC گولا پروفائل',size:(settings.golaLength||8)+' ft stock',qty:gola});
+ if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' ft stock',qty:wood});
+ if(hinge6)customerRows.push({name:'پٹی ہنج 6 فٹ',size:'6 ft',qty:hinge6});
+ if(hinge7)customerRows.push({name:'پٹی ہنج 7 فٹ',size:'7 ft',qty:hinge7});
+ if(otherHinges)customerRows.push({name:'2D/3D ہنج',size:'',qty:otherHinges});
+ if(runners)customerRows.push({name:'سافٹ کلوز رنر',size:'ایک جوڑا فی دراز',qty:runners});
+ if(backOn)customerRows.push({name:'پریس بیک شیٹ',size:Number($('back').value)+'mm',qty:backSheets+' شیٹ'});
  $('calculationNote').textContent='شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔';
  $('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
-$('calculate').addEventListener('click',calculate);$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('print').addEventListener('click',()=>print());
+$('calculate').addEventListener('click',calculate);$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.settings)settings={...defaults,...d.settings};if(Array.isArray(d.custom))custom=d.custom;save('ww_settings',settings);save('ww_custom',custom);loadSettings();loadCustom();toast('بیک اپ بحال ہوگیا');}catch{toast('بیک اپ فائل درست نہیں')}e.target.value='';});
 loadSettings();loadCustom();
+
+
+function exportCustomerBill(format){
+ if(!customerRows.length){toast('پہلے حساب کریں');return}
+ const lang=$('billLanguage').value;
+ const enNames={'سائیڈ پینل':'Side Panel','اوپر اور نیچے':'Top and Bottom','شیلف':'Shelf','درمیانی سپورٹ':'Middle Support','بیک شیٹ':'Back Sheet','4×8 شیٹ':'4×8 Sheet','PVC گولا پروفائل':'PVC Gola Profile','لکڑی 1×2.5 انچ':'Wood 1×2.5 inch','پٹی ہنج 6 فٹ':'Patti Hinge 6 ft','پٹی ہنج 7 فٹ':'Patti Hinge 7 ft','2D/3D ہنج':'2D/3D Hinges','سافٹ کلوز رنر':'Soft Close Runners','پریس بیک شیٹ':'Press Back Sheet'};
+ const title=lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List';
+ const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد']:['Material','Size / Measurement','Quantity'];
+ const rows=customerRows.map(r=>({name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty}));
+ if(format==='pdf'){
+  const win=window.open('','_blank');if(!win){toast('پاپ اپ کی اجازت دیں');return}
+  const dir=lang==='ur'?'rtl':'ltr';
+  win.document.write('<!doctype html><html lang="'+lang+'" dir="'+dir+'"><meta charset="utf-8"><title>'+title+'</title><style>body{font-family:Arial,sans-serif;padding:28px;color:#172b25}h2{text-align:center}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#edf3ef}@media print{button{display:none}}</style><h2>'+title+'</h2><table><thead><tr><th>'+labels[0]+'</th><th>'+labels[1]+'</th><th>'+labels[2]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.size)+'</td><td>'+escapeHtml(r.qty)+'</td></tr>').join('')+'</tbody></table><script>window.onload=function(){window.print()}<\/script></html>');
+  win.document.close();return;
+ }
+ const scale=2,w=1100,rowH=52,h=170+rows.length*rowH,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
+ const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.font='bold 32px Arial';ctx.textAlign='center';ctx.fillText(title,w/2,55);
+ const x=lang==='ur'?[850,500,170]:[170,550,930];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,88,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px Arial';
+ labels.forEach((v,i)=>ctx.fillText(v,x[i],120));ctx.font='21px Arial';
+ rows.forEach((r,i)=>{const y=160+i*rowH;ctx.fillStyle=i%2?'#f4f7f5':'#fff';ctx.fillRect(35,y-25,w-70,rowH);ctx.fillStyle='#20312c';ctx.fillText(r.name,x[0],y);ctx.fillText(r.size,x[1],y);ctx.fillText(String(r.qty),x[2],y)});
+ const link=document.createElement('a');link.download='wood-work-pro-customer-bill.'+format;link.href=canvas.toDataURL(format==='jpg'?'image/jpeg':'image/png',.94);link.click();
+}
 
 // Build marker: web assets are copied into www before Capacitor sync.
