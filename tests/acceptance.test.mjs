@@ -502,15 +502,17 @@ test('long PNG/JPG customer bills stop before exceeding browser canvas limits an
  assert.ok(bill.indexOf('if(h*scale>32767)')<bill.indexOf("document.createElement('canvas')"));
 });
 
-test('customer bill contains quantities and dimensions but never cost or price fields',()=>{
+test('customer bill contains dimensions, unit rates, line amounts and grand total',()=>{
  const i=app.indexOf('function exportCustomerBill');
  const j=app.indexOf('// Build marker',i);
  const bill=app.slice(i,j);
- assert.match(bill,/const rows=customerRows\.map\(r=>\(\{name:/);
+ assert.match(bill,/const rows=customerRows\.map\(r=>\{const rate=/);
  assert.match(bill,/size:r\.size/);
  assert.match(bill,/qty:r\.qty/);
- assert.doesNotMatch(bill,/r\.(?:price|rate|cost|total|profit)/i);
- assert.doesNotMatch(bill,/settings\.(?:lasaniRate|uvRate|pressRate|golaRate|woodRate)/);
+ assert.match(bill,/r\.rate/);
+ assert.match(bill,/r\.amount/);
+ assert.match(bill,/Grand Total|کل رقم/);
+ assert.match(bill,/billTotal/);
  assert.match(bill,/if\(!customerRows\.length\)/);
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
