@@ -482,3 +482,15 @@ test('customer bill contains quantities and dimensions but never cost or price f
  assert.match(bill,/if\(!customerRows\.length\)/);
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
+
+test('backup restore rolls back in-memory state and stored keys if a storage write fails',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();',i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/const previous=\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData\}/);
+ assert.match(restore,/const storageKeys=\['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'\]/);
+ assert.match(restore,/catch\(storageError\)/);
+ assert.match(restore,/\(\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData\}=previous\)/);
+ assert.match(restore,/for\(const key of storageKeys\).*localStorage\.removeItem\(key\).*localStorage\.setItem\(key,value\)/);
+ assert.match(restore,/throw storageError/);
+});
