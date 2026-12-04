@@ -553,3 +553,9 @@ test('workshop tax field markup uses a real line break, not visible backslash ch
  assert.ok(html.includes('</label>\n<label>ٹیکس / رجسٹریشن نمبر'));
  assert.ok(!html.includes('\\n<label>ٹیکس / رجسٹریشن نمبر'));
 });
+
+
+test('customer bill export requires a bill number before generating any format',()=>{
+ assert.match(html,/<input id="billNumber"[^>]*required/);
+ assert.match(app,/if\(!\$\('billNumber'\)\.value\.trim\(\)\)\{toast\('بل نمبر درج کریں'\);\$\('billNumber'\)\.focus\(\);return\}/);
+});
