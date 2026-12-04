@@ -306,7 +306,7 @@ test('corrupted or wrong-shaped local storage falls back safely instead of crash
  assert.match(app,/function readStored\(key,fallback,validate\)/);
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
  assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
- for(const key of ['ww_custom','ww_custom_parts']) assert.ok(app.includes("readStored('"+key+"',[],Array.isArray)"),key);
+ assert.ok(app.includes("readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial))"),'ww_custom');\n assert.ok(app.includes("readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart))"),'ww_custom_parts');\n assert.ok(app.includes("readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType)"),'ww_custom_parts_by_type');
  assert.match(app,/readStored\('ww_hardware_catalog',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidHardwareItem\)\)/);
  assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
  assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
@@ -420,7 +420,7 @@ test('custom cut parts can be cleared only after explicit confirmation and persi
 
 
 test('custom cut parts are isolated by project type and survive switching',()=>{
- assert.match(app,/let customPartsByType=readStored\('ww_custom_parts_by_type',\{\},isRecord\)/);
+ assert.match(app,/let customPartsByType=readStored\('ww_custom_parts_by_type',\{\},isValidCustomPartsByType\)/);
  assert.match(app,/function saveProjectCustomParts\(\)[\s\S]*?save\('ww_custom_parts_by_type',customPartsByType\)[\s\S]*?save\('ww_custom_parts',customParts\)/);
  assert.match(app,/function switchProjectCustomParts\(\)[\s\S]*?activeProjectType=next;customParts=Array\.isArray\(customPartsByType\[next\]\)\?customPartsByType\[next\]:\[\]/);
  assert.match(app,/\$\('projectType'\)\.addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\)/);
