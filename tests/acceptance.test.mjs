@@ -513,11 +513,11 @@ test('backup restore restores original storage and memory after a mid-restore wr
   setItem(k,v){if(k==='ww_hardware_catalog'&&!failed){failed=true;throw new Error('quota')}stored[k]=String(v)},
   removeItem(k){delete stored[k]}
  };
- const ctx={...initial,localStorage:storage,d:{workshopLogo:'data:image/png;base64,AAA'},$(){return {value:'kitchen'}},
+ const messages=[];\n const ctx={...initial,messages,localStorage:storage,d:{workshopLogo:'data:image/png;base64,AAA'},$(){return {value:'kitchen'}},
   save(k,v){storage.setItem(k,JSON.stringify(v))},
   saveProjectCustomParts(){this.customPartsByType[this.activeProjectType]=this.customParts;this.save('ww_custom_parts_by_type',this.customPartsByType);this.save('ww_custom_parts',this.customParts)},
   saveHardwareCatalog(){storage.setItem('ww_hardware_catalog',JSON.stringify(this.hardwareCatalog))},
-  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){globalThis.lastToast=message},
+  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){messages.push(message)},
   e:{target:{value:'file'}}
  };
  const nextSettings={rate:9},nextCustom=[{name:'new'}],nextParts=[{name:'newpart',length:2,width:2,qty:1,thickness:17}],nextPartsByType={kitchen:nextParts},nextHardware=[{name:'newhw',rate:2,projectQty:1}],nextWorkshop={workshopName:'New workshop'};
@@ -528,5 +528,5 @@ test('backup restore restores original storage and memory after a mid-restore wr
  assert.deepEqual(ctx.custom,initial.custom);
  assert.deepEqual(ctx.hardwareCatalog,initial.hardwareCatalog);
  assert.equal(ctx.workshop.workshopName,'Old workshop');
- assert.equal(ctx.lastToast,'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی');
+ assert.equal(messages.at(-1),'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی');
 });
