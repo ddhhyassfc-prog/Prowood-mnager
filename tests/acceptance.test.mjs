@@ -64,3 +64,12 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.match(app,/صرف بصری خاکہ/);
  assert.ok(html.includes('id="drawingPreview"'));
 });
+
+test('sketch image preview requires manual dimension confirmation',()=>{
+ assert.match(app,/function previewSketch\(/);
+ assert.match(app,/sketchSelected&&!\$\('dimensionsConfirmed'\)\.checked/);
+ assert.ok(html.includes('id="sketchImage"'));
+ assert.ok(html.includes('id="sketchPreview"'));
+ assert.ok(html.includes('id="dimensionsConfirmed"'));
+ assert.match(html,/خودکار پیمائش نہیں پڑھتی/);
+});
