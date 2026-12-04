@@ -355,9 +355,10 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
  assert.equal(context.hardwareCatalog[149].category,'اپنی کیٹیگری');
  const renderStart=app.indexOf('function loadHardwareCatalog(){');
  const renderEnd=app.indexOf('function addHardware(){',renderStart);
- const renderContext={hardwareCatalog:context.hardwareCatalog,$(){return {innerHTML:''}}};
+ const host={innerHTML:''};
+ const renderContext={hardwareCatalog:context.hardwareCatalog,$(){return host}};
  runInNewContext(app.slice(renderStart,renderEnd),renderContext);
  renderContext.loadHardwareCatalog();
- assert.equal((renderContext.$().innerHTML.match(/data-hw-idx=/g)||[]).length,150*4);
- assert.equal((renderContext.$().innerHTML.match(/id="savedHwCategories"/g)||[]).length,1);
+ assert.equal((host.innerHTML.match(/data-hw-idx=/g)||[]).length,150*5);
+ assert.equal((host.innerHTML.match(/id="savedHwCategories"/g)||[]).length,1);
 });
