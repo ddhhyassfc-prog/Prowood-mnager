@@ -23,6 +23,17 @@ test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
  assert.match(app,/Array\.isArray\(d\.hardwareCatalog\)/);
 });
+test('English bill translates press sheet and drawer cut-list material names',()=>{
+ for(const pair of [
+  ["'4×8 پریس شیٹ':'4×8 Press Sheet'"],
+  ["'دروازہ پینل':'Door Panel'"],
+  ["'دراز فرنٹ پینل':'Drawer Front Panel'"],
+  ["'دراز باکس سائیڈ':'Drawer Box Side'"],
+  ["'دراز باکس آگے/پیچھے':'Drawer Box Front/Back'"],
+  ["'دراز باکس تہہ':'Drawer Box Bottom'"]
+ ]) assert.ok(app.includes(pair[0]),pair[0]);
+});
+
 test('customer bill renderer does not output any price/rate/total fields',()=>{
  const start=app.indexOf('async function exportCustomerBill');
  assert.notEqual(start,-1);
