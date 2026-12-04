@@ -404,7 +404,7 @@ test('non-kitchen furniture hides kitchen-only dimension inputs and shows them a
 
 test('custom cut parts can be cleared only after explicit confirmation and persisted empty',()=>{
  assert.match(html,/id="clearCustomParts"/);
- assert.match(app,/function clearCustomParts\(\)\{[\s\S]*?window\.confirm\([\s\S]*?customParts=\[\];save\('ww_custom_parts',customParts\);loadCustomParts\(\);recalculateIfVisible\(\);/);
+ assert.match(app,/function clearCustomParts\(\)\{[\s\S]*?window\.confirm\([\s\S]*?customParts=\[\];saveProjectCustomParts\(\);loadCustomParts\(\);recalculateIfVisible\(\);/);
  assert.match(app,/\$\('clearCustomParts'\)\.addEventListener\('click',clearCustomParts\)/);
 });
 
@@ -416,4 +416,11 @@ test('custom cut parts are isolated by project type and survive switching',()=>{
  assert.match(app,/\$\('projectType'\)\.addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\)/);
  assert.match(app,/customPartsByType,hardwareCatalog/);
  assert.match(app,/const nextPartsByType=d\.customPartsByType/);
+});
+
+
+test('legacy custom parts migrate safely after storage helper initialization',()=>{
+ assert.match(app,/const migrateLegacyParts=!Object\.keys\(customPartsByType\)\.length&&customParts\.length>0/);
+ assert.match(app,/if\(migrateLegacyParts\)customPartsByType\[activeProjectType\]=customParts/);
+ assert.match(app,/const save=\(key,val\)=>localStorage\.setItem\(key,JSON\.stringify\(val\)\);\nif\(migrateLegacyParts\)save\('ww_custom_parts_by_type',customPartsByType\)/);
 });
