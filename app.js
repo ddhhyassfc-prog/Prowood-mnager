@@ -65,6 +65,22 @@ function loadCustomParts(){const host=$('customPartsList');host.innerHTML=custom
 function saveProjectCustomParts(){customPartsByType[activeProjectType]=customParts;save('ww_custom_parts_by_type',customPartsByType);save('ww_custom_parts',customParts);}
 function switchProjectCustomParts(){const next=$('projectType').value;if(next===activeProjectType)return;saveProjectCustomParts();activeProjectType=next;customParts=Array.isArray(customPartsByType[next])?customPartsByType[next]:[];loadCustomParts();recalculateIfVisible();}
 function clearCustomParts(){if(!customParts.length){toast('کسٹم پارٹس کی فہرست پہلے ہی خالی ہے');return;}if(!window.confirm('کیا آپ اس پروجیکٹ کی تمام کسٹم کٹنگ آئٹمز حذف کرنا چاہتے ہیں؟'))return;customParts=[];saveProjectCustomParts();loadCustomParts();recalculateIfVisible();toast('تمام کسٹم پارٹس حذف ہوگئے');}
+function addBulkCustomParts(){
+ const raw=$('bulkPartsInput').value.trim();
+ if(!raw){toast('پہلے کٹنگ پارٹس کی فہرست درج کریں');return;}
+ const lines=raw.split(/\\r?\\n/).map((line,index)=>({line:line.trim(),number:index+1})).filter(x=>x.line);
+ const parsed=[],errors=[];
+ for(const entry of lines){
+  const fields=entry.line.split(/[,،]/).map(value=>value.trim());
+  if(fields.length!==5){errors.push(entry.number);continue;}
+  const [name,lengthText,widthText,qtyText,thicknessText]=fields;
+  const length=Number(lengthText),width=Number(widthText),qty=Number(qtyText),thickness=thicknessText.replace(/mm/ig,'').trim();
+  if(!name||![length,width,qty].every(Number.isFinite)||length<=0||width<=0||length>240||width>240||!Number.isSafeInteger(qty)||qty<1||!['16','17','4','5'].includes(thickness)){errors.push(entry.number);continue;}
+  parsed.push({name,length,width,qty,thickness});
+ }
+ if(errors.length){toast('ان لائن نمبروں کی معلومات درست کریں: '+errors.join(', '));return;}
+ customParts.push(...parsed);saveProjectCustomParts();loadCustomParts();$('bulkPartsInput').value='';recalculateIfVisible();toast(parsed.length+' پارٹس کامیابی سے شامل ہوگئے');
+}
 function addCustomPart(){const name=$('partName').value.trim(),length=Number($('partLength').value),width=Number($('partWidth').value),qty=Number($('partQty').value),thickness=$('partThickness').value;if(!name||![length,width,qty].every(Number.isFinite)||length<=0||width<=0||!Number.isSafeInteger(qty)||qty<1||length>240||width>240||!['16','17','4','5'].includes(thickness)){toast('پارٹ کا نام، درست سائز اور مکمل مثبت تعداد درج کریں');return;}customParts.push({name,length,width,qty,thickness});saveProjectCustomParts();loadCustomParts();$('partName').value='';$('partLength').value='';$('partWidth').value='';$('partQty').value='1';toast('اضافی پارٹ شامل ہوگیا');recalculateIfVisible();}
 function loadHardwareCatalog(){
  const host=$('hardwareCatalog');
@@ -188,7 +204,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
 function updateProjectTypeUI(){const isKitchen=$('projectType').value==='kitchen';$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;document.querySelectorAll('.kitchen-only').forEach(label=>label.classList.toggle('hidden',!isKitchen));}
 $('projectType').addEventListener('change',()=>{switchProjectCustomParts();updateProjectTypeUI();});updateProjectTypeUI();
-$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>previewSketch(e.target.files[0]));$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('clearCustomParts').addEventListener('click',clearCustomParts);
+$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>previewSketch(e.target.files[0]));$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('addBulkParts').addEventListener('click',addBulkCustomParts);$('clearCustomParts').addEventListener('click',clearCustomParts);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-hw-del]');if(!b)return;hardwareCatalog.splice(Number(b.dataset.hwDel),1);saveHardwareCatalog();loadHardwareCatalog();recalculateIfVisible();});
 $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[data-part-del]');if(!b)return;customParts.splice(Number(b.dataset.partDel),1);saveProjectCustomParts();loadCustomParts();recalculateIfVisible();});
