@@ -204,7 +204,7 @@ function calculate(){
  if(lasaniSheets)customerRows.push({name:'4×8 لسانی شیٹ',size:'48 × 96 in · '+settings.lasaniThickness+'mm',qty:lasaniSheets,rate:settings.rateLasani});
  if(uvSheets)customerRows.push({name:'4×8 UV شیٹ',size:'48 × 96 in · '+settings.uvThickness+'mm',qty:uvSheets,rate:settings.rateUv});
  if(gola)customerRows.push({name:'PVC گولا پروفائل',size:(settings.golaLength||8)+' ft stock',qty:gola,rate:settings.rateGola});
- if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' ft stock',qty:wood,rate:settings.rateWood});
+ if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' فٹ فی لر',qty:wood,qtyUr:formatWoodStockQuantity(wood,'ur'),qtyEn:formatWoodStockQuantity(wood,'en'),rate:settings.rateWood});
  if(hinge6)customerRows.push({name:'پٹی ہنج 6 فٹ',size:'6 ft',qty:hinge6,rate:settings.rateHinge6});
  if(hinge7)customerRows.push({name:'پٹی ہنج 7 فٹ',size:'7 ft',qty:hinge7,rate:settings.rateHinge7});
  if(otherHinges)customerRows.push({name:'2D/3D ہنج',size:'',qty:otherHinges,rate:settings.rateHingeOther});
@@ -265,6 +265,18 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
 
+function formatWoodStockQuantity(count,lang='ur'){
+ const stickFeet=Number(settings.woodLength)||10;
+ const bundles=Math.floor(count/10),loose=count%10,totalFeet=count*stickFeet;
+ if(lang==='ur'){
+  if(bundles&&loose)return bundles+' بنڈل + '+loose+' لر ('+totalFeet+' فٹ)';
+  if(bundles)return bundles+' بنڈل ('+(bundles*10)+' لر / '+totalFeet+' فٹ)';
+  return count+' لر ('+totalFeet+' فٹ)';
+ }
+ if(bundles&&loose)return bundles+' bundle + '+loose+' Lar ('+totalFeet+' ft)';
+ if(bundles)return bundles+' bundle ('+(bundles*10)+' Lar / '+totalFeet+' ft)';
+ return count+' Lar ('+totalFeet+' ft)';
+}
 async function exportCustomerBill(format){
  if(!customerRows.length){toast('پہلے حساب کریں');return}
  if(!$('billNumber').value.trim()){toast('بل نمبر درج کریں');$('billNumber').focus();return}
@@ -288,7 +300,7 @@ async function exportCustomerBill(format){
  const draftLabel=draftMissing?(lang==='ur'?'ڈرافٹ بل':'DRAFT BILL'):'';
 
  const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد']:['Material','Size / Measurement','Quantity'];
- const rows=customerRows.map(r=>({name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty}));
+ const rows=customerRows.map(r=>({name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:lang==='ur'?r.size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock').replace('فٹ','ft').replace('فی لر','per Lar'),qty:lang==='ur'?(r.qtyUr??r.qty):(r.qtyEn??r.qty)}));
  if(format==='pdf'){
   const win=window.open('','_blank');if(!win){toast('پاپ اپ کی اجازت دیں');return}
   const dir=lang==='ur'?'rtl':'ltr';
