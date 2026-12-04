@@ -32,7 +32,8 @@ test('selected custom hardware contributes to internal cost and customer list',(
 });
 test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
- assert.match(app,/const rawHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);\n assert.match(app,/const nextHardware=rawHardware\.map\(x=>\(\{\.\.\.x,projectQtyByType:x\.projectQtyByType\|\|/);
+ assert.match(app,/const rawHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);
+ assert.match(app,/const nextHardware=rawHardware\.map\(x=>\(\{\.\.\.x,projectQtyByType:x\.projectQtyByType\|\|/);
  assert.match(app,/invalid hardware/);
 });
 test('English bill translates press sheet and drawer cut-list material names',()=>{
