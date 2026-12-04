@@ -6,6 +6,7 @@ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const spec=readFileSync(new URL('../PRODUCT_SPEC.md',import.meta.url),'utf8');
 const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
+const workflow=readFileSync(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
 const font=readFileSync(new URL('../fonts/NotoNastaliqUrdu.ttf',import.meta.url));
 test('hardware catalogue has no fixed item cap and supports add/remove',()=>{
  assert.match(app,/hardwareCatalog\.push\(/);
@@ -259,4 +260,11 @@ test('backup restore validates every catalog and setting before mutating app sta
  assert.match(restore,/settings=nextSettings;custom=nextCustom;customParts=nextParts;hardwareCatalog=nextHardware;workshop=nextWorkshop/);
  assert.match(restore,/کوئی تبدیلی محفوظ نہیں کی گئی/);
  assert.doesNotMatch(restore,/settings=\{\.\.\.defaults,\.\.\.d\.settings\}/);
+});
+
+
+test('Android APK build copies bundled Urdu font and rebuilds when font assets change',()=>{
+ assert.match(workflow,/fonts\/\*\*/);
+ assert.match(workflow,/cp -R fonts www\/fonts/);
+ assert.match(workflow,/cp -R fonts www\/fonts[\s\S]*npx cap add android/);
 });
