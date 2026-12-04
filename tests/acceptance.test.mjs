@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { runInNewContext } from 'node:vm';
 const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
 const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
 const spec=readFileSync(new URL('../PRODUCT_SPEC.md',import.meta.url),'utf8');
@@ -338,4 +339,25 @@ test('hardware category suggestions use one shared datalist for the catalogue',(
  const catalog=app.slice(app.indexOf('function loadHardwareCatalog'),app.indexOf('function addHardware'));
  assert.equal((catalog.match(/id="savedHwCategories"/g)||[]).length,1);
  assert.match(catalog,/list="savedHwCategories"/);
+});
+
+
+test('hardware catalogue actually adds and renders more than 100 user-defined items',()=>{
+ const start=app.indexOf('function addHardware(){');
+ const end=app.indexOf('function escapeHtml',start);
+ assert.ok(start>=0&&end>start);
+ const source=app.slice(start,end);
+ const fields={hwName:{value:''},hwCategory:{value:'اپنی کیٹیگری'},hwUnit:{value:'عدد'},hwRate:{value:'12'},hwSpec:{value:'ٹیسٹ سائز'}};
+ const context={hardwareCatalog:[],$(id){return fields[id]},saveHardwareCatalog(){},loadHardwareCatalog(){},toast(){},recalculateIfVisible(){}};
+ runInNewContext(source,context);
+ for(let i=0;i<150;i++){fields.hwName.value='آئٹم '+i;context.addHardware();}
+ assert.equal(context.hardwareCatalog.length,150);
+ assert.equal(context.hardwareCatalog[149].category,'اپنی کیٹیگری');
+ const renderStart=app.indexOf('function loadHardwareCatalog(){');
+ const renderEnd=app.indexOf('function addHardware(){',renderStart);
+ const renderContext={hardwareCatalog:context.hardwareCatalog,$(){return {innerHTML:''}}};
+ runInNewContext(app.slice(renderStart,renderEnd),renderContext);
+ renderContext.loadHardwareCatalog();
+ assert.equal((renderContext.$().innerHTML.match(/data-hw-idx=/g)||[]).length,150*4);
+ assert.equal((renderContext.$().innerHTML.match(/id="savedHwCategories"/g)||[]).length,1);
 });
