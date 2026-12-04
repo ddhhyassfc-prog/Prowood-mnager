@@ -66,7 +66,8 @@ test('manual custom cut parts flow into cut list and backup/restore',()=>{
  assert.match(app,/function addCustomPart\(/);
  assert.match(app,/customParts\.forEach\(p=>add\(p\.name,Number\(p\.length\),Number\(p\.width\),Number\(p\.qty\)/);
  assert.match(app,/customParts,customPartsByType,hardwareCatalog/);
- assert.match(app,/const nextParts=d\.customParts===undefined\?customParts:d\.customParts/);
+ assert.match(app,/const restoreProjectType=\$\('projectType'\)\.value/);
+ assert.match(app,/const nextParts=d\.customParts===undefined\?\(d\.customPartsByType===undefined\?customParts:\(Array\.isArray\(d\.customPartsByType\[restoreProjectType\]\)\?d\.customPartsByType\[restoreProjectType\]:\[\]\)\):d\.customParts/);
  assert.match(app,/invalid custom parts/);
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
 });
@@ -617,7 +618,7 @@ test('corrupt saved custom materials and project cut parts safely fall back inst
  assert.match(app,/readStored\('ww_custom',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomMaterial\)\)/);
  assert.match(app,/readStored\('ww_custom_parts',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomPart\)\)/);
  assert.match(app,/readStored\('ww_custom_parts_by_type',\{\},isValidCustomPartsByType\)/);
- const start=app.indexOf('const isValidCustomMaterial=');
+ const start=app.indexOf('const isRecord=');
  const end=app.indexOf('let settings=',start);
  const source=app.slice(start,end);
  const storage={
