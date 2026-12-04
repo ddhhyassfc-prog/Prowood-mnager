@@ -28,6 +28,7 @@ if(migrateLegacyParts)customPartsByType[activeProjectType]=customParts;
 else customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:[];
 let workshop=readStored('ww_workshop',{},isRecord);
 let workshopLogoData=localStorage.getItem('ww_workshop_logo')||'';
+if(!isValidWorkshopLogo(workshopLogoData)){workshopLogoData='';localStorage.removeItem('ww_workshop_logo');}
 
 const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
 if(migrateLegacyParts)save('ww_custom_parts_by_type',customPartsByType);
@@ -102,6 +103,7 @@ function addHardware(){
  hardwareCatalog.push({id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,spec:$('hwSpec').value.trim(),category,unit,rate,projectQty:0,projectQtyByType:{[activeProjectType]:0}});
  saveHardwareCatalog();loadHardwareCatalog();$('hwName').value='';$('hwSpec').value='';$('hwRate').value='0';toast('ہارڈویئر محفوظ ہوگیا');recalculateIfVisible();
 }
+function isValidWorkshopLogo(value){return typeof value==='string'&&(value===''||(value.length<=1700000&&/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value)));}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveRates(){const keys=['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'];const candidate={...settings};for(const k of keys){const value=Number($(k).value);if(!Number.isFinite(value)||value<0){toast('تمام ریٹس صفر یا مثبت درست عدد میں درج کریں');return;}candidate[k]=value;}settings=candidate;save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');recalculateIfVisible();}
 function addCustom(){let name=$('customName').value.trim(),rate=Number($('customRate').value);if(!name||rate<0||!Number.isFinite(rate)){toast('نام اور درست ریٹ درج کریں');return}custom.push({name,rate});save('ww_custom',custom);$('customName').value='';$('customRate').value='';loadCustom();toast('میٹریل شامل ہوگیا')}
@@ -243,7 +245,7 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
  for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress','taxRegistration'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
  for(const k of ['showOwner','showPhone','showEmail','showAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='boolean')throw new Error('invalid workshop visibility');
- if(d.workshopLogo!==undefined&&(typeof d.workshopLogo!=='string'||(d.workshopLogo!==''&&(!['data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,'].some(prefix=>d.workshopLogo.startsWith(prefix))||d.workshopLogo.length>1700000))))throw new Error('invalid logo');
+ if(d.workshopLogo!==undefined&&!isValidWorkshopLogo(d.workshopLogo))throw new Error('invalid logo');
  const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
  const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
  const storageBefore=Object.fromEntries(storageKeys.map(key=>[key,localStorage.getItem(key)]));
