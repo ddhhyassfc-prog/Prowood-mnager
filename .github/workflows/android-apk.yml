@@ -33,6 +33,10 @@ jobs:
           java-version: '17'
       - name: Install Capacitor
         run: npm install
+      - name: Report dependency audit findings
+        run: |
+          npm audit --json > npm-audit.json || true
+          node -e "const a=require('./npm-audit.json'); for (const [name,v] of Object.entries(a.vulnerabilities||{})) console.log(name+': '+v.severity+'; direct='+v.isDirect+'; fixAvailable='+JSON.stringify(v.fixAvailable)+'; via='+v.via.map(x=>typeof x==='string'?x:x.name+': '+x.title).join(' | '))"
       - name: Run source checks and acceptance tests
         run: |
           npm run check
