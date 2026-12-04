@@ -435,7 +435,7 @@ test('bulk custom cut-part entry validates every row before saving any parts',()
  assert.match(html,/id="addBulkParts"/);
  assert.match(app,/function addBulkCustomParts\(\)/);
  assert.match(app,/raw\.split\(\/\\r\?\\n\//);
- assert.match(app,/entry\.line\.split\(\/[,،]\/\)/);
+ assert.ok(app.includes("entry.line.split(/[,،]/)"));
  assert.match(app,/if\(errors\.length\)\{toast\(/);
  assert.match(app,/customParts\.push\(\.\.\.parsed\);saveProjectCustomParts\(\)/);
  assert.match(app,/addBulkParts'\)\.addEventListener\('click',addBulkCustomParts\)/);
