@@ -80,6 +80,13 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - This manual entry workflow is a practical custom-parts tool; it does not claim automatic wardrobe/bed/door design calculations or optimized sheet nesting.
 
 
+## Kitchen drawer box dimensions (manual confirmation)
+- Optional fields allow the owner to enter drawer-box internal width, depth, and height, plus 4 mm or 5 mm bottom material.
+- Generate two side panels, two front/back panels, and one bottom panel per drawer from those entered dimensions.
+- Require all three box dimensions together; do not calculate a partial box from incomplete dimensions.
+- Do not invent runner clearance, joinery deductions, groove allowances, or bottom-panel overhang. The entered measurements are treated as cut sizes and the output must state this assumption.
+- Drawer front panel dimensions remain a separate optional entry from internal box dimensions.
+
 ## Drawings and visual preview
 - After calculation, render a dimension-labelled 2D front elevation and side elevation based on the entered cabinet dimensions.
 - Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
