@@ -15,6 +15,10 @@ let hardwareCatalog=readStored('ww_hardware_catalog',[],Array.isArray);
 let customerRows=[];
 let sketchSelected=false;
 let customParts=readStored('ww_custom_parts',[],Array.isArray);
+let customPartsByType=readStored('ww_custom_parts_by_type',{},isRecord);
+let activeProjectType=$('projectType')?.value||'kitchen';
+if(!Object.keys(customPartsByType).length&&customParts.length){customPartsByType[activeProjectType]=customParts;save('ww_custom_parts_by_type',customPartsByType);}
+else customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:[];
 let workshop=readStored('ww_workshop',{},isRecord);
 let workshopLogoData=localStorage.getItem('ww_workshop_logo')||'';
 
@@ -56,8 +60,10 @@ function saveSettings(){
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function saveHardwareCatalog(){localStorage.setItem('ww_hardware_catalog',JSON.stringify(hardwareCatalog));}
 function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+escapeHtml(p.length)+' × '+escapeHtml(p.width)+' in × '+escapeHtml(p.qty)+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
-function clearCustomParts(){if(!customParts.length){toast('کسٹم پارٹس کی فہرست پہلے ہی خالی ہے');return;}if(!window.confirm('کیا آپ اس پروجیکٹ کی تمام کسٹم کٹنگ آئٹمز حذف کرنا چاہتے ہیں؟'))return;customParts=[];save('ww_custom_parts',customParts);loadCustomParts();recalculateIfVisible();toast('تمام کسٹم پارٹس حذف ہوگئے');}
-function addCustomPart(){const name=$('partName').value.trim(),length=Number($('partLength').value),width=Number($('partWidth').value),qty=Number($('partQty').value),thickness=$('partThickness').value;if(!name||![length,width,qty].every(Number.isFinite)||length<=0||width<=0||!Number.isSafeInteger(qty)||qty<1||length>240||width>240||!['16','17','4','5'].includes(thickness)){toast('پارٹ کا نام، درست سائز اور مکمل مثبت تعداد درج کریں');return;}customParts.push({name,length,width,qty,thickness});save('ww_custom_parts',customParts);loadCustomParts();$('partName').value='';$('partLength').value='';$('partWidth').value='';$('partQty').value='1';toast('اضافی پارٹ شامل ہوگیا');recalculateIfVisible();}
+function saveProjectCustomParts(){customPartsByType[activeProjectType]=customParts;save('ww_custom_parts_by_type',customPartsByType);save('ww_custom_parts',customParts);}
+function switchProjectCustomParts(){const next=$('projectType').value;if(next===activeProjectType)return;saveProjectCustomParts();activeProjectType=next;customParts=Array.isArray(customPartsByType[next])?customPartsByType[next]:[];loadCustomParts();recalculateIfVisible();}
+function clearCustomParts(){if(!customParts.length){toast('کسٹم پارٹس کی فہرست پہلے ہی خالی ہے');return;}if(!window.confirm('کیا آپ اس پروجیکٹ کی تمام کسٹم کٹنگ آئٹمز حذف کرنا چاہتے ہیں؟'))return;customParts=[];saveProjectCustomParts();loadCustomParts();recalculateIfVisible();toast('تمام کسٹم پارٹس حذف ہوگئے');}
+function addCustomPart(){const name=$('partName').value.trim(),length=Number($('partLength').value),width=Number($('partWidth').value),qty=Number($('partQty').value),thickness=$('partThickness').value;if(!name||![length,width,qty].every(Number.isFinite)||length<=0||width<=0||!Number.isSafeInteger(qty)||qty<1||length>240||width>240||!['16','17','4','5'].includes(thickness)){toast('پارٹ کا نام، درست سائز اور مکمل مثبت تعداد درج کریں');return;}customParts.push({name,length,width,qty,thickness});saveProjectCustomParts();loadCustomParts();$('partName').value='';$('partLength').value='';$('partWidth').value='';$('partQty').value='1';toast('اضافی پارٹ شامل ہوگیا');recalculateIfVisible();}
 function loadHardwareCatalog(){
  const host=$('hardwareCatalog');
  if(!hardwareCatalog.length){host.innerHTML='<p class="hint">ابھی ہارڈویئر فہرست خالی ہے۔ اوپر سے اپنا سامان شامل کریں۔</p>';return;}
@@ -179,14 +185,14 @@ function calculate(){
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
 function updateProjectTypeUI(){const isKitchen=$('projectType').value==='kitchen';$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;document.querySelectorAll('.kitchen-only').forEach(label=>label.classList.toggle('hidden',!isKitchen));}
-$('projectType').addEventListener('change',updateProjectTypeUI);updateProjectTypeUI();
+$('projectType').addEventListener('change',()=>{switchProjectCustomParts();updateProjectTypeUI();});updateProjectTypeUI();
 $('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>previewSketch(e.target.files[0]));$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('clearCustomParts').addEventListener('click',clearCustomParts);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-hw-del]');if(!b)return;hardwareCatalog.splice(Number(b.dataset.hwDel),1);saveHardwareCatalog();loadHardwareCatalog();recalculateIfVisible();});
 $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[data-part-del]');if(!b)return;customParts.splice(Number(b.dataset.partDel),1);save('ww_custom_parts',customParts);loadCustomParts();recalculateIfVisible();});
 $('hardwareCatalog').addEventListener('change',e=>{const qtyInput=e.target.closest('[data-hw-qty]');if(qtyInput){const i=Number(qtyInput.dataset.hwQty),q=Number(qtyInput.value);if(!hardwareCatalog[i]||!Number.isFinite(q)||q<0){qtyInput.value=Number(hardwareCatalog[i]?.projectQty||0);toast('ہارڈویئر کی مقدار صفر یا مثبت درست عدد درج کریں');return;}hardwareCatalog[i].projectQty=q;qtyInput.value=q;saveHardwareCatalog();recalculateIfVisible();return;}const field=e.target.closest('[data-hw-field]');if(field){const i=Number(field.dataset.hwIdx),key=field.dataset.hwField;if(!hardwareCatalog[i])return;let value=field.value;if(key==='name'&&!value.trim()){field.value=hardwareCatalog[i].name;toast('سامان کا نام خالی نہیں ہوسکتا');return;}if(key==='rate'){value=Number(value);if(!Number.isFinite(value)||value<0){field.value=Number(hardwareCatalog[i].rate||0);toast('ریٹ صفر یا مثبت درست عدد درج کریں');return;}field.value=value;}hardwareCatalog[i][key]=value;saveHardwareCatalog();toast('ہارڈویئر کی تبدیلی محفوظ ہوگئی');recalculateIfVisible();}});
 
-$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom,customParts,hardwareCatalog,workshop,workshopLogo:workshopLogoData},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
+$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom,customParts,customPartsByType,hardwareCatalog,workshop,workshopLogo:workshopLogoData},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{
  const d=JSON.parse(await f.text());
  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid backup');
@@ -195,16 +201,18 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  const nextCustom=d.custom===undefined?custom:d.custom;
  if(!Array.isArray(nextCustom)||nextCustom.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||!Number.isFinite(Number(x.rate))||Number(x.rate)<0))throw new Error('invalid custom materials');
  const nextParts=d.customParts===undefined?customParts:d.customParts;
+ const nextPartsByType=d.customPartsByType===undefined?{...customPartsByType,[$('projectType').value]:nextParts}:d.customPartsByType;
+ if(!nextPartsByType||typeof nextPartsByType!=='object'||Array.isArray(nextPartsByType)||Object.values(nextPartsByType).some(list=>!Array.isArray(list)||list.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness)))))throw new Error('invalid project custom parts');
  if(!Array.isArray(nextParts)||nextParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness))))throw new Error('invalid custom parts');
  const nextHardware=d.hardwareCatalog===undefined?hardwareCatalog:d.hardwareCatalog;
  if(!Array.isArray(nextHardware)||nextHardware.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||typeof (x.spec||'')!=='string'||typeof (x.unit||'')!=='string'||!Number.isFinite(Number(x.rate))||Number(x.rate)<0||!Number.isFinite(Number(x.projectQty))||Number(x.projectQty)<0))throw new Error('invalid hardware');
  const nextWorkshop=d.workshop===undefined?workshop:d.workshop;
  if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
  if(d.workshopLogo!==undefined&&typeof d.workshopLogo!=='string')throw new Error('invalid logo');
- settings=nextSettings;custom=nextCustom;customParts=nextParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
+ settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
  localStorage.setItem('ww_workshop',JSON.stringify(workshop));
  if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
- save('ww_settings',settings);save('ww_custom',custom);save('ww_custom_parts',customParts);saveHardwareCatalog();loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
+ save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
  }catch{toast('بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
