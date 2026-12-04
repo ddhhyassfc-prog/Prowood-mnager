@@ -182,3 +182,11 @@ test('bundled Noto Nastaliq Urdu font is used offline in the app and customer bi
  assert.ok(app.includes("document.fonts.load("));
  assert.ok(app.includes("const billFont=lang==='ur'"));
 });
+
+test('sheet and stock settings reject zero, negative and non-finite values before saving',()=>{
+ assert.match(app,/function saveSettings\(\)\{[\s\S]*?Number\.isFinite\(v\)[\s\S]*?isRate\?v<0:v<=0/);
+ assert.match(app,/سیٹنگز محفوظ ہوگئیں/);
+ assert.match(app,/const sheetArea=Number\(settings\.sheetWidth\)\*Number\(settings\.sheetLength\);[\s\S]*?if\(!Number\.isFinite\(sheetArea\)\|\|sheetArea<=0/);
+ assert.match(html,/<label>شیٹ چوڑائی<input id="sheetWidth" type="number" value="48">/);
+ assert.match(html,/<label>شیٹ لمبائی<input id="sheetLength" type="number" value="96">/);
+});
