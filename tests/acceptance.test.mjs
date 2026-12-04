@@ -307,7 +307,7 @@ test('corrupted or wrong-shaped local storage falls back safely instead of crash
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
  assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
  for(const key of ['ww_custom','ww_custom_parts']) assert.ok(app.includes("readStored('"+key+"',[],Array.isArray)"),key);
- assert.match(app,/readStored\\('ww_hardware_catalog',\\[\\],value=>Array\\.isArray\\(value\\)&&value\\.every\\(isValidHardwareItem\\)\\)/);
+ assert.match(app,/readStored\('ww_hardware_catalog',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidHardwareItem\)\)/);
  assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
  assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
 });
