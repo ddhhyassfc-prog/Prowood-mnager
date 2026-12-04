@@ -158,3 +158,11 @@ test('drawer internal box parts are cut only from all three manually entered dim
  assert.match(app,/add\('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number\(\$\('drawerBottomThickness'\)\.value\)\+'mm'\)/);
  assert.match(app,/دراز باکس کے پارٹس صرف آپ کے درج کردہ اندرونی سائز سے بنائے گئے ہیں/);
 });
+
+
+test('customer bill retains owner and contact details when workshop name is blank',()=>{
+ assert.match(app,/const workshopDetails=\[workshop\.ownerName\?/);
+ assert.match(app,/workshopDetails\.map\(escapeHtml\)\.join\('<br>'\)/);
+ assert.match(app,/workshopDetails\.join\(' \| '\)/);
+ assert.doesNotMatch(app,/workshopLines\.slice\(1\)/);
+});
