@@ -573,7 +573,7 @@ test('customer name is optional while bill number remains required for customer 
 
 test('wood stock combines Patti-hinge allowance with manually entered shelf-door support length',()=>{
  assert.ok(html.includes('id="shelfDoorWoodInches"'));
- assert.match(app,/const extraShelfWoodInches=Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\)/);
+ assert.match(app,/const extraShelfWoodInches=projectType==='kitchen'\?Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\):0/);
  assert.match(app,/const pattiWoodInches=\$\('hinge'\)\.value==='patti'&&doors>0\?doors\*2\*doorHeight:0/);
  assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
  assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
