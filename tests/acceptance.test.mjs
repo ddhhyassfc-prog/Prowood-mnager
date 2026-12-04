@@ -618,7 +618,7 @@ test('corrupt saved custom materials and project cut parts safely fall back inst
  assert.match(app,/readStored\('ww_custom',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomMaterial\)\)/);
  assert.match(app,/readStored\('ww_custom_parts',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomPart\)\)/);
  assert.match(app,/readStored\('ww_custom_parts_by_type',\{\},isValidCustomPartsByType\)/);
- const start=app.indexOf('const isRecord=');
+ const start=app.indexOf('const defaults=');
  const end=app.indexOf('let settings=',start);
  const source=app.slice(start,end);
  const storage={
