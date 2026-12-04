@@ -24,6 +24,7 @@ function saveWorkshop(){
 }
 function readWorkshopLogo(file){
  if(!file)return;
+ if(!['image/png','image/jpeg','image/webp'].includes(file.type)){toast('لوگو صرف PNG، JPG یا WebP تصویر میں منتخب کریں');$('workshopLogo').value='';return;}
  if(file.size>1200000){toast('لوگو کی تصویر 1.2MB سے کم رکھیں');$('workshopLogo').value='';return}
  const reader=new FileReader();
  reader.onload=()=>{workshopLogoData=String(reader.result);localStorage.setItem('ww_workshop_logo',workshopLogoData);toast('لوگو محفوظ ہوگیا')};
