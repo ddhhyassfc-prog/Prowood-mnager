@@ -270,3 +270,9 @@ test('Android APK build copies bundled Urdu font and rebuilds when font assets c
  assert.match(workflow,/assets\/public\/fonts\/NotoNastaliqUrdu\.ttf/);
  assert.match(workflow,/assets\/public\/fonts\/OFL\.txt/);
 });
+
+test('tall cabinet middle support is not guessed and remains manually configurable',()=>{
+ assert.doesNotMatch(app,/if\(type==='tall'\)add\('درمیانی سپورٹ'/);
+ assert.match(app,/ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا/);
+ assert.match(app,/function addCustomPart\(/);
+});
