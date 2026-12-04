@@ -460,3 +460,25 @@ test('backup restore validates workshop fields and logo data before changing app
  assert.match(restore,/d\.workshopLogo\.length>1700000/);
  assert.match(restore,/settings=nextSettings;custom=nextCustom/);
 });
+
+
+test('customer bill PDF PNG and JPG controls invoke their matching exports',()=>{
+ assert.match(app, /\$\('billPdf'\)\.addEventListener\('click',\(\)=>exportCustomerBill\('pdf'\)\)/);
+ assert.match(app, /\$\('billPng'\)\.addEventListener\('click',\(\)=>exportCustomerBill\('png'\)\)/);
+ assert.match(app, /\$\('billJpg'\)\.addEventListener\('click',\(\)=>exportCustomerBill\('jpg'\)\)/);
+ assert.match(app, /canvas\.toDataURL\(format==='jpg'\?'image\/jpeg':'image\/png',\.94\)/);
+ assert.match(app, /if\(format==='pdf'\)/);
+});
+
+test('customer bill contains quantities and dimensions but never cost or price fields',()=>{
+ const i=app.indexOf('function exportCustomerBill');
+ const j=app.indexOf('// Build marker',i);
+ const bill=app.slice(i,j);
+ assert.match(bill,/const rows=customerRows\.map\(r=>\(\{name:/);
+ assert.match(bill,/size:r\.size/);
+ assert.match(bill,/qty:r\.qty/);
+ assert.doesNotMatch(bill,/r\.(?:price|rate|cost|total|profit)/i);
+ assert.doesNotMatch(bill,/settings\.(?:lasaniRate|uvRate|pressRate|golaRate|woodRate)/);
+ assert.match(bill,/if\(!customerRows\.length\)/);
+ assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
+});
