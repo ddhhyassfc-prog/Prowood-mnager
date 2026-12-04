@@ -226,7 +226,8 @@ $('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({s
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{
  const d=JSON.parse(await f.text());
  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid backup');
- const nextSettings={...defaults,...(d.settings&&typeof d.settings==='object'?d.settings:{})};
+ const nextSettings={...defaults,...(d.settings&&typeof d.settings==='object'&&!Array.isArray(d.settings)?d.settings:{})};
+ if(!isValidSettings(nextSettings))throw new Error('invalid settings');
  for(const k of Object.keys(defaults).filter(k=>k!=='woodSize')){const v=Number(nextSettings[k]);if(!Number.isFinite(v)||(k.startsWith('rate')?v<0:v<=0))throw new Error('invalid setting');nextSettings[k]=v;}
  const nextCustom=d.custom===undefined?custom:d.custom;
  if(!Array.isArray(nextCustom)||nextCustom.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||!Number.isFinite(Number(x.rate))||Number(x.rate)<0))throw new Error('invalid custom materials');
