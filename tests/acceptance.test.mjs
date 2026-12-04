@@ -43,7 +43,9 @@ test('manual custom cut parts flow into cut list and backup/restore',()=>{
 });
 
 test('body and press sheet estimates are kept separate',()=>{
- assert.match(app,/const bodyArea=parts\.filter\(p=>p\.t===thickLabel\)/);
+ assert.match(app,/const lasaniArea=areaFor\(Number\(settings\.lasaniThickness\)\+'mm'\)/);
+ assert.match(app,/const uvArea=areaFor\(Number\(settings\.uvThickness\)\+'mm'\)/);
+ assert.match(app,/lasaniSheets\*settings\.rateLasani\+uvSheets\*settings\.rateUv/);
  assert.match(app,/const pressArea=parts\.filter\(p=>p\.t==='4mm'\|\|p\.t==='5mm'\|\|p\.t\.includes\('پریس'\)\)/);
  assert.ok(html.includes('id="pressCount"'));
 });
@@ -95,4 +97,11 @@ test('Gola stock estimate uses explicitly entered total profile length, not cabi
 
 test('customer bill canvas logo does not overlap the centered workshop title',()=>{
  assert.match(app,/ctx\.drawImage\(logo,45,8,70,52\)/);
+});
+
+test('custom Lasani and UV parts are estimated and priced as separate sheet materials',()=>{
+ assert.match(app,/const lasaniSheets=lasaniArea>0\?Math\.ceil\(lasaniArea\/sheetArea\*1\.18\):0/);
+ assert.match(app,/const uvSheets=uvArea>0\?Math\.ceil\(uvArea\/sheetArea\*1\.18\):0/);
+ assert.match(app,/4×8 لسانی شیٹ/);
+ assert.match(app,/4×8 UV شیٹ/);
 });
