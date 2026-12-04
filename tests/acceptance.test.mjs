@@ -539,3 +539,12 @@ test('backup restore warns if storage rollback itself cannot fully restore old v
  assert.match(restore,/catch\(rollbackError\)\{restoreRollbackFailed=true;\}/);
  assert.match(restore,/restoreRollbackFailed\?'بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں'/);
 });
+
+
+test('optional workshop tax and registration details persist, restore, and appear in customer bills',()=>{
+ assert.match(html,/id="taxRegistration"/);
+ assert.match(app,/taxRegistration:\$\('taxRegistration'\)\.value\.trim\(\)/);
+ assert.match(app,/\['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress','taxRegistration'\]/);
+ assert.match(app,/if\(nextWorkshop\[k\]!==undefined&&typeof nextWorkshop\[k\]!=='string'\)/);
+ assert.match(app,/workshop\.taxRegistration\?\(\(lang==='ur'\?'ٹیکس \/ رجسٹریشن: ':'Tax \/ Registration: '\)\+workshop\.taxRegistration\):''/);
+});
