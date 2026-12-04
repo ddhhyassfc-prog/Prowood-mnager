@@ -28,11 +28,11 @@ test('selected custom hardware contributes to internal cost and customer list',(
  assert.match(app,/\[activeProjectType\]:q/);
  assert.match(app,/projectQtyByType:item\.projectQtyByType\|\|\{\[activeProjectType\]:Number\(item\.projectQty\|\|0\)\}/);
  assert.match(app,/loadCustomParts\(\);loadHardwareCatalog\(\);recalculateIfVisible\(\)/);
- assert.match(app,/projectQtyByType\[activeProjectType\]/);
+ assert.match(app,/\[activeProjectType\]:q/);
 });
 test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
- assert.match(app,/const nextHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);
+ assert.match(app,/const rawHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);\n assert.match(app,/const nextHardware=rawHardware\.map\(x=>\(\{\.\.\.x,projectQtyByType:x\.projectQtyByType\|\|/);
  assert.match(app,/invalid hardware/);
 });
 test('English bill translates press sheet and drawer cut-list material names',()=>{
@@ -356,7 +356,7 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
  assert.ok(start>=0&&end>start);
  const source=app.slice(start,end);
  const fields={hwName:{value:''},hwCategory:{value:'اپنی کیٹیگری'},hwUnit:{value:'عدد'},hwRate:{value:'12'},hwSpec:{value:'ٹیسٹ سائز'}};
- const context={hardwareCatalog:[],$(id){return fields[id]},saveHardwareCatalog(){},loadHardwareCatalog(){},toast(){},recalculateIfVisible(){}};
+ const context={hardwareCatalog:[],activeProjectType:'kitchen',$(id){return fields[id]},saveHardwareCatalog(){},loadHardwareCatalog(){},toast(){},recalculateIfVisible(){}};
  runInNewContext(source,context);
  for(let i=0;i<150;i++){fields.hwName.value='آئٹم '+i;context.addHardware();}
  assert.equal(context.hardwareCatalog.length,150);
@@ -364,7 +364,7 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
  const renderStart=app.indexOf('function loadHardwareCatalog(){');
  const renderEnd=app.indexOf('function addHardware(){',renderStart);
  const host={innerHTML:''};
- const renderContext={hardwareCatalog:context.hardwareCatalog,escapeHtml(value){return String(value)},$(){return host}};
+ const renderContext={hardwareCatalog:context.hardwareCatalog,activeProjectType:'kitchen',hardwareProjectQty(item){return Number(item.projectQtyByType?.kitchen??item.projectQty??0)},escapeHtml(value){return String(value)},$(){return host}};
  runInNewContext(app.slice(renderStart,renderEnd),renderContext);
  renderContext.loadHardwareCatalog();
  assert.equal((host.innerHTML.match(/data-hw-idx=/g)||[]).length,150*5);
