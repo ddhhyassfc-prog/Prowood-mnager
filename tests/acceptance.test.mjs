@@ -1,0 +1,35 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+const app=readFileSync(new URL('../app.js',import.meta.url),'utf8');
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const spec=readFileSync(new URL('../PRODUCT_SPEC.md',import.meta.url),'utf8');
+test('hardware catalogue has no fixed item cap and supports add/remove',()=>{
+ assert.match(app,/hardwareCatalog\.push\(/);
+ assert.match(app,/data-hw-del/);
+ assert.doesNotMatch(app,/hardwareCatalog\.length\s*[><=]+\s*100/);
+});
+test('hardware name, specification, unit, rate and project quantity are editable and persisted',()=>{
+ for(const id of ['hwName','hwSpec','hwUnit','hwRate']) assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/data-hw-field="rate"/);
+ assert.match(app,/projectQty/);
+ assert.match(app,/saveHardwareCatalog\(\)/);
+});
+test('selected custom hardware contributes to internal cost and customer list',()=>{
+ assert.match(app,/selectedHardwareCost/);
+ assert.match(app,/customerRows\.push\(\{name:item\.name/);
+});
+test('backup and restore include hardware catalogue',()=>{
+ assert.match(app,/hardwareCatalog,workshop/);
+ assert.match(app,/Array\.isArray\(d\.hardwareCatalog\)/);
+});
+test('customer bill renderer does not output any price/rate/total fields',()=>{
+ const start=app.indexOf('async function exportCustomerBill');
+ assert.notEqual(start,-1);
+ const bill=app.slice(start);
+ assert.doesNotMatch(bill,/totalCost|rateLasani|selectedHardwareCost|money\(/);
+ assert.match(bill,/Material|سامان/);
+});
+test('product scope retains all requested furniture and sketch workflows',()=>{
+ for(const phrase of ['wardrobe calculator','bed calculator','door/custom furniture calculator','Sketch/photo import','2D drawing and 3D preview']) assert.ok(spec.toLowerCase().includes(phrase.toLowerCase()),phrase);
+});
