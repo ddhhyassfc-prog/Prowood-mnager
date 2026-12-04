@@ -51,16 +51,12 @@ test('PNG and JPG bill canvas uses selected Urdu RTL or English LTR direction',(
  assert.match(app,/ctx\.direction=lang==='ur'\?'rtl':'ltr'/);
 });
 
-test('customer material bill includes unit rates, line amounts and a grand total',()=>{
+test('customer bill excludes prices and shows only material, size and quantity',()=>{
  const start=app.indexOf('async function exportCustomerBill');
  assert.notEqual(start,-1);
  const bill=app.slice(start);
- assert.match(bill,/Unit Rate|فی یونٹ ریٹ/);
- assert.match(bill,/Grand Total|کل رقم/);
- assert.match(bill,/fmtMoney\(billTotal\)/);
- assert.match(app,/customerRows\.push\(\{name:'4×8 لسانی شیٹ',[^}]*rate:settings\.rateLasani\}/);
- assert.match(app,/customerRows\.push\(\{name:item\.name,[^}]*rate:Number\(item\.rate\)\|\|0\}/);
- assert.match(bill,/r\.amount===null\?'—':fmtMoney\(r\.amount\)/);
+ assert.doesNotMatch(bill,/Unit Rate|فی یونٹ ریٹ|Grand Total|کل رقم|fmtMoney\(billTotal\)|r\.amount/);
+ assert.match(bill,/const labels=lang==='ur'\?\['سامان','سائز \/ پیمائش','تعداد'\]:\['Material','Size \/ Measurement','Quantity'\]/);
 });
 test('product scope retains all requested furniture and sketch workflows',()=>{
  for(const phrase of ['wardrobe calculator','bed calculator','door/custom furniture calculator','Sketch/photo import','2D drawing and 3D preview']) assert.ok(spec.toLowerCase().includes(phrase.toLowerCase()),phrase);
