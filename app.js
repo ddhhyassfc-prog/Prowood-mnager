@@ -30,11 +30,11 @@ function recalculateIfVisible(){if($('results')&&!$('results').classList.contain
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function loadSettings(){Object.keys(settings).forEach(k=>{if($(k))$(k).value=settings[k]});}
 function loadWorkshop(){
- ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'].forEach(k=>{if($(k))$(k).value=workshop[k]||''});
+ ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress','taxRegistration'].forEach(k=>{if($(k))$(k).value=workshop[k]||''});
  ['showOwner','showPhone','showEmail','showAddress'].forEach(k=>{if($(k))$(k).checked=workshop[k]!==false;});
 }
 function saveWorkshop(){
- workshop={workshopName:$('workshopName').value.trim(),ownerName:$('ownerName').value.trim(),workshopPhone:$('workshopPhone').value.trim(),workshopEmail:$('workshopEmail').value.trim(),workshopAddress:$('workshopAddress').value.trim(),showOwner:$('showOwner').checked,showPhone:$('showPhone').checked,showEmail:$('showEmail').checked,showAddress:$('showAddress').checked};
+ workshop={workshopName:$('workshopName').value.trim(),ownerName:$('ownerName').value.trim(),workshopPhone:$('workshopPhone').value.trim(),workshopEmail:$('workshopEmail').value.trim(),workshopAddress:$('workshopAddress').value.trim(),taxRegistration:$('taxRegistration').value.trim(),showOwner:$('showOwner').checked,showPhone:$('showPhone').checked,showEmail:$('showEmail').checked,showAddress:$('showAddress').checked};
  localStorage.setItem('ww_workshop',JSON.stringify(workshop));
  toast('ورکشاپ کی معلومات محفوظ ہوگئیں');
 }
@@ -226,7 +226,7 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  if(!Array.isArray(nextHardware)||nextHardware.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||typeof (x.spec||'')!=='string'||typeof (x.unit||'')!=='string'||!Number.isFinite(Number(x.rate))||Number(x.rate)<0||!Number.isFinite(Number(x.projectQty))||Number(x.projectQty)<0))throw new Error('invalid hardware');
  const nextWorkshop=d.workshop===undefined?workshop:d.workshop;
  if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
- for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
+ for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress','taxRegistration'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
  for(const k of ['showOwner','showPhone','showEmail','showAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='boolean')throw new Error('invalid workshop visibility');
  if(d.workshopLogo!==undefined&&(typeof d.workshopLogo!=='string'||(d.workshopLogo!==''&&(!['data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,'].some(prefix=>d.workshopLogo.startsWith(prefix))||d.workshopLogo.length>1700000))))throw new Error('invalid logo');
  const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
@@ -259,7 +259,8 @@ async function exportCustomerBill(format){
   workshop.showOwner!==false&&workshop.ownerName?((lang==='ur'?'مالک: ':'Owner: ')+workshop.ownerName):'',
   workshop.showPhone!==false&&workshop.workshopPhone?((lang==='ur'?'رابطہ: ':'Contact: ')+workshop.workshopPhone):'',
   workshop.showEmail!==false?workshop.workshopEmail||'':'',
-  workshop.showAddress!==false?workshop.workshopAddress||'':''
+  workshop.showAddress!==false?workshop.workshopAddress||'':'',
+  workshop.taxRegistration?((lang==='ur'?'ٹیکس / رجسٹریشن: ':'Tax / Registration: ')+workshop.taxRegistration):''
  ].filter(Boolean);
  const customer=$('customerName').value.trim();
  const billNo=$('billNumber').value.trim();
