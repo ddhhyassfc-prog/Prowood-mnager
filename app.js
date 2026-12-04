@@ -229,8 +229,9 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  for(const k of Object.keys(defaults).filter(k=>k!=='woodSize')){const v=Number(nextSettings[k]);if(!Number.isFinite(v)||(k.startsWith('rate')?v<0:v<=0))throw new Error('invalid setting');nextSettings[k]=v;}
  const nextCustom=d.custom===undefined?custom:d.custom;
  if(!Array.isArray(nextCustom)||nextCustom.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||!Number.isFinite(Number(x.rate))||Number(x.rate)<0))throw new Error('invalid custom materials');
- const nextParts=d.customParts===undefined?customParts:d.customParts;
- const nextPartsByType=d.customPartsByType===undefined?{...customPartsByType,[$('projectType').value]:nextParts}:d.customPartsByType;
+ const restoreProjectType=$('projectType').value;
+ const nextParts=d.customParts===undefined?(d.customPartsByType===undefined?customParts:(Array.isArray(d.customPartsByType[restoreProjectType])?d.customPartsByType[restoreProjectType]:[])):d.customParts;
+ const nextPartsByType=d.customPartsByType===undefined?{...customPartsByType,[restoreProjectType]:nextParts}:d.customPartsByType;
  if(!isValidCustomPartsByType(nextPartsByType))throw new Error('invalid project custom parts');
  if(!Array.isArray(nextParts)||nextParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness))))throw new Error('invalid custom parts');
  const rawHardware=d.hardwareCatalog===undefined?hardwareCatalog:d.hardwareCatalog;
