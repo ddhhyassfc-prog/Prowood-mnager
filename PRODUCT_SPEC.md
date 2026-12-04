@@ -96,3 +96,9 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Allow the owner to upload and preview a photo of a hand-drawn paper sketch.
 - Require the owner to manually inspect and confirm dimensions before calculating when a sketch is uploaded.
 - Do not claim OCR or automatic handwriting recognition until a separate verified feature is implemented.
+
+
+## Press/back sheet estimation and bill rows
+- Back/press sheet selection defaults to “not included”; it is added only when the owner explicitly selects 4 mm or 5 mm.
+- Estimate 4 mm and 5 mm press-sheet area separately and round each thickness to its own 48 × 96 inch stock sheet count with the configured waste allowance. Never combine unlike thicknesses into one sheet count.
+- Customer material exports list each used press-sheet thickness separately and use English material names when English bill language is selected.
