@@ -83,3 +83,9 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 ## Drawings and visual preview
 - After calculation, render a dimension-labelled 2D front elevation and side elevation based on the entered cabinet dimensions.
 - Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
+
+
+## Sketch photo confirmation
+- Allow the owner to upload and preview a photo of a hand-drawn paper sketch.
+- Require the owner to manually inspect and confirm dimensions before calculating when a sketch is uploaded.
+- Do not claim OCR or automatic handwriting recognition until a separate verified feature is implemented.
