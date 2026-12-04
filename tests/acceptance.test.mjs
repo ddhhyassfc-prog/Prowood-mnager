@@ -592,3 +592,18 @@ test('offline app does not depend on remote fonts or external web assets',()=>{
  assert.match(sw,/NotoNastaliqUrdu\.ttf/);
  assert.match(sw,/caches\.open\(CACHE\)\.then\(c=>c\.addAll\(FILES\)\)/);
 });
+
+test('corrupt hardware catalogue entries cannot crash startup or leak invalid quantities',()=>{
+ assert.match(app,/const isValidHardwareItem=item=>isRecord\(item\)[\s\S]*?projectQtyByType===undefined/);
+ assert.match(app,/readStored\('ww_hardware_catalog',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidHardwareItem\)\)/);
+ const start=app.indexOf('const isValidHardwareItem=');
+ const end=app.indexOf("let customerRows",start);
+ const source=app.slice(start,end);
+ const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number};
+ runInNewContext(source.replace(/let hardwareCatalog=readStored\([^;]+;/,'const hardwareCatalog=[];'),ctx);
+ const valid={name:'پیچ',spec:'1 inch',unit:'عدد',rate:2,projectQty:0,projectQtyByType:{kitchen:2}};
+ assert.equal(ctx.isValidHardwareItem(valid),true);
+ assert.equal(ctx.isValidHardwareItem(null),false);
+ assert.equal(ctx.isValidHardwareItem({name:'bad',rate:-1}),false);
+ assert.equal(ctx.isValidHardwareItem({...valid,projectQtyByType:{other:3}}),false);
+});
