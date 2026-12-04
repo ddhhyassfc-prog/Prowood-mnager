@@ -386,3 +386,10 @@ test('non-kitchen furniture does not display a misleading kitchen cabinet previe
  assert.match(app,/مکمل 2D\/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی/);
  assert.match(app,/صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے/);
 });
+
+test('selected furniture type is visible in calculator heading and customer bill title',()=>{
+ assert.match(html,/<h2 id="calculatorTitle">کچن کیبنٹ کیلکولیٹر<\/h2>/);
+ assert.match(app,/projectTitleLabels=\{kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر'/);
+ assert.match(app,/projectLabels=\{kitchen:\{ur:'کچن',en:'Kitchen'\},wardrobe:\{ur:'الماری',en:'Wardrobe'\},bed:\{ur:'بیڈ',en:'Bed'\},door:\{ur:'دروازہ',en:'Door'\}/);
+ assert.match(app,/const title=\(lang==='ur'\?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List'\)\+' — '\+\(lang==='ur'\?projectLabel\.ur:projectLabel\.en\)/);
+});
