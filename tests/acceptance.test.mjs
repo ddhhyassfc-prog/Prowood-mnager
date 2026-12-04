@@ -518,8 +518,8 @@ test('customer bill shows only material name, size and quantity in PDF and image
  const j=app.indexOf('// Build marker',i);
  const bill=app.slice(i,j);
  assert.match(bill,/const labels=lang==='ur'\?\['سامان','سائز \/ پیمائش','تعداد'\]:\['Material','Size \/ Measurement','Quantity'\]/);
- assert.match(bill,/size:r\.size/);
- assert.match(bill,/qty:r\.qty/);
+ assert.match(bill,/size:lang==='ur'\?r\.size:/);
+ assert.match(bill,/qty:lang==='ur'\?\(r\.qtyUr\?\?r\.qty\):\(r\.qtyEn\?\?r\.qty\)/);
  assert.match(bill,/rows\.map\(r=>'<tr><td>'\+escapeHtml\(r\.name\)/);
  assert.doesNotMatch(bill,/فی یونٹ ریٹ|Unit Rate|Grand Total|کل رقم|billTotal|r\.rate|r\.amount/);
  assert.match(bill,/if\(!customerRows\.length\)/);
