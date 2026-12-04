@@ -306,7 +306,8 @@ test('corrupted or wrong-shaped local storage falls back safely instead of crash
  assert.match(app,/function readStored\(key,fallback,validate\)/);
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
  assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
- for(const key of ['ww_custom','ww_hardware_catalog','ww_custom_parts']) assert.ok(app.includes("readStored('"+key+"',[],Array.isArray)"),key);
+ for(const key of ['ww_custom','ww_custom_parts']) assert.ok(app.includes("readStored('"+key+"',[],Array.isArray)"),key);
+ assert.match(app,/readStored\\('ww_hardware_catalog',\\[\\],value=>Array\\.isArray\\(value\\)&&value\\.every\\(isValidHardwareItem\\)\\)/);
  assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
  assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
 });
@@ -599,11 +600,8 @@ test('corrupt hardware catalogue entries cannot crash startup or leak invalid qu
  const start=app.indexOf('const isValidHardwareItem=');
  const end=app.indexOf("let customerRows",start);
  const source=app.slice(start,end);
- const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number};
- runInNewContext(source.replace(/let hardwareCatalog=readStored\([^;]+;/,'const hardwareCatalog=[];'),ctx);
  const valid={name:'پیچ',spec:'1 inch',unit:'عدد',rate:2,projectQty:0,projectQtyByType:{kitchen:2}};
- assert.equal(ctx.isValidHardwareItem(valid),true);
- assert.equal(ctx.isValidHardwareItem(null),false);
- assert.equal(ctx.isValidHardwareItem({name:'bad',rate:-1}),false);
- assert.equal(ctx.isValidHardwareItem({...valid,projectQtyByType:{other:3}}),false);
+ const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number,valid};
+ const checks=runInNewContext(source.replace(/let hardwareCatalog=readStored\([^;]+;/,'const hardwareCatalog=[];')+'\n[isValidHardwareItem(valid),isValidHardwareItem(null),isValidHardwareItem({name:"bad",rate:-1}),isValidHardwareItem({...valid,projectQtyByType:{other:3}})]',ctx);
+ assert.deepEqual(Array.from(checks),[true,false,false,false]);
 });
