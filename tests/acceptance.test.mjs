@@ -488,6 +488,14 @@ test('customer bill PDF PNG and JPG controls invoke their matching exports',()=>
  assert.match(app, /if\(format==='pdf'\)/);
 });
 
+test('long PNG/JPG customer bills stop before exceeding browser canvas limits and direct users to PDF',()=>{
+ const i=app.indexOf('function exportCustomerBill');
+ const j=app.indexOf('// Build marker',i);
+ const bill=app.slice(i,j);
+ assert.match(bill,/if\(h\*scale>32767\)\{toast\(lang==='ur'\?'.*PDF.*':' .*PDF.*'\);return;\}/);
+ assert.ok(bill.indexOf('if(h*scale>32767)')<bill.indexOf("document.createElement('canvas')"));
+});
+
 test('customer bill contains quantities and dimensions but never cost or price fields',()=>{
  const i=app.indexOf('function exportCustomerBill');
  const j=app.indexOf('// Build marker',i);
