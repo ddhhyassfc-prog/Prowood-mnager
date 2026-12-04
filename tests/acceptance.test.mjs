@@ -580,8 +580,8 @@ test('wood stock combines Patti-hinge allowance with manually entered shelf-door
 });
 
 test('offline app does not depend on remote fonts or external web assets',()=>{
- assert.doesNotMatch(css,/https?:\\/\\//i);
- assert.doesNotMatch(html,/(?:src|href)=["']https?:\\/\\//i);
- assert.match(sw,/NotoNastaliqUrdu\\.ttf/);
- assert.match(sw,/caches\\.open\\(CACHE\\)\\.then\\(c=>c\\.addAll\\(FILES\\)\\)/);
+ assert.doesNotMatch(css,/https:/i);
+ assert.doesNotMatch(html,/https:/i);
+ assert.match(sw,/NotoNastaliqUrdu\.ttf/);
+ assert.match(sw,/caches\.open\(CACHE\)\.then\(c=>c\.addAll\(FILES\)\)/);
 });
