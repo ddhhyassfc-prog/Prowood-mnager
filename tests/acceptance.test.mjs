@@ -94,8 +94,8 @@ test('body and press sheet estimates are kept separate',()=>{
 test('press back panel is counted once in press sheet area',()=>{
  assert.match(app,/const pressSheets4=pressArea4>0\?Math\.ceil\(\(pressArea4\*1\.18\)\/sheetArea\):0/);
  assert.match(app,/const pressSheets5=pressArea5>0\?Math\.ceil\(\(pressArea5\*1\.18\)\/sheetArea\):0/);
- assert.match(app,/if\(pressSheets4\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4\}\)/);
- assert.match(app,/if\(pressSheets5\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5\}\)/);
+ assert.match(app,/if\(pressSheets4\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4,rate:settings\.ratePress\}\)/);
+ assert.match(app,/if\(pressSheets5\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5,rate:settings\.ratePress\}\)/);
 });
 
 test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview render after calculation',()=>{
