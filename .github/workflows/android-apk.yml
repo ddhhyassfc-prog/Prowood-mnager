@@ -9,6 +9,7 @@ on:
       - 'app.js'
       - 'manifest.webmanifest'
       - 'sw.js'
+      - 'icon.svg'
       - 'package.json'
       - 'capacitor.config.json'
       - '.github/workflows/android-apk.yml'
