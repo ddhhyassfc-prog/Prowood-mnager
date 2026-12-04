@@ -531,3 +531,11 @@ test('backup restore restores original storage and memory after a mid-restore wr
  assert.equal(ctx.workshop.workshopName,'Old workshop');
  assert.equal(messages.at(-1),'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی');
 });
+
+test('backup restore warns if storage rollback itself cannot fully restore old values',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/catch\(rollbackError\)\{restoreRollbackFailed=true;\}/);
+ assert.match(restore,/restoreRollbackFailed\?'بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں'/);
+});
