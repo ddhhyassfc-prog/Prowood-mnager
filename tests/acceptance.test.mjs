@@ -58,7 +58,7 @@ test('product scope retains all requested furniture and sketch workflows',()=>{
 test('manual custom cut parts flow into cut list and backup/restore',()=>{
  assert.match(app,/function addCustomPart\(/);
  assert.match(app,/customParts\.forEach\(p=>add\(p\.name,Number\(p\.length\),Number\(p\.width\),Number\(p\.qty\)/);
- assert.match(app,/customParts,hardwareCatalog/);
+ assert.match(app,/customParts,customPartsByType,hardwareCatalog/);
  assert.match(app,/const nextParts=d\.customParts===undefined\?customParts:d\.customParts/);
  assert.match(app,/invalid custom parts/);
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
@@ -261,7 +261,7 @@ test('backup restore validates every catalog and setting before mutating app sta
  assert.match(restore,/invalid custom parts/);
  assert.match(restore,/invalid hardware/);
  assert.match(restore,/const nextSettings=/);
- assert.match(restore,/settings=nextSettings;custom=nextCustom;customParts=nextParts;hardwareCatalog=nextHardware;workshop=nextWorkshop/);
+ assert.match(restore,/settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=\$\('projectType'\)\.value;customParts=Array\.isArray\(customPartsByType\[activeProjectType\]\)/);
  assert.match(restore,/کوئی تبدیلی محفوظ نہیں کی گئی/);
  assert.doesNotMatch(restore,/settings=\{\.\.\.defaults,\.\.\.d\.settings\}/);
 });
@@ -398,7 +398,7 @@ test('non-kitchen furniture hides kitchen-only dimension inputs and shows them a
  for(const id of ["cabinetType","width","height","depth","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
  assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=\$\('projectType'\)\.value==='kitchen'/);
  assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)\.forEach\(label=>label\.classList\.toggle\('hidden',!isKitchen\)\)/);
- assert.match(app,/addEventListener\('change',updateProjectTypeUI\);updateProjectTypeUI\(\)/);
+ assert.match(app,/addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\);updateProjectTypeUI\(\)/);
 });
 
 
@@ -423,4 +423,9 @@ test('legacy custom parts migrate safely after storage helper initialization',()
  assert.match(app,/const migrateLegacyParts=!Object\.keys\(customPartsByType\)\.length&&customParts\.length>0/);
  assert.match(app,/if\(migrateLegacyParts\)customPartsByType\[activeProjectType\]=customParts/);
  assert.match(app,/const save=\(key,val\)=>localStorage\.setItem\(key,JSON\.stringify\(val\)\);\nif\(migrateLegacyParts\)save\('ww_custom_parts_by_type',customPartsByType\)/);
+});
+
+
+test('deleting one custom part updates only the active project list',()=>{
+ assert.match(app,/customParts\.splice\(Number\(b\.dataset\.partDel\),1\);saveProjectCustomParts\(\);loadCustomParts\(\)/);
 });
