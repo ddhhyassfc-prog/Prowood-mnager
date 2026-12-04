@@ -68,7 +68,7 @@ function clearCustomParts(){if(!customParts.length){toast('کسٹم پارٹس �
 function addBulkCustomParts(){
  const raw=$('bulkPartsInput').value.trim();
  if(!raw){toast('پہلے کٹنگ پارٹس کی فہرست درج کریں');return;}
- const lines=raw.split(/\\r?\\n/).map((line,index)=>({line:line.trim(),number:index+1})).filter(x=>x.line);
+ const lines=raw.split(/\r?\n/).map((line,index)=>({line:line.trim(),number:index+1})).filter(x=>x.line);
  const parsed=[],errors=[];
  for(const entry of lines){
   const fields=entry.line.split(/[,،]/).map(value=>value.trim());
