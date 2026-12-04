@@ -306,7 +306,9 @@ test('corrupted or wrong-shaped local storage falls back safely instead of crash
  assert.match(app,/function readStored\(key,fallback,validate\)/);
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
  assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
- assert.ok(app.includes("readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial))"),'ww_custom');\n assert.ok(app.includes("readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart))"),'ww_custom_parts');\n assert.ok(app.includes("readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType)"),'ww_custom_parts_by_type');
+ assert.ok(app.includes("readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial))"),'ww_custom');
+ assert.ok(app.includes("readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart))"),'ww_custom_parts');
+ assert.ok(app.includes("readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType)"),'ww_custom_parts_by_type');
  assert.match(app,/readStored\('ww_hardware_catalog',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidHardwareItem\)\)/);
  assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
  assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
