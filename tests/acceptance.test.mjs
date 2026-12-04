@@ -494,3 +494,39 @@ test('backup restore rolls back in-memory state and stored keys if a storage wri
  assert.match(restore,/for\(const key of storageKeys\).*localStorage\.removeItem\(key\).*localStorage\.setItem\(key,value\)/);
  assert.match(restore,/throw storageError/);
 });
+
+test('backup restore restores original storage and memory after a mid-restore write failure',()=>{
+ const start=app.indexOf(' const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData}');
+ const stop=app.indexOf("e.target.value='';});",start);
+ assert.ok(start>=0&&stop>start,'restore transaction block must exist');
+ const transaction=app.slice(start,stop);
+ const initial={
+  settings:{rate:1},custom:[{name:'old'}],customParts:[{name:'oldpart',length:1,width:1,qty:1,thickness:16}],
+  customPartsByType:{kitchen:[]},activeProjectType:'kitchen',hardwareCatalog:[{name:'oldhw',rate:1,projectQty:1}],
+  workshop:{workshopName:'Old workshop'},workshopLogoData:'old-logo'
+ };
+ const keys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
+ const stored=Object.fromEntries(keys.map(k=>[k,'old:'+k]));
+ let failed=false;
+ const storage={
+  getItem(k){return stored[k]??null},
+  setItem(k,v){if(k==='ww_hardware_catalog'&&!failed){failed=true;throw new Error('quota')}stored[k]=String(v)},
+  removeItem(k){delete stored[k]}
+ };
+ const ctx={...initial,localStorage:storage,d:{workshopLogo:'data:image/png;base64,AAA'},$(){return {value:'kitchen'}},
+  save(k,v){storage.setItem(k,JSON.stringify(v))},
+  saveProjectCustomParts(){this.customPartsByType[this.activeProjectType]=this.customParts;this.save('ww_custom_parts_by_type',this.customPartsByType);this.save('ww_custom_parts',this.customParts)},
+  saveHardwareCatalog(){storage.setItem('ww_hardware_catalog',JSON.stringify(this.hardwareCatalog))},
+  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){this.lastToast=message},
+  e:{target:{value:'file'}}
+ };
+ const nextSettings={rate:9},nextCustom=[{name:'new'}],nextParts=[{name:'newpart',length:2,width:2,qty:1,thickness:17}],nextPartsByType={kitchen:nextParts},nextHardware=[{name:'newhw',rate:2,projectQty:1}],nextWorkshop={workshopName:'New workshop'};
+ Object.assign(ctx,{nextSettings,nextCustom,nextParts,nextPartsByType,nextHardware,nextWorkshop});
+ runInNewContext('try {'+transaction+'} catch(error) { throw error; }',ctx);
+ for(const key of keys)assert.equal(stored[key],'old:'+key,'stored key rolled back: '+key);
+ assert.deepEqual(ctx.settings,initial.settings);
+ assert.deepEqual(ctx.custom,initial.custom);
+ assert.deepEqual(ctx.hardwareCatalog,initial.hardwareCatalog);
+ assert.equal(ctx.workshop.workshopName,'Old workshop');
+ assert.equal(ctx.lastToast,'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی');
+});
