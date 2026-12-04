@@ -648,7 +648,7 @@ test('material, press, Gola, Patti hinge and drawer estimates match numeric work
  const start=app.indexOf('const sheetArea=');
  const end=app.indexOf("$('sheetCount')",start);
  assert.ok(start>=0&&end>start,'stock calculation block must exist');
- const source=app.slice(start,end)+'\n({lasaniSheets,uvSheets,pressSheets4,pressSheets5,backSheets,gola,wood,hinge6,hinge7,otherHinges,runners,total})';
+ const source='(function(){'+app.slice(start,end)+'return {lasaniSheets,uvSheets,pressSheets4,pressSheets5,backSheets,gola,wood,hinge6,hinge7,otherHinges,runners,total};})()';
  const run=(parts,fields,extra={})=>runInNewContext(source,{
   defaults:{rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodLength:10,golaLength:8},
   settings:{rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodLength:10,golaLength:8},
