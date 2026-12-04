@@ -12,6 +12,8 @@ on:
       - 'icon.svg'
       - 'package.json'
       - 'capacitor.config.json'
+      - 'PRODUCT_SPEC.md'
+      - 'tests/**'
       - '.github/workflows/android-apk.yml'
 permissions:
   contents: read
