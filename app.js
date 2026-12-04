@@ -229,10 +229,20 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
  for(const k of ['showOwner','showPhone','showEmail','showAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='boolean')throw new Error('invalid workshop visibility');
  if(d.workshopLogo!==undefined&&(typeof d.workshopLogo!=='string'||(d.workshopLogo!==''&&(!['data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,'].some(prefix=>d.workshopLogo.startsWith(prefix))||d.workshopLogo.length>1700000))))throw new Error('invalid logo');
- settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
- localStorage.setItem('ww_workshop',JSON.stringify(workshop));
- if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
- save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
+ const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
+ const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
+ const storageBefore=Object.fromEntries(storageKeys.map(key=>[key,localStorage.getItem(key)]));
+ try{
+  settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
+  localStorage.setItem('ww_workshop',JSON.stringify(workshop));
+  if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
+  save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();
+ }catch(storageError){
+  ({settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData}=previous);
+  for(const key of storageKeys){try{const value=storageBefore[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(rollbackError){}}
+  throw storageError;
+ }
+ loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
  }catch{toast('بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
