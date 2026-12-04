@@ -284,3 +284,11 @@ test('workshop logo accepts only PNG, JPEG or WebP and enforces the size limit',
 });
 
 test('custom material rate catalogue clearly states it is not automatically costed or billed',()=>{\n assert.match(html,/اضافی میٹریل نام اور ریٹ کی محفوظ فہرست ہے/);\n assert.match(html,/خودکار لاگت یا کسٹمر بل میں شامل نہیں ہوگا/);\n assert.match(html,/پروجیکٹ کی مقدار اور بل کے لیے ہارڈویئر فہرست استعمال کریں/);\n});\n
+test('corrupted or wrong-shaped local storage falls back safely instead of crashing app startup',()=>{
+ assert.match(app,/function readStored\(key,fallback,validate\)/);
+ assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
+ assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
+ for(const key of ['ww_custom','ww_hardware_catalog','ww_custom_parts']) assert.ok(app.includes("readStored('"+key+"',[],Array.isArray)"),key);
+ assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
+ assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
+});
