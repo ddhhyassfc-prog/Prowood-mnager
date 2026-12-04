@@ -69,7 +69,7 @@ function calculate(){
  const sheetCount=bodyArea>0?Math.ceil(bodyArea/sheetArea*1.18*10)/10:0;
  const sheetRounded=Math.ceil(sheetCount);
  const sheetRate=mat==='lasani'?settings.rateLasani:settings.rateUv;
- const pressArea=parts.filter(p=>p.t==='4mm'||p.t==='5mm'||p.t.includes('پریس')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0)+(backOn?w*h:0);
+ const pressArea=parts.filter(p=>p.t==='4mm'||p.t==='5mm'||p.t.includes('پریس')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
  const backSheets=pressArea>0?Math.ceil((pressArea*1.18)/sheetArea):0;
  const gola=$('gola').value==='yes'?Math.ceil((w/12)/(Number(settings.golaLength)||8)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
