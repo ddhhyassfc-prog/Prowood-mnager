@@ -112,7 +112,7 @@ test('all literal app DOM references exist in the HTML',()=>{
 });
 
 test('Patti hinge and timber estimates follow the confirmed door-height rules',()=>{
- assert.match(app,/doors\*2\*doorHeight\/12/);
+ assert.match(app,/doors\*2\*doorHeight/);
  assert.match(app,/doorHeight===24\?Math\.ceil\(doors\/3\)/);
  assert.match(app,/doorHeight>24\?doors:0/);
  assert.match(app,/hingeRuleUnconfirmed/);
@@ -144,9 +144,11 @@ test('saving rates/settings and adding hardware refresh visible estimates',()=>{
  assert.match(app,/function saveRates\(\)\{[\s\S]*?recalculateIfVisible\(\);\}/);
  assert.match(app,/function addHardware\(\)\{[\s\S]*?recalculateIfVisible\(\);\}/);
 });
-test('timber estimate does not assume every shelf section has doors',()=>{
- assert.match(app,/const wood=\( \$\('hinge'\)\.value==='patti' && doors>0\)\?Math\.ceil\(\(doors\*2\*doorHeight\/12\)\/\(Number\(settings\.woodLength\)\|\|10\)\):0/);
- assert.match(app,/شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں/);
+test('shelf-door timber is included only from an explicitly entered length',()=>{
+ assert.ok(html.includes('id="shelfDoorWoodInches"'));
+ assert.match(app,/const extraShelfWoodInches=Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\)/);
+ assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
+ assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
 });
 
 test('door and drawer front panels enter cut list only from explicitly supplied dimensions',()=>{
