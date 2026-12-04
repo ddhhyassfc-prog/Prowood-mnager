@@ -80,7 +80,7 @@ function renderDrawings(w,h,d,doors,shelves){
 function previewSketch(file){const img=$('sketchPreview');if(!file){sketchSelected=false;img.classList.add('hidden');return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}img.src=URL.createObjectURL(file);img.classList.remove('hidden');sketchSelected=true;$('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
 function calculate(){
  if(sketchSelected&&!$('dimensionsConfirmed').checked){toast('خاکہ کی تمام پیمائش دیکھ کر تصدیق کریں');return;}
- const type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=Number($('shelves').value),doors=Number($('doors').value),drawers=Number($('drawers').value),doorHeight=Number($('doorHeight').value);
+ const projectType=$('projectType').value,type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=Number($('shelves').value),doors=Number($('doors').value),drawers=Number($('drawers').value),doorHeight=Number($('doorHeight').value);
  if([w,h,d].some(v=>!Number.isFinite(v)||v<=0)||[w,h,d].some(v=>v>240)||!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240){toast('چوڑائی، اونچائی اور گہرائی درست درج کریں');return}if([s,doors,drawers].some(v=>!Number.isSafeInteger(v)||v<0)){toast('شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں');return}
  if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
  const thick=mat==='lasani'?Number(settings.lasaniThickness):Number(settings.uvThickness),thickLabel=thick+'mm',parts=[];
@@ -90,6 +90,7 @@ function calculate(){
  const add=(name,a,b,q,t=thickLabel)=>parts.push({name,size:a+' × '+b,q,t});
  // Owner-entered custom parts are included in the cut list and area estimate.
  if(!Array.isArray(customParts)||customParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness)))){toast('کسٹم پارٹس کی محفوظ فہرست میں غلط سائز یا تعداد ہے؛ اسے درست کریں');return;}customParts.forEach(p=>add(p.name,Number(p.length),Number(p.width),Number(p.qty),p.thickness+'mm'));
+ if(projectType==='kitchen'){
  // Side panels full height; top/bottom fit between sides.
  add('سائیڈ پینل',h,d,2);
  add('اوپر اور نیچے',Math.max(1,w-2*thick/25.4),d,2);
@@ -116,6 +117,8 @@ function calculate(){
    add('دراز باکس آگے/پیچھے',drawerBoxWidth,drawerBoxHeight,drawers*2);
    add('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number($('drawerBottomThickness').value)+'mm');
  }
+
+ }else if(!customParts.length){toast('اس فرنیچر کے لیے پہلے ہر پارٹ کا درست سائز کسٹم پارٹس میں شامل کریں');return;}
 
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
  const settingNumbers=Object.keys(defaults).filter(k=>k!=='woodSize').map(k=>Number(settings[k]));
