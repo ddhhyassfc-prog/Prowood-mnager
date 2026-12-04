@@ -559,3 +559,11 @@ test('customer bill export requires a bill number before generating any format',
  assert.match(html,/<input id="billNumber"[^>]*required/);
  assert.match(app,/if\(!\$\('billNumber'\)\.value\.trim\(\)\)\{toast\('بل نمبر درج کریں'\);\$\('billNumber'\)\.focus\(\);return\}/);
 });
+
+
+test('customer bill export requires customer name and bill number before generating any format',()=>{
+ assert.match(html,/<input id="customerName"[^>]*required/);
+ assert.match(html,/<input id="billNumber"[^>]*required/);
+ assert.match(app,/if\(!\$\('customerName'\)\.value\.trim\(\)\)\{toast\('کسٹمر کا نام درج کریں'\);\$\('customerName'\)\.focus\(\);return\}/);
+ assert.match(app,/if\(!\$\('billNumber'\)\.value\.trim\(\)\)\{toast\('بل نمبر درج کریں'\);\$\('billNumber'\)\.focus\(\);return\}/);
+});
