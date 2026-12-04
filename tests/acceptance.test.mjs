@@ -282,3 +282,5 @@ test('workshop logo accepts only PNG, JPEG or WebP and enforces the size limit',
  assert.match(app,/file\.size>1200000/);
  assert.match(html,/accept="image\/png,image\/jpeg,image\/webp"/);
 });
+
+test('custom material rate catalogue clearly states it is not automatically costed or billed',()=>{\n assert.match(html,/اضافی میٹریل نام اور ریٹ کی محفوظ فہرست ہے/);\n assert.match(html,/خودکار لاگت یا کسٹمر بل میں شامل نہیں ہوگا/);\n assert.match(html,/پروجیکٹ کی مقدار اور بل کے لیے ہارڈویئر فہرست استعمال کریں/);\n});\n
