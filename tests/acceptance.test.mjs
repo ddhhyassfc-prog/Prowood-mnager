@@ -26,6 +26,9 @@ test('selected custom hardware contributes to internal cost and customer list',(
  assert.match(app,/function hardwareProjectQty\(item,type=activeProjectType\)/);
  assert.match(app,/hardwareProjectQty\(item\)/);
  assert.match(app,/\[activeProjectType\]:q/);
+ assert.match(app,/projectQtyByType:item\.projectQtyByType\|\|\{\[activeProjectType\]:Number\(item\.projectQty\|\|0\)\}/);
+ assert.match(app,/loadCustomParts\(\);loadHardwareCatalog\(\);recalculateIfVisible\(\)/);
+ assert.match(app,/projectQtyByType\[activeProjectType\]/);
 });
 test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
