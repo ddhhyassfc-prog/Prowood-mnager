@@ -701,3 +701,29 @@ test('hardware quantities remain isolated per project and legacy quantities migr
  });
  assert.equal(saves,1,'legacy migration is persisted once');
 });
+
+
+test('customer PDF export escapes workshop, customer and material text before writing printable HTML',async()=>{
+ const start=app.indexOf('async function exportCustomerBill');
+ const end=app.indexOf('// Build marker',start);
+ assert.ok(start>=0&&end>start,'customer bill export function must exist');
+ const source=app.slice(start,end);
+ let written='';
+ const fields={
+  billNumber:{value:'INV-77'},billLanguage:{value:'en'},projectType:{value:'kitchen'},customerName:{value:'<img src=x onerror=alert(1)>'}
+ };
+ const ctx={
+  customerRows:[{name:'<svg onload=alert(1)>',size:'24 × 48 in',qty:2}],
+  workshop:{workshopName:'<b>Workshop</b>',workshopPhone:'03000000000',ownerName:'',workshopEmail:'',workshopAddress:'',taxRegistration:'',showOwner:true,showPhone:true,showEmail:true,showAddress:true},
+  workshopLogoData:'',
+  $(id){return fields[id]||{value:''}},
+  escapeHtml(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))},
+  window:{confirm(){return true},open(){return {document:{write(value){written=value},close(){}}}}},
+  URL,location:{href:'https://example.test/'},Date
+ };
+ await runInNewContext(source+'; exportCustomerBill("pdf")',ctx);
+ assert.ok(written.includes('&lt;b&gt;Workshop&lt;/b&gt;'));
+ assert.ok(written.includes('&lt;img src=x onerror=alert(1)&gt;'));
+ assert.ok(written.includes('&lt;svg onload=alert(1)&gt;'));
+ assert.doesNotMatch(written,/<(?:img|svg|b)\\b/i);
+});
