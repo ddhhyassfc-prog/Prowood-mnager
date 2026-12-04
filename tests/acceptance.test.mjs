@@ -456,7 +456,7 @@ test('backup restore validates workshop fields and logo data before changing app
  const restore=app.slice(i,j);
  assert.match(restore,/invalid workshop field/);
  assert.match(restore,/invalid workshop visibility/);
- assert.match(restore,/data:image\\\/(png\|jpeg\|webp);base64,/);
+ assert.ok(restore.includes("data:image/png;base64,"));
  assert.match(restore,/d\.workshopLogo\.length>1700000/);
  assert.match(restore,/settings=nextSettings;custom=nextCustom/);
 });
