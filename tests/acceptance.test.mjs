@@ -232,3 +232,14 @@ test('custom part names and cut-list cells are escaped before HTML rendering',()
  assert.match(app,/parts\.map\(p=>'<tr><td>'\+escapeHtml\(p\.name\)/);
  assert.match(app,/escapeHtml\(p\.size\).*escapeHtml\(p\.q\).*escapeHtml\(p\.t\)/);
 });
+
+
+test('Gola length rejects negative and non-finite values even when Gola is not selected',()=>{
+ assert.match(app,/const golaRunInches=Number\(\$\('golaRunInches'\)\.value\|\|0\)/);
+ assert.match(app,/if\(!Number\.isFinite\(golaRunInches\)\|\|golaRunInches<0\)/);
+ assert.doesNotMatch(app,/Math\.max\(0,Number\(\$\('golaRunInches'\)/);
+});
+
+test('saved custom part dimensions and quantities are escaped in the saved-items list',()=>{
+ assert.match(app,/escapeHtml\(p\.length\).*escapeHtml\(p\.width\).*escapeHtml\(p\.qty\)/);
+});
