@@ -243,3 +243,18 @@ test('Gola length rejects negative and non-finite values even when Gola is not s
 test('saved custom part dimensions and quantities are escaped in the saved-items list',()=>{
  assert.match(app,/escapeHtml\(p\.length\).*escapeHtml\(p\.width\).*escapeHtml\(p\.qty\)/);
 });
+
+
+test('backup restore validates every catalog and setting before mutating app state',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/invalid setting/);
+ assert.match(restore,/invalid custom materials/);
+ assert.match(restore,/invalid custom parts/);
+ assert.match(restore,/invalid hardware/);
+ assert.match(restore,/const nextSettings=/);
+ assert.match(restore,/settings=nextSettings;custom=nextCustom;customParts=nextParts;hardwareCatalog=nextHardware;workshop=nextWorkshop/);
+ assert.match(restore,/کوئی تبدیلی محفوظ نہیں کی گئی/);
+ assert.doesNotMatch(restore,/settings=\{\.\.\.defaults,\.\.\.d\.settings\}/);
+});
