@@ -356,7 +356,7 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
  const renderStart=app.indexOf('function loadHardwareCatalog(){');
  const renderEnd=app.indexOf('function addHardware(){',renderStart);
  const host={innerHTML:''};
- const renderContext={hardwareCatalog:context.hardwareCatalog,$(){return host}};
+ const renderContext={hardwareCatalog:context.hardwareCatalog,escapeHtml(value){return String(value)},$(){return host}};
  runInNewContext(app.slice(renderStart,renderEnd),renderContext);
  renderContext.loadHardwareCatalog();
  assert.equal((host.innerHTML.match(/data-hw-idx=/g)||[]).length,150*5);
