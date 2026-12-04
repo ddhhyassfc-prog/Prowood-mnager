@@ -380,3 +380,9 @@ test('non-kitchen projects do not require kitchen dimensions or inherit kitchen 
  assert.match(app,/if\(projectType==='kitchen'&&\(\[w,h,d\]/);
  assert.match(app,/if\(projectType==='kitchen'&&\[s,doors,drawers\]/);
 });
+
+test('non-kitchen furniture does not display a misleading kitchen cabinet preview',()=>{
+ assert.match(app,/if\(projectType==='kitchen'\)renderDrawings\(w,h,d,doors,s\);else \$\('drawingPreview'\)\.innerHTML=/);
+ assert.match(app,/مکمل 2D\/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی/);
+ assert.match(app,/صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے/);
+});
