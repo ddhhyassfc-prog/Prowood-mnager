@@ -65,11 +65,12 @@ function calculate(){
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
  const backOn=Number($('back').value)>0;
  // Keep press/back material separate from the body-sheet estimate.
- const bodyArea=parts.filter(p=>!p.name.includes('بیک شیٹ')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
+ const bodyArea=parts.filter(p=>p.t===thickLabel).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
  const sheetCount=bodyArea>0?Math.ceil(bodyArea/sheetArea*1.18*10)/10:0;
  const sheetRounded=Math.ceil(sheetCount);
  const sheetRate=mat==='lasani'?settings.rateLasani:settings.rateUv;
- const backSheets=backOn?Math.ceil((w*h*1.18)/sheetArea):0;
+ const pressArea=parts.filter(p=>p.t==='4mm'||p.t==='5mm'||p.t.includes('پریس')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0)+(backOn?w*h:0);
+ const backSheets=pressArea>0?Math.ceil((pressArea*1.18)/sheetArea):0;
  const gola=$('gola').value==='yes'?Math.ceil((w/12)/(Number(settings.golaLength)||8)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
  const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*h/12+(s>0? w/12:0))/(Number(settings.woodLength)||10)):0;
@@ -79,7 +80,7 @@ function calculate(){
  const runners=drawers;
  const selectedHardwareCost=hardwareCatalog.reduce((sum,item)=>sum+Math.max(0,Number(item.projectQty)||0)*Math.max(0,Number(item.rate)||0),0);
  let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner+selectedHardwareCost;
- $('sheetCount').textContent=sheetRounded+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
+ $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?'پٹی ہنج: '+(doorHeight>24?hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
  const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'ڈیزائن کے مطابق '+gola+' اسٹک کا سادہ تخمینہ۔':'شامل نہیں۔'),'لکڑی صرف پٹی ہنج کے لیے ابتدائی تخمینہ ہے؛ 2D/3D میں شامل نہیں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
