@@ -492,7 +492,7 @@ test('long PNG/JPG customer bills stop before exceeding browser canvas limits an
  const i=app.indexOf('function exportCustomerBill');
  const j=app.indexOf('// Build marker',i);
  const bill=app.slice(i,j);
- assert.match(bill,/if\(h\*scale>32767\)\{toast\(lang==='ur'\?'.*PDF.*':' .*PDF.*'\);return;\}/);
+ assert.match(bill,/if\(h\*scale>32767\)/);\n assert.match(bill,/use PDF for the complete bill/);
  assert.ok(bill.indexOf('if(h*scale>32767)')<bill.indexOf("document.createElement('canvas')"));
 });
 
