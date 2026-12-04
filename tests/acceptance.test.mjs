@@ -190,3 +190,10 @@ test('sheet and stock settings reject zero, negative and non-finite values befor
  assert.match(html,/<label>شیٹ چوڑائی<input id="sheetWidth" type="number" value="48">/);
  assert.match(html,/<label>شیٹ لمبائی<input id="sheetLength" type="number" value="96">/);
 });
+
+test('shelf, door and drawer counts reject negative, fractional and non-finite quantities',()=>{
+ assert.match(app,/s=Number\(\$\('shelves'\)\.value\),doors=Number\(\$\('doors'\)\.value\),drawers=Number\(\$\('drawers'\)\.value\)/);
+ assert.match(app,/\[s,doors,drawers\]\.some\(v=>!Number\.isSafeInteger\(v\)\|\|v<0\)/);
+ assert.match(app,/شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں/);
+ assert.doesNotMatch(app,/Math\.max\(0,Math\.floor\(Number\(\$\('shelves'\)/);
+});
