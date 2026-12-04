@@ -41,3 +41,9 @@ test('manual custom cut parts flow into cut list and backup/restore',()=>{
  assert.match(app,/Array\.isArray\(d\.customParts\)/);
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
 });
+
+test('body and press sheet estimates are kept separate',()=>{
+ assert.match(app,/const bodyArea=parts\.filter\(p=>p\.t===thickLabel\)/);
+ assert.match(app,/const pressArea=parts\.filter\(p=>p\.t==='4mm'\|\|p\.t==='5mm'\|\|p\.t\.includes\('پریس'\)\)/);
+ assert.ok(html.includes('id="pressCount"'));
+});
