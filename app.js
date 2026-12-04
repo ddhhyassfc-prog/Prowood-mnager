@@ -77,10 +77,13 @@ function calculate(){
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
  const backOn=Number($('back').value)>0;
  // Keep press/back material separate from the body-sheet estimate.
- const bodyArea=parts.filter(p=>p.t===thickLabel).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
- const sheetCount=bodyArea>0?Math.ceil(bodyArea/sheetArea*1.18*10)/10:0;
- const sheetRounded=Math.ceil(sheetCount);
- const sheetRate=mat==='lasani'?settings.rateLasani:settings.rateUv;
+ const areaFor=label=>parts.filter(p=>p.t===label).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
+ // Keep custom Lasani and UV parts in their own stock estimates even when the main cabinet uses the other material.
+ const lasaniArea=areaFor(Number(settings.lasaniThickness)+'mm');
+ const uvArea=areaFor(Number(settings.uvThickness)+'mm');
+ const lasaniSheets=lasaniArea>0?Math.ceil(lasaniArea/sheetArea*1.18):0;
+ const uvSheets=uvArea>0?Math.ceil(uvArea/sheetArea*1.18):0;
+ const sheetRounded=lasaniSheets+uvSheets;
  const pressArea=parts.filter(p=>p.t==='4mm'||p.t==='5mm'||p.t.includes('پریس')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
  const backSheets=pressArea>0?Math.ceil((pressArea*1.18)/sheetArea):0;
  const gola=$('gola').value==='yes'?Math.ceil(golaRunInches/((Number(settings.golaLength)||8)*12)):0;
@@ -93,7 +96,7 @@ function calculate(){
  const otherHinges=$('hinge').value==='patti'?0:doors*2;
  const runners=drawers;
  const selectedHardwareCost=hardwareCatalog.reduce((sum,item)=>sum+Math.max(0,Number(item.projectQty)||0)*Math.max(0,Number(item.rate)||0),0);
- let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner+selectedHardwareCost;
+ let total=lasaniSheets*settings.rateLasani+uvSheets*settings.rateUv+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner+selectedHardwareCost;
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?(hingeRuleUnconfirmed?'پٹی ہنج: '+doors+' دروازے؛ 2 فٹ سے چھوٹے دروازوں کے لیے اسٹاک کٹنگ کا اصول درج نہیں، مقدار دستی طور پر طے کریں۔':doorHeight>24?'پٹی ہنج: '+hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
@@ -102,7 +105,8 @@ function calculate(){
  customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
  hardwareCatalog.forEach(item=>{const qty=Math.max(0,Number(item.projectQty)||0);if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit});});
 
- if(sheetRounded)customerRows.push({name:'4×8 شیٹ',size:'48 × 96 in',qty:sheetRounded});
+ if(lasaniSheets)customerRows.push({name:'4×8 لسانی شیٹ',size:'48 × 96 in · '+settings.lasaniThickness+'mm',qty:lasaniSheets});
+ if(uvSheets)customerRows.push({name:'4×8 UV شیٹ',size:'48 × 96 in · '+settings.uvThickness+'mm',qty:uvSheets});
  if(gola)customerRows.push({name:'PVC گولا پروفائل',size:(settings.golaLength||8)+' ft stock',qty:gola});
  if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' ft stock',qty:wood});
  if(hinge6)customerRows.push({name:'پٹی ہنج 6 فٹ',size:'6 ft',qty:hinge6});
