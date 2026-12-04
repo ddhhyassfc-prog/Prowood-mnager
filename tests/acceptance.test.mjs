@@ -429,3 +429,14 @@ test('legacy custom parts migrate safely after storage helper initialization',()
 test('deleting one custom part updates only the active project list',()=>{
  assert.match(app,/customParts\.splice\(Number\(b\.dataset\.partDel\),1\);saveProjectCustomParts\(\);loadCustomParts\(\)/);
 });
+
+test('bulk custom cut-part entry validates every row before saving any parts',()=>{
+ assert.match(html,/id="bulkPartsInput"/);
+ assert.match(html,/id="addBulkParts"/);
+ assert.match(app,/function addBulkCustomParts\(\)/);
+ assert.match(app,/raw\.split\(\/\\\\r\?\\\\n\//);
+ assert.match(app,/entry\.line\.split\(\/[,،]\/\)/);
+ assert.match(app,/if\(errors\.length\)\{toast\(/);
+ assert.match(app,/customParts\.push\(\.\.\.parsed\);saveProjectCustomParts\(\)/);
+ assert.match(app,/addBulkParts'\)\.addEventListener\('click',addBulkCustomParts\)/);
+});
