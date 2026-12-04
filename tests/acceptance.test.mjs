@@ -58,6 +58,21 @@ test('customer bill excludes prices and shows only material, size and quantity',
  assert.doesNotMatch(bill,/Unit Rate|فی یونٹ ریٹ|Grand Total|کل رقم|fmtMoney\(billTotal\)|r\.amount/);
  assert.match(bill,/const labels=lang==='ur'\?\['سامان','سائز \/ پیمائش','تعداد'\]:\['Material','Size \/ Measurement','Quantity'\]/);
 });
+test('timber stock quantity is shown as Lar and bundles with feet conversion in Urdu and English',()=>{
+ assert.match(app,/function formatWoodStockQuantity\(count,lang='ur'\)/);
+ assert.match(app,/count\+' لر \('\+totalFeet\+' فٹ\)'/);
+ assert.match(app,/count\+' Lar \('\+totalFeet\+' ft\)'/);
+ assert.match(app,/bundles\*10\+' لر \/ '\+totalFeet\+' فٹ/);
+ assert.match(app,/qtyUr:formatWoodStockQuantity\(wood,'ur'\),qtyEn:formatWoodStockQuantity\(wood,'en'\)/);
+});
+test('custom hardware quantity uses its selected purchase unit and size specification',()=>{
+ assert.match(app,/size:\[item\.spec,item\.category,item\.unit\]\.filter\(Boolean\)\.join\(' · '\),qty:qty\+' '\+item\.unit/);
+ assert.ok(html.includes('id="hwSpec"'));
+ assert.ok(html.includes('id="hwUnit"'));
+});
+test('Gola profile remains counted as whole 8-foot stock pieces',()=>{
+ assert.match(app,/if\(gola\)customerRows\.push\(\{name:'PVC گولا پروفائل',size:\(settings\.golaLength\|\|8\)\+' ft stock',qty:gola/);
+});
 test('product scope retains all requested furniture and sketch workflows',()=>{
  for(const phrase of ['wardrobe calculator','bed calculator','door/custom furniture calculator','Sketch/photo import','2D drawing and 3D preview']) assert.ok(spec.toLowerCase().includes(phrase.toLowerCase()),phrase);
 });
