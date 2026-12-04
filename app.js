@@ -84,9 +84,10 @@ function calculate(){
  if(s)add('شیلف',Math.max(1,w-2*thick/25.4),d,s);
  if(type==='tall')add('درمیانی سپورٹ',Math.max(1,w-2*thick/25.4),d,1);
  if(Number($('back').value)>0)add('بیک شیٹ',w,h,1,Number($('back').value)+'mm پریس');
- const doorPanelWidth=Number($('doorPanelWidth').value)||0;
- const drawerFrontWidth=Number($('drawerFrontWidth').value)||0;
- const drawerFrontHeight=Number($('drawerFrontHeight').value)||0;
+ const doorPanelWidth=Number($('doorPanelWidth').value||0);
+ const drawerFrontWidth=Number($('drawerFrontWidth').value||0);
+ const drawerFrontHeight=Number($('drawerFrontHeight').value||0);
+ if([doorPanelWidth,drawerFrontWidth,drawerFrontHeight].some(v=>!Number.isFinite(v)||v<0||v>240)){toast('دروازے اور دراز فرنٹ کے سائز صفر یا 240 انچ کے درمیان درست درج کریں');return;}
  if(doorPanelWidth>0){if(doorPanelWidth>240){toast('دروازے کی چوڑائی درست درج کریں');return;}if(doors>0)add('دروازہ پینل',doorPanelWidth,doorHeight,doors);}
  if((drawerFrontWidth>0)!==(drawerFrontHeight>0)){toast('دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں');return;}
  if(drawerFrontWidth>0){if(drawerFrontWidth>240||drawerFrontHeight>240){toast('دراز فرنٹ کے سائز درست درج کریں');return;}if(drawers>0)add('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers);}
@@ -95,7 +96,7 @@ function calculate(){
  const drawerBoxHeight=Number($('drawerBoxHeight').value)||0;
  // Drawer-box dimensions are workshop-entered cut sizes; no hidden clearance or joinery deductions.
   const drawerBoxDims=[drawerBoxWidth,drawerBoxDepth,drawerBoxHeight];
- if(drawerBoxDims.some(v=>v>0)&&drawerBoxDims.some(v=>v<=0)){toast('دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں درج کریں');return;}
+ if(drawerBoxDims.some(v=>v!==0)&&drawerBoxDims.some(v=>!Number.isFinite(v)||v<=0)){toast('دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں مثبت درج کریں');return;}
  if(drawerBoxDims.some(v=>v>240)){toast('دراز باکس کے سائز 240 انچ سے کم درج کریں');return;}
  if(drawerBoxWidth>0&&drawers>0){
    add('دراز باکس سائیڈ',drawerBoxDepth,drawerBoxHeight,drawers*2);
