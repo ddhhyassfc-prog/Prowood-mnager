@@ -199,18 +199,18 @@ function calculate(){
  if(type==='tall')notes.push('ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا، ضرورت ہو تو کسٹم پارٹ میں شامل کریں۔');
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
  customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
- hardwareCatalog.forEach(item=>{const qty=Math.max(0,hardwareProjectQty(item));if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit});});
+ hardwareCatalog.forEach(item=>{const qty=Math.max(0,hardwareProjectQty(item));if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit,rate:Number(item.rate)||0});});
 
- if(lasaniSheets)customerRows.push({name:'4×8 لسانی شیٹ',size:'48 × 96 in · '+settings.lasaniThickness+'mm',qty:lasaniSheets});
- if(uvSheets)customerRows.push({name:'4×8 UV شیٹ',size:'48 × 96 in · '+settings.uvThickness+'mm',qty:uvSheets});
- if(gola)customerRows.push({name:'PVC گولا پروفائل',size:(settings.golaLength||8)+' ft stock',qty:gola});
- if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' ft stock',qty:wood});
- if(hinge6)customerRows.push({name:'پٹی ہنج 6 فٹ',size:'6 ft',qty:hinge6});
- if(hinge7)customerRows.push({name:'پٹی ہنج 7 فٹ',size:'7 ft',qty:hinge7});
- if(otherHinges)customerRows.push({name:'2D/3D ہنج',size:'',qty:otherHinges});
- if(runners)customerRows.push({name:'سافٹ کلوز رنر',size:'ایک جوڑا فی دراز',qty:runners});
- if(pressSheets4)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4});
- if(pressSheets5)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5});
+ if(lasaniSheets)customerRows.push({name:'4×8 لسانی شیٹ',size:'48 × 96 in · '+settings.lasaniThickness+'mm',qty:lasaniSheets,rate:settings.rateLasani});
+ if(uvSheets)customerRows.push({name:'4×8 UV شیٹ',size:'48 × 96 in · '+settings.uvThickness+'mm',qty:uvSheets,rate:settings.rateUv});
+ if(gola)customerRows.push({name:'PVC گولا پروفائل',size:(settings.golaLength||8)+' ft stock',qty:gola,rate:settings.rateGola});
+ if(wood)customerRows.push({name:'لکڑی 1×2.5 انچ',size:(settings.woodLength||10)+' ft stock',qty:wood,rate:settings.rateWood});
+ if(hinge6)customerRows.push({name:'پٹی ہنج 6 فٹ',size:'6 ft',qty:hinge6,rate:settings.rateHinge6});
+ if(hinge7)customerRows.push({name:'پٹی ہنج 7 فٹ',size:'7 ft',qty:hinge7,rate:settings.rateHinge7});
+ if(otherHinges)customerRows.push({name:'2D/3D ہنج',size:'',qty:otherHinges,rate:settings.rateHingeOther});
+ if(runners)customerRows.push({name:'سافٹ کلوز رنر',size:'ایک جوڑا فی دراز',qty:runners,rate:settings.rateRunner});
+ if(pressSheets4)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4,rate:settings.ratePress});
+ if(pressSheets5)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5,rate:settings.ratePress});
  $('calculationNote').textContent=projectType==='kitchen'?'شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔':'یہ کٹنگ لسٹ صرف آپ کے درج کردہ کسٹم پارٹس پر مبنی ہے۔ شیٹ مقدار رقبے اور 18% ویسٹ کا تخمینہ ہے، نیسٹنگ پلان نہیں۔ فرنیچر کی مکمل 2D/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی۔';
  if(projectType==='kitchen')renderDrawings(w,h,d,doors,s);else $('drawingPreview').innerHTML='<p class="hint">اس فرنیچر کے لیے 2D/3D ڈرائنگ خودکار طور پر نہیں بنائی گئی؛ صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے۔</p>';$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
@@ -287,25 +287,26 @@ async function exportCustomerBill(format){
  if(draftMissing&&!window.confirm(lang==='ur'?'ورکشاپ کا نام یا فون نمبر موجود نہیں۔ کیا آپ ڈرافٹ بل کے طور پر جاری رکھنا چاہتے ہیں؟':'Workshop name or phone is missing. Continue with a DRAFT bill?'))return;
  const draftLabel=draftMissing?(lang==='ur'?'ڈرافٹ بل':'DRAFT BILL'):'';
 
- const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد']:['Material','Size / Measurement','Quantity'];
- const rows=customerRows.map(r=>({name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty}));
+ const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد','فی یونٹ ریٹ','کل رقم']:['Material','Size / Measurement','Quantity','Unit Rate','Amount'];
+ const rows=customerRows.map(r=>{const rate=Number.isFinite(Number(r.rate))?Number(r.rate):null;const qty=Number.parseFloat(String(r.qty));return {name:lang==='ur'?r.name:(enNames[r.name]||r.name),size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty,rate,amount:rate!==null&&Number.isFinite(qty)?rate*qty:null};});
+ const billTotal=rows.reduce((sum,r)=>sum+(r.amount||0),0);const fmtMoney=value=>'Rs. '+Math.round(value).toLocaleString('en-PK');
  if(format==='pdf'){
   const win=window.open('','_blank');if(!win){toast('پاپ اپ کی اجازت دیں');return}
   const dir=lang==='ur'?'rtl':'ltr';
   const urduFontUrl=new URL('./fonts/NotoNastaliqUrdu.ttf',location.href).href;
-  win.document.write('<!doctype html><html lang="'+lang+'" dir="'+dir+'"><meta charset="utf-8"><title>'+title+'</title><style>@font-face{font-family:NotoNastaliq;src:url('+JSON.stringify(urduFontUrl)+') format("truetype");font-weight:100 900;font-style:normal}body{font-family:NotoNastaliq,Arial,sans-serif;padding:28px;color:#172b25}h2{text-align:center}.head{text-align:center;line-height:1.7;border-bottom:2px solid #183b32;padding-bottom:12px}.meta{display:flex;justify-content:space-between;margin-top:14px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#edf3ef}@media print{button{display:none}}</style><div class="head">'+(workshopLogoData?'<img src="'+workshopLogoData+'" style="max-width:100px;max-height:70px;object-fit:contain"><br>':'')+'<h2>'+escapeHtml(workshop.workshopName||title)+'</h2>'+workshopDetails.map(escapeHtml).join('<br>')+'</div><div class="meta"><span>'+escapeHtml(customer)+'</span><span>'+(lang==='ur'?'بل نمبر: ':'Bill No: ')+escapeHtml(billNo)+'<br>'+(lang==='ur'?'تاریخ: ':'Date: ')+escapeHtml(billDate)+'</span></div>'+(draftLabel?'<h3 style="color:#a33;text-align:center">'+draftLabel+'</h3>':'')+'<h2>'+title+'</h2><table><thead><tr><th>'+labels[0]+'</th><th>'+labels[1]+'</th><th>'+labels[2]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.size)+'</td><td>'+escapeHtml(r.qty)+'</td></tr>').join('')+'</tbody></table><script>window.onload=function(){document.fonts.load("16px NotoNastaliq").then(()=>window.print())}<\/script></html>');
+  win.document.write('<!doctype html><html lang="'+lang+'" dir="'+dir+'"><meta charset="utf-8"><title>'+title+'</title><style>@font-face{font-family:NotoNastaliq;src:url('+JSON.stringify(urduFontUrl)+') format("truetype");font-weight:100 900;font-style:normal}body{font-family:NotoNastaliq,Arial,sans-serif;padding:28px;color:#172b25}h2{text-align:center}.head{text-align:center;line-height:1.7;border-bottom:2px solid #183b32;padding-bottom:12px}.meta{display:flex;justify-content:space-between;margin-top:14px}table{width:100%;border-collapse:collapse;margin-top:24px}th,td{border:1px solid #999;padding:10px;text-align:start}th{background:#edf3ef}@media print{button{display:none}}</style><div class="head">'+(workshopLogoData?'<img src="'+workshopLogoData+'" style="max-width:100px;max-height:70px;object-fit:contain"><br>':'')+'<h2>'+escapeHtml(workshop.workshopName||title)+'</h2>'+workshopDetails.map(escapeHtml).join('<br>')+'</div><div class="meta"><span>'+escapeHtml(customer)+'</span><span>'+(lang==='ur'?'بل نمبر: ':'Bill No: ')+escapeHtml(billNo)+'<br>'+(lang==='ur'?'تاریخ: ':'Date: ')+escapeHtml(billDate)+'</span></div>'+(draftLabel?'<h3 style="color:#a33;text-align:center">'+draftLabel+'</h3>':'')+'<h2>'+title+'</h2><table><thead><tr><th>'+labels[0]+'</th><th>'+labels[1]+'</th><th>'+labels[2]+'</th><th>'+labels[3]+'</th><th>'+labels[4]+'</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+escapeHtml(r.name)+'</td><td>'+escapeHtml(r.size)+'</td><td>'+escapeHtml(r.qty)+'</td><td>'+ (r.rate===null?'—':fmtMoney(r.rate))+'</td><td>'+ (r.amount===null?'—':fmtMoney(r.amount))+'</td></tr>').join('')+'</tbody></table><h3 style="text-align:end">'+(lang==='ur'?'کل رقم: ':'Grand Total: ')+fmtMoney(billTotal)+'</h3><p style="font-size:12px">'+(lang==='ur'?'کٹنگ پارٹس کی لائنیں پیمائش کی تفصیل ہیں؛ قیمت صرف خریدے جانے والے اسٹاک/سامان پر لگائی گئی ہے۔':'Cut-list rows are measurement details; prices apply to stock/material purchase rows only.')+'</p><script>window.onload=function(){document.fonts.load("16px NotoNastaliq").then(()=>window.print())}<\/script></html>');
   win.document.close();return;
  }
  if(lang==='ur')await document.fonts.load('bold 26px Noto Nastaliq Urdu');
  const billFont=lang==='ur'?'"Noto Nastaliq Urdu", Arial':'Arial';
- const scale=2,w=1100,rowH=58,tableTop=draftLabel?180:145,h=tableTop+95+rows.length*rowH;
+ const scale=2,w=1500,rowH=58,tableTop=draftLabel?180:145,h=tableTop+120+rows.length*rowH+55;
  // Prevent oversized canvas exports from silently producing an empty image on long bills.
  if(h*scale>32767){toast(lang==='ur'?'بل بہت طویل ہے؛ مکمل بل کے لیے PDF استعمال کریں':'Bill is too long for an image; use PDF for the complete bill');return;}
  const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.direction=lang==='ur'?'rtl':'ltr';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.textAlign='center';let headY=38;if(workshopLogoData){await new Promise(resolve=>{const logo=new Image();logo.onload=()=>{ctx.drawImage(logo,45,8,70,52);resolve()};logo.onerror=resolve;logo.src=workshopLogoData;});}ctx.font='bold 26px '+billFont;ctx.fillText(workshop.workshopName||title,w/2,headY);ctx.font='16px '+billFont;ctx.fillText(workshopDetails.join(' | '),w/2,headY+26);ctx.font='16px '+billFont;ctx.fillText((lang==='ur'?'کسٹمر: ':'Customer: ')+customer+'   '+(lang==='ur'?'بل نمبر: ':'Bill No: ')+billNo+'   '+(lang==='ur'?'تاریخ: ':'Date: ')+billDate,w/2,headY+53);ctx.font='bold 23px '+billFont;ctx.fillText(title,w/2,headY+88);if(draftLabel){ctx.fillStyle='#a33';ctx.font='bold 20px '+billFont;ctx.fillText(draftLabel,w/2,headY+115);}
- const x=lang==='ur'?[850,500,170]:[170,550,930];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,tableTop,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px '+billFont;
+ const x=lang==='ur'?[1370,1050,760,420,130]:[130,450,740,1050,1370];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,tableTop,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px '+billFont;
  labels.forEach((v,i)=>ctx.fillText(v,x[i],tableTop+32));ctx.font='21px '+billFont;
- rows.forEach((r,i)=>{const y=tableTop+65+i*rowH;ctx.fillStyle=i%2?'#f4f7f5':'#fff';ctx.fillRect(35,y-25,w-70,rowH);ctx.fillStyle='#20312c';ctx.fillText(r.name,x[0],y);ctx.fillText(r.size,x[1],y);ctx.fillText(String(r.qty),x[2],y)});
+ rows.forEach((r,i)=>{const y=tableTop+65+i*rowH;ctx.fillStyle=i%2?'#f4f7f5':'#fff';ctx.fillRect(35,y-25,w-70,rowH);ctx.fillStyle='#20312c';ctx.fillText(r.name,x[0],y);ctx.fillText(r.size,x[1],y);ctx.fillText(String(r.qty),x[2],y);ctx.fillText(r.rate===null?'—':fmtMoney(r.rate),x[3],y);ctx.fillText(r.amount===null?'—':fmtMoney(r.amount),x[4],y)});ctx.font='bold 24px '+billFont;ctx.fillText((lang==='ur'?'کل رقم: ':'Grand Total: ')+fmtMoney(billTotal),lang==='ur'?w-80:80,tableTop+75+rows.length*rowH);
  const link=document.createElement('a');link.download='wood-work-pro-customer-bill.'+format;link.href=canvas.toDataURL(format==='jpg'?'image/jpeg':'image/png',.94);link.click();
 }
 
