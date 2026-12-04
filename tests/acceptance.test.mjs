@@ -283,7 +283,12 @@ test('workshop logo accepts only PNG, JPEG or WebP and enforces the size limit',
  assert.match(html,/accept="image\/png,image\/jpeg,image\/webp"/);
 });
 
-test('custom material rate catalogue clearly states it is not automatically costed or billed',()=>{\n assert.match(html,/اضافی میٹریل نام اور ریٹ کی محفوظ فہرست ہے/);\n assert.match(html,/خودکار لاگت یا کسٹمر بل میں شامل نہیں ہوگا/);\n assert.match(html,/پروجیکٹ کی مقدار اور بل کے لیے ہارڈویئر فہرست استعمال کریں/);\n});\n
+test('custom material rate catalogue clearly states it is not automatically costed or billed',()=>{
+ assert.match(html,/اضافی میٹریل نام اور ریٹ کی محفوظ فہرست ہے/);
+ assert.match(html,/خودکار لاگت یا کسٹمر بل میں شامل نہیں ہوگا/);
+ assert.match(html,/پروجیکٹ کی مقدار اور بل کے لیے ہارڈویئر فہرست استعمال کریں/);
+});
+
 test('corrupted or wrong-shaped local storage falls back safely instead of crashing app startup',()=>{
  assert.match(app,/function readStored\(key,fallback,validate\)/);
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
