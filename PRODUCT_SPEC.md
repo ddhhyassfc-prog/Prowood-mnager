@@ -63,3 +63,11 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Customer bill contains only material description/name, size/specification, unit (if useful), and quantity. Never include unit price, rate, line amount, subtotal, grand total, cost, margin, or profit.
 - Owner's internal estimate remains separate and may show material rates, costs, and profit.
 - If workshop details are not configured, prompt the owner to fill them before exporting, but allow a clearly marked draft preview.
+
+
+## Unlimited editable hardware catalogue
+- Provide an owner-managed hardware catalogue with no hard-coded 100-item limit; it must support 100+ custom entries.
+- Each hardware record stores name, category, unit, and editable unit rate.
+- Owner can add and remove entries and set a per-project quantity for any catalogue item.
+- Selected hardware quantities flow into the internal project material list and customer bill, but customer exports show only item name/specification/unit/quantity and never rates or costs.
+- Persist catalogue locally and include it in backup/restore.
