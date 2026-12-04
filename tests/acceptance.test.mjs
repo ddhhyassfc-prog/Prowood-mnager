@@ -158,7 +158,7 @@ test('door and drawer front panels enter cut list only from explicitly supplied 
 
 test('drawer internal box parts are cut only from all three manually entered dimensions',()=>{
  for(const id of ['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight','drawerBottomThickness']) assert.ok(html.includes('id="'+id+'"'));
- assert.match(app,/drawerBoxDims\.some\(v=>v!==0\)&&drawerBoxDims\.some\(v=>!Number\.isFinite\(v\)\|\|v<=0\)/);
+ assert.match(app,/drawerBoxRaw\[i\]!==''&&\(!Number\.isFinite\(v\)\|\|v<=0\)/);\n assert.match(app,/drawerBoxDims\.some\(v=>v!==0\)&&drawerBoxDims\.some\(v=>v===0\)/);
  assert.match(app,/add\('دراز باکس سائیڈ',drawerBoxDepth,drawerBoxHeight,drawers\*2\)/);
  assert.match(app,/add\('دراز باکس آگے\/پیچھے',drawerBoxWidth,drawerBoxHeight,drawers\*2\)/);
  assert.match(app,/add\('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number\(\$\('drawerBottomThickness'\)\.value\)\+'mm'\)/);
@@ -167,7 +167,7 @@ test('drawer internal box parts are cut only from all three manually entered dim
 
 
 test('customer bill retains owner and contact details when workshop name is blank',()=>{
- assert.match(app,/const workshopDetails=\[workshop\.ownerName\?/);
+ assert.match(app,/const workshopDetails=\[/);\n assert.match(app,/workshop\.showOwner!==false&&workshop\.ownerName/);\n assert.match(app,/workshop\.showPhone!==false&&workshop\.workshopPhone/);
  assert.match(app,/workshopDetails\.map\(escapeHtml\)\.join\('<br>'\)/);
  assert.match(app,/workshopDetails\.join\(' \| '\)/);
  assert.doesNotMatch(app,/workshopLines\.slice\(1\)/);
