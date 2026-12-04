@@ -128,3 +128,11 @@ test('door and drawer front panels enter cut list only from explicitly supplied 
  assert.match(app,/دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں/);
  assert.match(app,/گیپ یا اوورلے خود سے فرض نہیں کیا گیا/);
 });
+
+test('drawer internal box parts are cut only from all three manually entered dimensions',()=>{
+ for(const id of ['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight','drawerBottomThickness']) assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/drawerBoxDims\.some\(v=>v>0\)&&drawerBoxDims\.some\(v=>v<=0\)/);
+ assert.match(app,/add\('دراز باکس سائیڈ',drawerBoxDepth,drawerBoxHeight,drawers\*2\)/);
+ assert.match(app,/add\('دراز باکس آگے\/پیچھے',drawerBoxWidth,drawerBoxHeight,drawers\*2\)/);
+ assert.match(app,/add\('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number\(\$\('drawerBottomThickness'\)\.value\)\+'mm'\)/);
+});
