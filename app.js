@@ -250,6 +250,7 @@ loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
 async function exportCustomerBill(format){
  if(!customerRows.length){toast('پہلے حساب کریں');return}
+ if(!$('customerName').value.trim()){toast('کسٹمر کا نام درج کریں');$('customerName').focus();return}
  if(!$('billNumber').value.trim()){toast('بل نمبر درج کریں');$('billNumber').focus();return}
  const lang=$('billLanguage').value;
  const enNames={'سائیڈ پینل':'Side Panel','اوپر اور نیچے':'Top and Bottom','شیلف':'Shelf','درمیانی سپورٹ':'Middle Support','بیک شیٹ':'Back Sheet','4×8 لسانی شیٹ':'4×8 Lasani Sheet','4×8 UV شیٹ':'4×8 UV Sheet','PVC گولا پروفائل':'PVC Gola Profile','لکڑی 1×2.5 انچ':'Wood 1×2.5 inch','پٹی ہنج 6 فٹ':'Patti Hinge 6 ft','پٹی ہنج 7 فٹ':'Patti Hinge 7 ft','2D/3D ہنج':'2D/3D Hinges','سافٹ کلوز رنر':'Soft Close Runners','پریس بیک شیٹ':'Press Back Sheet','4×8 پریس شیٹ':'4×8 Press Sheet','دروازہ پینل':'Door Panel','دراز فرنٹ پینل':'Drawer Front Panel','دراز باکس سائیڈ':'Drawer Box Side','دراز باکس آگے/پیچھے':'Drawer Box Front/Back','دراز باکس تہہ':'Drawer Box Bottom'};
