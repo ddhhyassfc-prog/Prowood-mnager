@@ -17,12 +17,14 @@ let sketchSelected=false;
 let customParts=readStored('ww_custom_parts',[],Array.isArray);
 let customPartsByType=readStored('ww_custom_parts_by_type',{},isRecord);
 let activeProjectType=$('projectType')?.value||'kitchen';
-if(!Object.keys(customPartsByType).length&&customParts.length){customPartsByType[activeProjectType]=customParts;save('ww_custom_parts_by_type',customPartsByType);}
+const migrateLegacyParts=!Object.keys(customPartsByType).length&&customParts.length>0;
+if(migrateLegacyParts)customPartsByType[activeProjectType]=customParts;
 else customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:[];
 let workshop=readStored('ww_workshop',{},isRecord);
 let workshopLogoData=localStorage.getItem('ww_workshop_logo')||'';
 
 const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
+if(migrateLegacyParts)save('ww_custom_parts_by_type',customPartsByType);
 const money=n=>'Rs. '+Math.round(n).toLocaleString('en-PK');
 function recalculateIfVisible(){if($('results')&&!$('results').classList.contains('hidden'))calculate();}
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
