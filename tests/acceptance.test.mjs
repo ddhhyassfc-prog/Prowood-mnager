@@ -46,16 +46,17 @@ test('body and press sheet estimates are kept separate',()=>{
  assert.match(app,/const lasaniArea=areaFor\(Number\(settings\.lasaniThickness\)\+'mm'\)/);
  assert.match(app,/const uvArea=areaFor\(Number\(settings\.uvThickness\)\+'mm'\)/);
  assert.match(app,/lasaniSheets\*settings\.rateLasani\+uvSheets\*settings\.rateUv/);
- assert.match(app,/const pressArea=parts\.filter\(p=>p\.t==='4mm'\|\|p\.t==='5mm'\|\|p\.t\.includes\('پریس'\)\)/);
+ assert.match(app,/const pressArea4=parts\.filter\(p=>p\.t==='4mm'\|\|p\.t==='4mm پریس'\)/);
+ assert.match(app,/const pressArea5=parts\.filter\(p=>p\.t==='5mm'\|\|p\.t==='5mm پریس'\)/);
+ assert.match(app,/const backSheets=pressSheets4\+pressSheets5/);
  assert.ok(html.includes('id="pressCount"'));
 });
 
 test('press back panel is counted once in press sheet area',()=>{
- const start=app.indexOf('const pressArea=');
- const end=app.indexOf('const backSheets=',start);
- const expression=app.slice(start,end);
- assert.ok(expression.includes("p.t.includes('پریس')"));
- assert.doesNotMatch(expression,/\+\s*\(backOn\s*\?\s*w\s*\*\s*h/);
+ assert.match(app,/const pressSheets4=pressArea4>0\?Math\.ceil\(\(pressArea4\*1\.18\)\/sheetArea\):0/);
+ assert.match(app,/const pressSheets5=pressArea5>0\?Math\.ceil\(\(pressArea5\*1\.18\)\/sheetArea\):0/);
+ assert.match(app,/if\(pressSheets4\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4\}\)/);
+ assert.match(app,/if\(pressSheets5\)customerRows\.push\(\{name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5\}\)/);
 });
 
 test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview render after calculation',()=>{
