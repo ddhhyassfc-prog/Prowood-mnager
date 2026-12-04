@@ -362,3 +362,15 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
  assert.equal((host.innerHTML.match(/data-hw-idx=/g)||[]).length,150*5);
  assert.equal((host.innerHTML.match(/id="savedHwCategories"/g)||[]).length,1);
 });
+
+test('wardrobe, bed, door and custom furniture use only explicitly entered cut parts',()=>{
+ assert.match(html,/id="projectType"><option value="kitchen">کچن<\/option><option value="wardrobe">الماری<\/option><option value="bed">بیڈ<\/option><option value="door">دروازہ<\/option><option value="custom">دیگر فرنیچر<\/option>/);
+ assert.match(app,/const projectType=\$\('projectType'\)\.value/);
+ const start=app.indexOf("if(projectType==='kitchen'){");
+ const end=app.indexOf("const sheetArea=",start);
+ const block=app.slice(start,end);
+ assert.ok(start>=0&&end>start);
+ assert.match(block,/Side panels full height/);
+ assert.match(block,/else if\(!customParts\.length\)/);
+ assert.match(html,/کچن کے علاوہ فرنیچر میں ایپ صرف درج کیے گئے پارٹس کا حساب کرے گی/);
+});
