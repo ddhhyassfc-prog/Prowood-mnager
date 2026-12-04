@@ -23,6 +23,9 @@ test('hardware name, specification, unit, rate and project quantity are editable
 test('selected custom hardware contributes to internal cost and customer list',()=>{
  assert.match(app,/selectedHardwareCost/);
  assert.match(app,/customerRows\.push\(\{name:item\.name/);
+ assert.match(app,/function hardwareProjectQty\(item,type=activeProjectType\)/);
+ assert.match(app,/hardwareProjectQty\(item\)/);
+ assert.match(app,/\[activeProjectType\]:q/);
 });
 test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
