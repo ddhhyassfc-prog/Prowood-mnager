@@ -320,3 +320,10 @@ test('workshop owner can choose which contact fields appear on customer bills',(
  assert.match(app,/workshop\.showOwner!==false&&workshop\.ownerName/);
  assert.match(app,/workshop\.showPhone!==false&&workshop\.workshopPhone/);
 });
+
+
+test('hardware categories can be selected from suggestions or entered freely',()=>{
+ assert.match(html,/id="hwCategory" list="hwCategories"/);
+ assert.match(html,/id="hwCategories"/);
+ assert.match(app,/category=\$\('hwCategory'\)\.value\.trim\(\)\|\|'دیگر'/);
+});
