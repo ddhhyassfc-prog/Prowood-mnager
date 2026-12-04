@@ -273,6 +273,7 @@ test('backup restore validates every catalog and setting before mutating app sta
  assert.match(restore,/d\.customParts===undefined\?\(d\.customPartsByType===undefined\?customParts:\(Array\.isArray\(d\.customPartsByType\[restoreProjectType\]\)\?d\.customPartsByType\[restoreProjectType\]:\[\]\)\):d\.customParts/);
  assert.match(restore,/invalid hardware/);
  assert.match(restore,/const nextSettings=/);
+ assert.match(restore,/if\(!isValidSettings\(nextSettings\)\)throw new Error\('invalid settings'\)/);
  assert.match(restore,/settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=\$\('projectType'\)\.value;customParts=Array\.isArray\(customPartsByType\[activeProjectType\]\)/);
  assert.match(restore,/کوئی تبدیلی محفوظ نہیں کی گئی/);
  assert.doesNotMatch(restore,/settings=\{\.\.\.defaults,\.\.\.d\.settings\}/);
