@@ -62,7 +62,7 @@ test('timber stock quantity is shown as Lar and bundles with feet conversion in 
  assert.match(app,/function formatWoodStockQuantity\(count,lang='ur'\)/);
  assert.match(app,/count\+' لر \('\+totalFeet\+' فٹ\)'/);
  assert.match(app,/count\+' Lar \('\+totalFeet\+' ft\)'/);
- assert.match(app,/bundles\*10\+' لر \/ '\+totalFeet\+' فٹ/);
+ assert.match(app,/bundles\*10\)\+' لر \/ '\+totalFeet\+' فٹ\)/);
  assert.match(app,/qtyUr:formatWoodStockQuantity\(wood,'ur'\),qtyEn:formatWoodStockQuantity\(wood,'en'\)/);
 });
 test('custom hardware quantity uses its selected purchase unit and size specification',()=>{
