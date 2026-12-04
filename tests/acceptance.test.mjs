@@ -166,3 +166,15 @@ test('customer bill retains owner and contact details when workshop name is blan
  assert.match(app,/workshopDetails\.join\(' \| '\)/);
  assert.doesNotMatch(app,/workshopLines\.slice\(1\)/);
 });
+
+
+test('bundled Noto Nastaliq Urdu font is used offline in the app and customer bill exports',()=>{
+ const css=read('styles.css'),sw=read('sw.js');
+ assert.match(css,/@font-face\\{font-family:'Noto Nastaliq Urdu';src:url\\('\.\/fonts\/NotoNastaliqUrdu\\.ttf'\\)/);
+ assert.match(sw,/wood-work-pro-v3/);
+ assert.match(sw,/\.\/fonts\/NotoNastaliqUrdu\\.ttf/);
+ assert.match(sw,/\.\/fonts\/OFL\\.txt/);
+ assert.match(app,/urduFontUrl=new URL\\('\.\/fonts\/NotoNastaliqUrdu\\.ttf'/);
+ assert.match(app,/document\\.fonts\\.load\\(/);
+ assert.match(app,/const billFont=lang==='ur'/);
+});
