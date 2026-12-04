@@ -308,7 +308,8 @@ test('custom material rate catalogue clearly states it is not automatically cost
 test('corrupted or wrong-shaped local storage falls back safely instead of crashing app startup',()=>{
  assert.match(app,/function readStored\(key,fallback,validate\)/);
  assert.match(app,/try\{[\s\S]*JSON\.parse\(raw\)[\s\S]*catch\{return fallback;\}/);
- assert.match(app,/readStored\('ww_settings',\{\},isRecord\)/);
+ assert.match(app,/readStored\('ww_settings',\{\},isValidSettings\)/);
+ assert.match(app,/const isValidSettings=value=>isRecord\(value\)&&Object\.entries\(value\)\.every/);
  assert.ok(app.includes("readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial))"),'ww_custom');
  assert.ok(app.includes("readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart))"),'ww_custom_parts');
  assert.ok(app.includes("readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType)"),'ww_custom_parts_by_type');
@@ -626,7 +627,7 @@ test('corrupt saved custom materials and project cut parts safely fall back inst
  };
  const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number,Array,Object,localStorage:{getItem:key=>storage[key]??null}};
  const result=runInNewContext(source+
-  "({custom:readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial)),parts:readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart)),byType:readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType),validMaterial:isValidCustomMaterial({name:'پروفائل',rate:0}),validPart:isValidCustomPart({name:'سائیڈ',length:30,width:20,qty:2,thickness:16}),validProjectType:isValidCustomPartsByType({kitchen:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]}),invalidProjectType:isValidCustomPartsByType({unknown:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]})})",
+  "({custom:readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial)),parts:readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart)),byType:readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType),validMaterial:isValidCustomMaterial({name:'پروفائل',rate:0}),validPart:isValidCustomPart({name:'سائیڈ',length:30,width:20,qty:2,thickness:16}),validProjectType:isValidCustomPartsByType({kitchen:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]}),invalidProjectType:isValidCustomPartsByType({unknown:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]}),validSettings:isValidSettings({rateLasani:0,sheetWidth:48,woodSize:'1 × 2.5 انچ'}),invalidSettings:isValidSettings({rateLasani:-1}),invalidStock:isValidSettings({sheetWidth:0})})",
   ctx);
- assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true,validProjectType:true,invalidProjectType:false});
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true,validProjectType:true,invalidProjectType:false,validSettings:true,invalidSettings:false,invalidStock:false});
 });
