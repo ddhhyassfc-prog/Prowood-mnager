@@ -400,3 +400,10 @@ test('non-kitchen furniture hides kitchen-only dimension inputs and shows them a
  assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)\.forEach\(label=>label\.classList\.toggle\('hidden',!isKitchen\)\)/);
  assert.match(app,/addEventListener\('change',updateProjectTypeUI\);updateProjectTypeUI\(\)/);
 });
+
+
+test('custom cut parts can be cleared only after explicit confirmation and persisted empty',()=>{
+ assert.match(html,/id="clearCustomParts"/);
+ assert.match(app,/function clearCustomParts\(\)\{[\s\S]*?window\.confirm\([\s\S]*?customParts=\[\];save\('ww_custom_parts',customParts\);loadCustomParts\(\);recalculateIfVisible\(\);/);
+ assert.match(app,/\$\('clearCustomParts'\)\.addEventListener\('click',clearCustomParts\)/);
+});
