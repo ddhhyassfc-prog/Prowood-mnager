@@ -44,7 +44,7 @@ function saveSettings(){
 }
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function saveHardwareCatalog(){localStorage.setItem('ww_hardware_catalog',JSON.stringify(hardwareCatalog));}
-function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+p.length+' × '+p.width+' in × '+p.qty+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
+function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+escapeHtml(p.length)+' × '+escapeHtml(p.width)+' in × '+escapeHtml(p.qty)+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
 function addCustomPart(){const name=$('partName').value.trim(),length=Number($('partLength').value),width=Number($('partWidth').value),qty=Number($('partQty').value),thickness=$('partThickness').value;if(!name||![length,width,qty].every(Number.isFinite)||length<=0||width<=0||!Number.isSafeInteger(qty)||qty<1||length>240||width>240||!['16','17','4','5'].includes(thickness)){toast('پارٹ کا نام، درست سائز اور مکمل مثبت تعداد درج کریں');return;}customParts.push({name,length,width,qty,thickness});save('ww_custom_parts',customParts);loadCustomParts();$('partName').value='';$('partLength').value='';$('partWidth').value='';$('partQty').value='1';toast('اضافی پارٹ شامل ہوگیا');recalculateIfVisible();}
 function loadHardwareCatalog(){
  const host=$('hardwareCatalog');
@@ -73,7 +73,8 @@ function calculate(){
  if([w,h,d].some(v=>!Number.isFinite(v)||v<=0)||[w,h,d].some(v=>v>240)||!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240){toast('چوڑائی، اونچائی اور گہرائی درست درج کریں');return}if([s,doors,drawers].some(v=>!Number.isSafeInteger(v)||v<0)){toast('شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں');return}
  if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
  const thick=mat==='lasani'?Number(settings.lasaniThickness):Number(settings.uvThickness),thickLabel=thick+'mm',parts=[];
- const golaRunInches=Math.max(0,Number($('golaRunInches').value)||0);
+ const golaRunInches=Number($('golaRunInches').value||0);
+ if(!Number.isFinite(golaRunInches)||golaRunInches<0){toast('گولا کی لمبائی صفر یا مثبت درست عدد درج کریں');return;}
  if($('gola').value==='yes'&&golaRunInches<=0){toast('گولا شامل ہے تو اس کی کل لمبائی انچ میں درج کریں');return;}
  const add=(name,a,b,q,t=thickLabel)=>parts.push({name,size:a+' × '+b,q,t});
  // Owner-entered custom parts are included in the cut list and area estimate.
