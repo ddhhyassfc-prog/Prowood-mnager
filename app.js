@@ -62,9 +62,11 @@ function saveSettings(){
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function saveHardwareCatalog(){localStorage.setItem('ww_hardware_catalog',JSON.stringify(hardwareCatalog));}
 function hardwareProjectQty(item,type=activeProjectType){return item&&item.projectQtyByType&&typeof item.projectQtyByType==='object'?Number(item.projectQtyByType[type]||0):Number(item?.projectQty||0);}
+const migrateHardwareProjectQuantities=hardwareCatalog.some(item=>!item.projectQtyByType);
+if(migrateHardwareProjectQuantities){hardwareCatalog=hardwareCatalog.map(item=>({...item,projectQtyByType:item.projectQtyByType||{[activeProjectType]:Number(item.projectQty||0)}}));saveHardwareCatalog();}
 function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+escapeHtml(p.length)+' × '+escapeHtml(p.width)+' in × '+escapeHtml(p.qty)+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
 function saveProjectCustomParts(){customPartsByType[activeProjectType]=customParts;save('ww_custom_parts_by_type',customPartsByType);save('ww_custom_parts',customParts);}
-function switchProjectCustomParts(){const next=$('projectType').value;if(next===activeProjectType)return;saveProjectCustomParts();activeProjectType=next;customParts=Array.isArray(customPartsByType[next])?customPartsByType[next]:[];loadCustomParts();recalculateIfVisible();}
+function switchProjectCustomParts(){const next=$('projectType').value;if(next===activeProjectType)return;saveProjectCustomParts();activeProjectType=next;customParts=Array.isArray(customPartsByType[next])?customPartsByType[next]:[];loadCustomParts();loadHardwareCatalog();recalculateIfVisible();}
 function clearCustomParts(){if(!customParts.length){toast('کسٹم پارٹس کی فہرست پہلے ہی خالی ہے');return;}if(!window.confirm('کیا آپ اس پروجیکٹ کی تمام کسٹم کٹنگ آئٹمز حذف کرنا چاہتے ہیں؟'))return;customParts=[];saveProjectCustomParts();loadCustomParts();recalculateIfVisible();toast('تمام کسٹم پارٹس حذف ہوگئے');}
 function addBulkCustomParts(){
  const raw=$('bulkPartsInput').value.trim();
