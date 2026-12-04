@@ -296,7 +296,10 @@ async function exportCustomerBill(format){
  }
  if(lang==='ur')await document.fonts.load('bold 26px Noto Nastaliq Urdu');
  const billFont=lang==='ur'?'"Noto Nastaliq Urdu", Arial':'Arial';
- const scale=2,w=1100,rowH=58,tableTop=draftLabel?180:145,h=tableTop+95+rows.length*rowH,canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
+ const scale=2,w=1100,rowH=58,tableTop=draftLabel?180:145,h=tableTop+95+rows.length*rowH;
+ // Prevent oversized canvas exports from silently producing an empty image on long bills.
+ if(h*scale>32767){toast(lang==='ur'?'بل بہت طویل ہے؛ مکمل بل کے لیے PDF استعمال کریں':'Bill is too long for an image; use PDF for the complete bill');return;}
+ const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale;
  const ctx=canvas.getContext('2d');ctx.scale(scale,scale);ctx.direction=lang==='ur'?'rtl':'ltr';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.textAlign='center';let headY=38;if(workshopLogoData){await new Promise(resolve=>{const logo=new Image();logo.onload=()=>{ctx.drawImage(logo,45,8,70,52);resolve()};logo.onerror=resolve;logo.src=workshopLogoData;});}ctx.font='bold 26px '+billFont;ctx.fillText(workshop.workshopName||title,w/2,headY);ctx.font='16px '+billFont;ctx.fillText(workshopDetails.join(' | '),w/2,headY+26);ctx.font='16px '+billFont;ctx.fillText((lang==='ur'?'کسٹمر: ':'Customer: ')+customer+'   '+(lang==='ur'?'بل نمبر: ':'Bill No: ')+billNo+'   '+(lang==='ur'?'تاریخ: ':'Date: ')+billDate,w/2,headY+53);ctx.font='bold 23px '+billFont;ctx.fillText(title,w/2,headY+88);if(draftLabel){ctx.fillStyle='#a33';ctx.font='bold 20px '+billFont;ctx.fillText(draftLabel,w/2,headY+115);}
  const x=lang==='ur'?[850,500,170]:[170,550,930];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,tableTop,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px '+billFont;
  labels.forEach((v,i)=>ctx.fillText(v,x[i],tableTop+32));ctx.font='21px '+billFont;
