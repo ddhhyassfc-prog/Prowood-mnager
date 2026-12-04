@@ -393,3 +393,10 @@ test('selected furniture type is visible in calculator heading and customer bill
  assert.match(app,/projectLabels=\{kitchen:\{ur:'کچن',en:'Kitchen'\},wardrobe:\{ur:'الماری',en:'Wardrobe'\},bed:\{ur:'بیڈ',en:'Bed'\},door:\{ur:'دروازہ',en:'Door'\}/);
  assert.match(app,/const title=\(lang==='ur'\?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List'\)\+' — '\+\(lang==='ur'\?projectLabel\.ur:projectLabel\.en\)/);
 });
+
+test('non-kitchen furniture hides kitchen-only dimension inputs and shows them again for kitchen',()=>{
+ for(const id of ["cabinetType","width","height","depth","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
+ assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=\$\('projectType'\)\.value==='kitchen'/);
+ assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)\.forEach\(label=>label\.classList\.toggle\('hidden',!isKitchen\)\)/);
+ assert.match(app,/addEventListener\('change',updateProjectTypeUI\);updateProjectTypeUI\(\)/);
+});
