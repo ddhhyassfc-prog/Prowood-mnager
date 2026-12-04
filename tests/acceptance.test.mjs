@@ -267,4 +267,6 @@ test('Android APK build copies bundled Urdu font and rebuilds when font assets c
  assert.match(workflow,/fonts\/\*\*/);
  assert.match(workflow,/cp -R fonts www\/fonts/);
  assert.match(workflow,/cp -R fonts www\/fonts[\s\S]*npx cap add android/);
+ assert.match(workflow,/assets\/public\/fonts\/NotoNastaliqUrdu\.ttf/);
+ assert.match(workflow,/assets\/public\/fonts\/OFL\.txt/);
 });
