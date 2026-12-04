@@ -306,3 +306,14 @@ test('drawer-box dimensions reject nonnumeric, partial and out-of-range entries 
  assert.match(app,/drawerBoxDims\.some\(v=>v>240\)/);
  assert.doesNotMatch(app,/const drawerBoxWidth=Number\(\$\('drawerBoxWidth'\)\.value\)\|\|0/);
 });
+
+
+test('workshop owner can choose which contact fields appear on customer bills',()=>{
+ for(const id of ['showOwner','showPhone','showEmail','showAddress']) assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(app,/showOwner:\$\('showOwner'\)\.checked/);
+ assert.match(app,/showPhone:\$\('showPhone'\)\.checked/);
+ assert.match(app,/workshop\.showEmail!==false\?workshop\.workshopEmail/);
+ assert.match(app,/workshop\.showAddress!==false\?workshop\.workshopAddress/);
+ assert.match(app,/workshop\.showOwner!==false&&workshop\.ownerName/);
+ assert.match(app,/workshop\.showPhone!==false&&workshop\.workshopPhone/);
+});
