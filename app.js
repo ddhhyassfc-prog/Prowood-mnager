@@ -31,7 +31,7 @@ function readWorkshopLogo(file){
  reader.readAsDataURL(file);
 }
 
-function saveSettings(){Object.keys(defaults).forEach(k=>{if($(k))settings[k]=$(k).type==='number'?Number($(k).value):$(k).value});save('ww_settings',settings);toast('سیٹنگز محفوظ ہوگئیں');}
+function saveSettings(){Object.keys(defaults).forEach(k=>{if($(k))settings[k]=$(k).type==='number'?Number($(k).value):$(k).value});save('ww_settings',settings);toast('سیٹنگز محفوظ ہوگئیں');recalculateIfVisible();}
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function saveHardwareCatalog(){localStorage.setItem('ww_hardware_catalog',JSON.stringify(hardwareCatalog));}
 function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+p.length+' × '+p.width+' in × '+p.qty+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
@@ -45,10 +45,10 @@ function addHardware(){
  const name=$('hwName').value.trim(),category=$('hwCategory').value,unit=$('hwUnit').value.trim()||'عدد',rate=Number($('hwRate').value);
  if(!name||!Number.isFinite(rate)||rate<0){toast('سامان کا نام اور درست ریٹ درج کریں');return;}
  hardwareCatalog.push({id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,spec:$('hwSpec').value.trim(),category,unit,rate,projectQty:0});
- saveHardwareCatalog();loadHardwareCatalog();$('hwName').value='';$('hwSpec').value='';$('hwRate').value='0';toast('ہارڈویئر محفوظ ہوگیا');
+ saveHardwareCatalog();loadHardwareCatalog();$('hwName').value='';$('hwSpec').value='';$('hwRate').value='0';toast('ہارڈویئر محفوظ ہوگیا');recalculateIfVisible();
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function saveRates(){['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'].forEach(k=>settings[k]=Math.max(0,Number($(k).value)||0));save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');}
+function saveRates(){['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'].forEach(k=>settings[k]=Math.max(0,Number($(k).value)||0));save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');recalculateIfVisible();}
 function addCustom(){let name=$('customName').value.trim(),rate=Number($('customRate').value);if(!name||rate<0||!Number.isFinite(rate)){toast('نام اور درست ریٹ درج کریں');return}custom.push({name,rate});save('ww_custom',custom);$('customName').value='';$('customRate').value='';loadCustom();toast('میٹریل شامل ہوگیا')}
 function renderDrawings(w,h,d,doors,shelves){
  const frontW=320,frontH=230,doorCount=Math.max(1,Math.min(doors||1,12)),shelfCount=Math.max(0,Math.min(shelves,10));
@@ -88,7 +88,7 @@ function calculate(){
  const backSheets=pressArea>0?Math.ceil((pressArea*1.18)/sheetArea):0;
  const gola=$('gola').value==='yes'?Math.ceil(golaRunInches/((Number(settings.golaLength)||8)*12)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
- const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*doorHeight/12+(s>0? w/12:0))/(Number(settings.woodLength)||10)):0;
+ const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*doorHeight/12)/(Number(settings.woodLength)||10)):0;
  // Workshop-confirmed stock rule: one 6 ft length serves three 24 in doors; doors taller than 24 in use one 7 ft length each. Shorter doors need manual stock confirmation.
  const hinge6=$('hinge').value==='patti'&&doorHeight===24?Math.ceil(doors/3):0;
  const hinge7=$('hinge').value==='patti'&&doorHeight>24?doors:0;
@@ -100,7 +100,7 @@ function calculate(){
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?(hingeRuleUnconfirmed?'پٹی ہنج: '+doors+' دروازے؛ 2 فٹ سے چھوٹے دروازوں کے لیے اسٹاک کٹنگ کا اصول درج نہیں، مقدار دستی طور پر طے کریں۔':doorHeight>24?'پٹی ہنج: '+hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
- const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ پٹی ہنج کے دروازوں کی درج کردہ اونچائی اور ایک شیلف چوڑائی کی بنیاد پر ہے؛ ڈیزائن کے مطابق تصدیق کریں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
+ const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ صرف پٹی ہنج والے دروازوں کی درج کردہ اونچائی پر ہے؛ جن شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
  customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
  hardwareCatalog.forEach(item=>{const qty=Math.max(0,Number(item.projectQty)||0);if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit});});
