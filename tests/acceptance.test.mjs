@@ -203,3 +203,26 @@ test('optional door drawer-front and drawer-box dimensions reject negative value
  assert.match(app,/drawerBoxDims\.some\(v=>v!==0\)&&drawerBoxDims\.some\(v=>!Number\.isFinite\(v\)\|\|v<=0\)/);
  assert.match(app,/دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں مثبت درج کریں/);
 });
+
+
+test('custom cut part quantities reject fractions and non-positive values without flooring',()=>{
+ assert.match(app,/qty=Number\(\$\('partQty'\)\.value\)/);
+ assert.match(app,/!Number\.isSafeInteger\(qty\)\|\|qty<1/);
+ assert.doesNotMatch(app,/qty=Math\.floor\(Number\(\$\('partQty'\)/);
+});
+
+test('saved custom cut parts are validated before entering the cut list',()=>{
+ assert.match(app,/customParts\.some\(p=>!p\|\|typeof p\.name!=='string'/);
+ assert.match(app,/Number\.isSafeInteger\(Number\(p\.qty\)\)/);
+ assert.match(app,/\['16','17','4','5'\]\.includes\(String\(p\.thickness\)\)/);
+});
+
+test('material rates reject invalid values instead of silently converting them to zero',()=>{
+ assert.match(app,/function saveRates\(\)\{[\s\S]*?!Number\.isFinite\(value\)\|\|value<0/);
+ assert.doesNotMatch(app,/settings\[k\]=Math\.max\(0,Number\(\$\(k\)\.value\)\|\|0\)/);
+});
+
+test('hardware project quantities and edited rates reject invalid negative or non-finite values',()=>{
+ assert.match(app,/if\(!hardwareCatalog\[i\]\|\|!Number\.isFinite\(q\)\|\|q<0\)/);
+ assert.match(app,/if\(!Number\.isFinite\(value\)\|\|value<0\)/);
+});
