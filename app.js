@@ -232,6 +232,7 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
  const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
  const storageBefore=Object.fromEntries(storageKeys.map(key=>[key,localStorage.getItem(key)]));
+ let restoreRollbackFailed=false;
  try{
   settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
   localStorage.setItem('ww_workshop',JSON.stringify(workshop));
@@ -239,11 +240,11 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
   save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();
  }catch(storageError){
   ({settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData}=previous);
-  for(const key of storageKeys){try{const value=storageBefore[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(rollbackError){}}
+  for(const key of storageKeys){try{const value=storageBefore[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(rollbackError){restoreRollbackFailed=true;}}
   throw storageError;
  }
  loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
- }catch{toast('بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
+ }catch{toast(restoreRollbackFailed?'بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں':'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
 
