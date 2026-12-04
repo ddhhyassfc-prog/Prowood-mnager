@@ -168,7 +168,7 @@ function calculate(){
  const backSheets=pressSheets4+pressSheets5;
  const gola=$('gola').value==='yes'?Math.ceil(golaRunInches/((Number(settings.golaLength)||8)*12)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
- const extraShelfWoodInches=Number($('shelfDoorWoodInches').value||0);
+ const extraShelfWoodInches=projectType==='kitchen'?Number($('shelfDoorWoodInches').value||0):0;
  if(!Number.isFinite(extraShelfWoodInches)||extraShelfWoodInches<0||extraShelfWoodInches>10000){toast('دروازوں والی شیلف کے نیچے لکڑی کی کل لمبائی صفر یا مثبت درست انچ میں درج کریں');return;}
  const pattiWoodInches=$('hinge').value==='patti'&&doors>0?doors*2*doorHeight:0;
  const wood=Math.ceil((pattiWoodInches+extraShelfWoodInches)/((Number(settings.woodLength)||10)*12));
