@@ -30,7 +30,11 @@ jobs:
           java-version: '17'
       - name: Install Capacitor
         run: npm install
-      - name: Run source checks and acceptance tests\n        run: |\n          npm run check\n          npm test\n      - name: Prepare web assets
+      - name: Run source checks and acceptance tests
+        run: |
+          npm run check
+          npm test
+      - name: Prepare web assets
         run: |
           mkdir -p www
           cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg www/
