@@ -103,8 +103,11 @@ function calculate(){
  const lasaniSheets=lasaniArea>0?Math.ceil(lasaniArea/sheetArea*1.18):0;
  const uvSheets=uvArea>0?Math.ceil(uvArea/sheetArea*1.18):0;
  const sheetRounded=lasaniSheets+uvSheets;
- const pressArea=parts.filter(p=>p.t==='4mm'||p.t==='5mm'||p.t.includes('پریس')).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
- const backSheets=pressArea>0?Math.ceil((pressArea*1.18)/sheetArea):0;
+ const pressArea4=parts.filter(p=>p.t==='4mm'||p.t==='4mm پریس').reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
+ const pressArea5=parts.filter(p=>p.t==='5mm'||p.t==='5mm پریس').reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
+ const pressSheets4=pressArea4>0?Math.ceil((pressArea4*1.18)/sheetArea):0;
+ const pressSheets5=pressArea5>0?Math.ceil((pressArea5*1.18)/sheetArea):0;
+ const backSheets=pressSheets4+pressSheets5;
  const gola=$('gola').value==='yes'?Math.ceil(golaRunInches/((Number(settings.golaLength)||8)*12)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
  const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*doorHeight/12)/(Number(settings.woodLength)||10)):0;
@@ -133,7 +136,8 @@ function calculate(){
  if(hinge7)customerRows.push({name:'پٹی ہنج 7 فٹ',size:'7 ft',qty:hinge7});
  if(otherHinges)customerRows.push({name:'2D/3D ہنج',size:'',qty:otherHinges});
  if(runners)customerRows.push({name:'سافٹ کلوز رنر',size:'ایک جوڑا فی دراز',qty:runners});
- if(backOn)customerRows.push({name:'پریس بیک شیٹ',size:Number($('back').value)+'mm',qty:backSheets+' شیٹ'});
+ if(pressSheets4)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4});
+ if(pressSheets5)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5});
  $('calculationNote').textContent='شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔';
  renderDrawings(w,h,d,doors,s);$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
