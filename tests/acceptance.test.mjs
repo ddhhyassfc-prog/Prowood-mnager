@@ -273,6 +273,7 @@ test('backup restore validates every catalog and setting before mutating app sta
  assert.match(restore,/settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=\$\('projectType'\)\.value;customParts=Array\.isArray\(customPartsByType\[activeProjectType\]\)/);
  assert.match(restore,/کوئی تبدیلی محفوظ نہیں کی گئی/);
  assert.doesNotMatch(restore,/settings=\{\.\.\.defaults,\.\.\.d\.settings\}/);
+ assert.match(restore,/if\(!isValidCustomPartsByType\(nextPartsByType\)\)throw new Error\('invalid project custom parts'\)/);
 });
 
 
@@ -623,7 +624,7 @@ test('corrupt saved custom materials and project cut parts safely fall back inst
  };
  const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number,Array,Object,localStorage:{getItem:key=>storage[key]??null}};
  const result=runInNewContext(source+
-  "({custom:readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial)),parts:readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart)),byType:readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType),validMaterial:isValidCustomMaterial({name:'پروفائل',rate:0}),validPart:isValidCustomPart({name:'سائیڈ',length:30,width:20,qty:2,thickness:16})})",
+  "({custom:readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial)),parts:readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart)),byType:readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType),validMaterial:isValidCustomMaterial({name:'پروفائل',rate:0}),validPart:isValidCustomPart({name:'سائیڈ',length:30,width:20,qty:2,thickness:16}),validProjectType:isValidCustomPartsByType({kitchen:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]}),invalidProjectType:isValidCustomPartsByType({unknown:[{name:'سائیڈ',length:30,width:20,qty:2,thickness:16}]})})",
   ctx);
- assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true});
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true,validProjectType:true,invalidProjectType:false});
 });
