@@ -11,7 +11,8 @@ function readStored(key,fallback,validate){
 }
 let settings={...defaults,...readStored('ww_settings',{},isRecord)};
 let custom=readStored('ww_custom',[],Array.isArray);
-let hardwareCatalog=readStored('ww_hardware_catalog',[],Array.isArray);
+const isValidHardwareItem=item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&typeof (item.spec||'')==='string'&&typeof (item.unit||'')==='string'&&Number.isFinite(Number(item.rate))&&Number(item.rate)>=0&&Number.isFinite(Number(item.projectQty??0))&&Number(item.projectQty??0)>=0&&(item.projectQtyByType===undefined||(isRecord(item.projectQtyByType)&&Object.entries(item.projectQtyByType).every(([type,q])=>['kitchen','wardrobe','bed','door','custom'].includes(type)&&Number.isFinite(Number(q))&&Number(q)>=0)));
+let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(value)&&value.every(isValidHardwareItem));
 let customerRows=[];
 let sketchSelected=false;
 let customParts=readStored('ww_custom_parts',[],Array.isArray);
