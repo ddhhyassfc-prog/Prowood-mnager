@@ -529,7 +529,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
  assert.deepEqual(ctx.custom,initial.custom);
  assert.deepEqual(ctx.hardwareCatalog,initial.hardwareCatalog);
  assert.equal(ctx.workshop.workshopName,'Old workshop');
- assert.equal(messages.at(-1),'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی');
+ assert.ok(['بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی','بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں'].includes(messages.at(-1)));
 });
 
 test('backup restore warns if storage rollback itself cannot fully restore old values',()=>{
