@@ -548,3 +548,8 @@ test('optional workshop tax and registration details persist, restore, and appea
  assert.match(app,/if\(nextWorkshop\[k\]!==undefined&&typeof nextWorkshop\[k\]!=='string'\)/);
  assert.match(app,/workshop\.taxRegistration\?\(\(lang==='ur'\?'ٹیکس \/ رجسٹریشن: ':'Tax \/ Registration: '\)\+workshop\.taxRegistration\):''/);
 });
+
+test('workshop tax field markup uses a real line break, not visible backslash characters',()=>{
+ assert.doesNotMatch(html,/\\\\n<label>ٹیکس \/ رجسٹریشن نمبر/);
+ assert.match(html,/<label>ای میل \(اختیاری\)[\\r\\n]+<label>ٹیکس \/ رجسٹریشن نمبر/);
+});
