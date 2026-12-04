@@ -517,7 +517,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
   save(k,v){storage.setItem(k,JSON.stringify(v))},
   saveProjectCustomParts(){this.customPartsByType[this.activeProjectType]=this.customParts;this.save('ww_custom_parts_by_type',this.customPartsByType);this.save('ww_custom_parts',this.customParts)},
   saveHardwareCatalog(){storage.setItem('ww_hardware_catalog',JSON.stringify(this.hardwareCatalog))},
-  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){this.lastToast=message},
+  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){globalThis.lastToast=message},
   e:{target:{value:'file'}}
  };
  const nextSettings={rate:9},nextCustom=[{name:'new'}],nextParts=[{name:'newpart',length:2,width:2,qty:1,thickness:17}],nextPartsByType={kitchen:nextParts},nextHardware=[{name:'newhw',rate:2,projectQty:1}],nextWorkshop={workshopName:'New workshop'};
