@@ -24,7 +24,7 @@ test('selected custom hardware contributes to internal cost and customer list',(
 });
 test('backup and restore include hardware catalogue',()=>{
  assert.match(app,/hardwareCatalog,workshop/);
- assert.match(app,/Array\.isArray\(d\.hardwareCatalog\)/);
+ assert.match(app,/const nextHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);\n assert.match(app,/invalid hardware/);
 });
 test('English bill translates press sheet and drawer cut-list material names',()=>{
  for(const pair of [
@@ -56,7 +56,7 @@ test('manual custom cut parts flow into cut list and backup/restore',()=>{
  assert.match(app,/function addCustomPart\(/);
  assert.match(app,/customParts\.forEach\(p=>add\(p\.name,Number\(p\.length\),Number\(p\.width\),Number\(p\.qty\)/);
  assert.match(app,/customParts,hardwareCatalog/);
- assert.match(app,/Array\.isArray\(d\.customParts\)/);
+ assert.match(app,/const nextParts=d\.customParts===undefined\?customParts:d\.customParts/);\n assert.match(app,/invalid custom parts/);
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
 });
 
