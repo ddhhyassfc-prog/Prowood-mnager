@@ -327,3 +327,9 @@ test('hardware categories can be selected from suggestions or entered freely',()
  assert.match(html,/id="hwCategories"/);
  assert.match(app,/category=\$\('hwCategory'\)\.value\.trim\(\)\|\|'دیگر'/);
 });
+
+test('saved custom hardware categories remain editable without reverting to built-in options',()=>{
+ assert.match(app,/list="savedHwCategories" value="\x27\+escapeHtml\(x\.category\|\|\x27دیگر\x27\)\+\x27" data-hw-field="category"/);
+ assert.match(app,/id="savedHwCategories"/);
+ assert.doesNotMatch(app,/data-hw-field="category" data-hw-idx="\x27\+i\+\x27"><option/);
+});
