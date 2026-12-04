@@ -80,3 +80,15 @@ test('all literal app DOM references exist in the HTML',()=>{
  const missing=[...new Set(refs.filter(id=>!ids.has(id)))];
  assert.deepEqual(missing,[]);
 });
+
+test('Patti hinge and timber estimates follow the confirmed door-height rules',()=>{
+ assert.match(app,/doors\*2\*doorHeight\/12/);
+ assert.match(app,/doorHeight===24\?Math\.ceil\(doors\/3\)/);
+ assert.match(app,/doorHeight>24\?doors:0/);
+ assert.match(app,/hingeRuleUnconfirmed/);
+});
+test('Gola stock estimate uses explicitly entered total profile length, not cabinet width alone',()=>{
+ assert.match(app,/golaRunInches\/\(\(Number\(settings\.golaLength\)\|\|8\)\*12\)/);
+ assert.ok(html.includes('id="golaRunInches"'));
+ assert.match(app,/گولا شامل ہے تو اس کی کل لمبائی/);
+});
