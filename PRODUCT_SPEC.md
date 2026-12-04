@@ -71,3 +71,10 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Owner can add and remove entries and set a per-project quantity for any catalogue item.
 - Selected hardware quantities flow into the internal project material list and customer bill, but customer exports show only item name/specification/unit/quantity and never rates or costs.
 - Persist catalogue locally and include it in backup/restore.
+
+
+## Manual custom cut parts
+- Allow the owner to add named parts with length, width, quantity, and thickness in inches/mm as selected.
+- Include manually entered parts in the cutting list, sheet-area estimate, and customer material list.
+- Persist this list locally and include it in backup/restore.
+- This manual entry workflow is a practical custom-parts tool; it does not claim automatic wardrobe/bed/door design calculations or optimized sheet nesting.
