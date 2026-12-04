@@ -42,6 +42,11 @@ test('manual custom cut parts flow into cut list and backup/restore',()=>{
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
 });
 
+test('back press sheet is opt-in and not added to every project by default',()=>{
+ assert.match(html,/<select id="back"><option value="0">بیک شامل نہیں<\/option><option value="4">4mm پریس<\/option><option value="5">5mm پریس<\/option><\/select>/);
+ assert.match(app,/if\(Number\(\$\('back'\)\.value\)>0\)add\('بیک شیٹ'/);
+});
+
 test('body and press sheet estimates are kept separate',()=>{
  assert.match(app,/const lasaniArea=areaFor\(Number\(settings\.lasaniThickness\)\+'mm'\)/);
  assert.match(app,/const uvArea=areaFor\(Number\(settings\.uvThickness\)\+'mm'\)/);
