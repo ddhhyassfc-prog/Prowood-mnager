@@ -1,12 +1,21 @@
 const $=id=>document.getElementById(id);
 const defaults={rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodSize:'1 × 2.5 انچ',woodLength:10,golaLength:8};
-let settings={...defaults,...JSON.parse(localStorage.getItem('ww_settings')||'{}')};
-let custom=JSON.parse(localStorage.getItem('ww_custom')||'[]');
-let hardwareCatalog=JSON.parse(localStorage.getItem('ww_hardware_catalog')||'[]');
+const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+function readStored(key,fallback,validate){
+ try{
+  const raw=localStorage.getItem(key);
+  if(raw===null)return fallback;
+  const value=JSON.parse(raw);
+  return validate(value)?value:fallback;
+ }catch{return fallback;}
+}
+let settings={...defaults,...readStored('ww_settings',{},isRecord)};
+let custom=readStored('ww_custom',[],Array.isArray);
+let hardwareCatalog=readStored('ww_hardware_catalog',[],Array.isArray);
 let customerRows=[];
 let sketchSelected=false;
-let customParts=JSON.parse(localStorage.getItem('ww_custom_parts')||'[]');
-let workshop=JSON.parse(localStorage.getItem('ww_workshop')||'{}');
+let customParts=readStored('ww_custom_parts',[],Array.isArray);
+let workshop=readStored('ww_workshop',{},isRecord);
 let workshopLogoData=localStorage.getItem('ww_workshop_logo')||'';
 
 const save=(key,val)=>localStorage.setItem(key,JSON.stringify(val));
