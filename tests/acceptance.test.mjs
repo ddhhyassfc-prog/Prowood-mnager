@@ -105,3 +105,8 @@ test('custom Lasani and UV parts are estimated and priced as separate sheet mate
  assert.match(app,/4×8 لسانی شیٹ/);
  assert.match(app,/4×8 UV شیٹ/);
 });
+
+test('English customer bills translate separate Lasani and UV sheet names',()=>{
+ assert.match(app,/4×8 لسانی شیٹ':'4×8 Lasani Sheet'/);
+ assert.match(app,/4×8 UV شیٹ':'4×8 UV Sheet'/);
+});
