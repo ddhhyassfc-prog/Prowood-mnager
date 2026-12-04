@@ -228,7 +228,7 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
  for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
  for(const k of ['showOwner','showPhone','showEmail','showAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='boolean')throw new Error('invalid workshop visibility');
- if(d.workshopLogo!==undefined&&(typeof d.workshopLogo!=='string'||(d.workshopLogo!==''&&(!/^data:image\\/(png|jpeg|webp);base64,/.test(d.workshopLogo)||d.workshopLogo.length>1700000))))throw new Error('invalid logo');
+ if(d.workshopLogo!==undefined&&(typeof d.workshopLogo!=='string'||(d.workshopLogo!==''&&(!['data:image/png;base64,','data:image/jpeg;base64,','data:image/webp;base64,'].some(prefix=>d.workshopLogo.startsWith(prefix))||d.workshopLogo.length>1700000))))throw new Error('invalid logo');
  settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
  localStorage.setItem('ww_workshop',JSON.stringify(workshop));
  if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
