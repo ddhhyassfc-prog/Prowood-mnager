@@ -51,6 +51,8 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/NotoNastaliqUrdu.ttf'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/OFL.txt'
       - uses: actions/upload-artifact@v4
         with:
           name: Wood-Work-Pro-Android-APK
