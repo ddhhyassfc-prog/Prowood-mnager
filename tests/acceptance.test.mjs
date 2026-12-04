@@ -448,3 +448,15 @@ test('customer image bill reserves space for draft warning before table',()=>{
  assert.match(app,/fillText\(v,x\[i\],tableTop\+32\)/);
  assert.match(app,/const y=tableTop\+65\+i\*rowH/);
 });
+
+
+test('backup restore validates workshop fields and logo data before changing app state',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();',i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/invalid workshop field/);
+ assert.match(restore,/invalid workshop visibility/);
+ assert.match(restore,/data:image\\\/(png\|jpeg\|webp);base64,/);
+ assert.match(restore,/d\.workshopLogo\.length>1700000/);
+ assert.match(restore,/settings=nextSettings;custom=nextCustom/);
+});
