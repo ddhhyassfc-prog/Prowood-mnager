@@ -232,7 +232,7 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
  const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
  const storageBefore=Object.fromEntries(storageKeys.map(key=>[key,localStorage.getItem(key)]));
- let restoreRollbackFailed=false;
+ var restoreRollbackFailed=false;
  try{
   settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
   localStorage.setItem('ww_workshop',JSON.stringify(workshop));
