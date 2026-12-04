@@ -514,7 +514,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
   removeItem(k){delete stored[k]}
  };
  const messages=[];
- const ctx={...initial,messages,localStorage:storage,d:{workshopLogo:'data:image/png;base64,AAA'},$(){return {value:'kitchen'}},
+ const ctx={...initial,messages,restoreRollbackFailed:false,localStorage:storage,d:{workshopLogo:'data:image/png;base64,AAA'},$(){return {value:'kitchen'}},
   save(k,v){storage.setItem(k,JSON.stringify(v))},
   saveProjectCustomParts(){this.customPartsByType[this.activeProjectType]=this.customParts;this.save('ww_custom_parts_by_type',this.customPartsByType);this.save('ww_custom_parts',this.customParts)},
   saveHardwareCatalog(){storage.setItem('ww_hardware_catalog',JSON.stringify(this.hardwareCatalog))},
