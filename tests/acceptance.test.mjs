@@ -440,3 +440,11 @@ test('bulk custom cut-part entry validates every row before saving any parts',()
  assert.match(app,/customParts\.push\(\.\.\.parsed\);saveProjectCustomParts\(\)/);
  assert.match(app,/addBulkParts'\)\.addEventListener\('click',addBulkCustomParts\)/);
 });
+
+
+test('customer image bill reserves space for draft warning before table',()=>{
+ assert.match(app,/tableTop=draftLabel\?180:145/);
+ assert.match(app,/fillRect\(35,tableTop,w-70,48\)/);
+ assert.match(app,/fillText\(v,x\[i\],tableTop\+32\)/);
+ assert.match(app,/const y=tableTop\+65\+i\*rowH/);
+});
