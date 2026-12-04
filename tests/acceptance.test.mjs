@@ -502,17 +502,15 @@ test('long PNG/JPG customer bills stop before exceeding browser canvas limits an
  assert.ok(bill.indexOf('if(h*scale>32767)')<bill.indexOf("document.createElement('canvas')"));
 });
 
-test('customer bill contains dimensions, unit rates, line amounts and grand total',()=>{
- const i=app.indexOf('function exportCustomerBill');
+test('customer bill shows only material name, size and quantity in PDF and image exports',()=>{
+ const i=app.indexOf('async function exportCustomerBill');
  const j=app.indexOf('// Build marker',i);
  const bill=app.slice(i,j);
- assert.match(bill,/const rows=customerRows\.map\(r=>\{const rate=/);
+ assert.match(bill,/const labels=lang==='ur'\?\['سامان','سائز \/ پیمائش','تعداد'\]:\['Material','Size \/ Measurement','Quantity'\]/);
  assert.match(bill,/size:r\.size/);
  assert.match(bill,/qty:r\.qty/);
- assert.match(bill,/r\.rate/);
- assert.match(bill,/r\.amount/);
- assert.match(bill,/Grand Total|کل رقم/);
- assert.match(bill,/billTotal/);
+ assert.match(bill,/rows\.map\(r=>'<tr><td>'\+escapeHtml\(r\.name\)/);
+ assert.doesNotMatch(bill,/فی یونٹ ریٹ|Unit Rate|Grand Total|کل رقم|billTotal|r\.rate|r\.amount/);
  assert.match(bill,/if\(!customerRows\.length\)/);
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
