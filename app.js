@@ -167,7 +167,25 @@ $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[dat
 $('hardwareCatalog').addEventListener('change',e=>{const qtyInput=e.target.closest('[data-hw-qty]');if(qtyInput){const i=Number(qtyInput.dataset.hwQty),q=Number(qtyInput.value);if(!hardwareCatalog[i]||!Number.isFinite(q)||q<0){qtyInput.value=Number(hardwareCatalog[i]?.projectQty||0);toast('ہارڈویئر کی مقدار صفر یا مثبت درست عدد درج کریں');return;}hardwareCatalog[i].projectQty=q;qtyInput.value=q;saveHardwareCatalog();recalculateIfVisible();return;}const field=e.target.closest('[data-hw-field]');if(field){const i=Number(field.dataset.hwIdx),key=field.dataset.hwField;if(!hardwareCatalog[i])return;let value=field.value;if(key==='name'&&!value.trim()){field.value=hardwareCatalog[i].name;toast('سامان کا نام خالی نہیں ہوسکتا');return;}if(key==='rate'){value=Number(value);if(!Number.isFinite(value)||value<0){field.value=Number(hardwareCatalog[i].rate||0);toast('ریٹ صفر یا مثبت درست عدد درج کریں');return;}field.value=value;}hardwareCatalog[i][key]=value;saveHardwareCatalog();toast('ہارڈویئر کی تبدیلی محفوظ ہوگئی');recalculateIfVisible();}});
 
 $('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom,customParts,hardwareCatalog,workshop,workshopLogo:workshopLogoData},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
-$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(d.settings&&typeof d.settings==='object')settings={...defaults,...d.settings};if(Array.isArray(d.custom))custom=d.custom;if(Array.isArray(d.customParts))customParts=d.customParts;if(d.workshop&&typeof d.workshop==='object'){workshop=d.workshop;localStorage.setItem('ww_workshop',JSON.stringify(workshop));}if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}save('ww_settings',settings);save('ww_custom',custom);save('ww_custom_parts',customParts);if(Array.isArray(d.hardwareCatalog))hardwareCatalog=d.hardwareCatalog;saveHardwareCatalog();loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');}catch{toast('بیک اپ فائل درست نہیں')}e.target.value='';});
+$('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{
+ const d=JSON.parse(await f.text());
+ if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid backup');
+ const nextSettings={...defaults,...(d.settings&&typeof d.settings==='object'?d.settings:{})};
+ for(const k of Object.keys(defaults).filter(k=>k!=='woodSize')){const v=Number(nextSettings[k]);if(!Number.isFinite(v)||(k.startsWith('rate')?v<0:v<=0))throw new Error('invalid setting');nextSettings[k]=v;}
+ const nextCustom=d.custom===undefined?custom:d.custom;
+ if(!Array.isArray(nextCustom)||nextCustom.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||!Number.isFinite(Number(x.rate))||Number(x.rate)<0))throw new Error('invalid custom materials');
+ const nextParts=d.customParts===undefined?customParts:d.customParts;
+ if(!Array.isArray(nextParts)||nextParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness))))throw new Error('invalid custom parts');
+ const nextHardware=d.hardwareCatalog===undefined?hardwareCatalog:d.hardwareCatalog;
+ if(!Array.isArray(nextHardware)||nextHardware.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||typeof (x.spec||'')!=='string'||typeof (x.unit||'')!=='string'||!Number.isFinite(Number(x.rate))||Number(x.rate)<0||!Number.isFinite(Number(x.projectQty))||Number(x.projectQty)<0))throw new Error('invalid hardware');
+ const nextWorkshop=d.workshop===undefined?workshop:d.workshop;
+ if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
+ if(d.workshopLogo!==undefined&&typeof d.workshopLogo!=='string')throw new Error('invalid logo');
+ settings=nextSettings;custom=nextCustom;customParts=nextParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
+ localStorage.setItem('ww_workshop',JSON.stringify(workshop));
+ if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
+ save('ww_settings',settings);save('ww_custom',custom);save('ww_custom_parts',customParts);saveHardwareCatalog();loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
+ }catch{toast('بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
 
