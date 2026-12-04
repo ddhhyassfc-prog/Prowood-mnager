@@ -727,3 +727,21 @@ test('customer PDF export escapes workshop, customer and material text before wr
  assert.ok(written.includes('&lt;svg onload=alert(1)&gt;'));
  assert.doesNotMatch(written,/<(?:img|svg|b)\\b/i);
 });
+
+
+test('workshop logo data accepts only bounded base64 image data URIs',()=>{
+ const i=app.indexOf('function isValidWorkshopLogo');
+ const j=app.indexOf('function escapeHtml',i);
+ assert.ok(i>=0&&j>i,'workshop logo validator must exist');
+ const validator=app.slice(i,j);
+ const check=value=>runInNewContext(validator+';isValidWorkshopLogo(value)',{value});
+ assert.equal(check('data:image/png;base64,iVBORw0KGgo='),true);
+ assert.equal(check('data:image/jpeg;base64,/9j/4AAQSkZJRg=='),true);
+ assert.equal(check('data:image/webp;base64,UklGRg=='),true);
+ assert.equal(check(''),true);
+ assert.equal(check('data:image/png;base64,"><svg onload=alert(1)>'),false);
+ assert.equal(check('data:image/svg+xml;base64,PHN2Zz4='),false);
+ assert.equal(check('data:image/png;base64,'),false);
+ assert.equal(check('data:image/png;base64,abc def'),false);
+ assert.equal(check('data:image/png;base64,'+'A'.repeat(1700000)),false);
+});
