@@ -110,3 +110,13 @@ test('English customer bills translate separate Lasani and UV sheet names',()=>{
  assert.match(app,/4×8 لسانی شیٹ':'4×8 Lasani Sheet'/);
  assert.match(app,/4×8 UV شیٹ':'4×8 UV Sheet'/);
 });
+
+test('saving rates/settings and adding hardware refresh visible estimates',()=>{
+ assert.match(app,/function saveSettings\(\)\{[\s\S]*?recalculateIfVisible\(\);\}/);
+ assert.match(app,/function saveRates\(\)\{[\s\S]*?recalculateIfVisible\(\);\}/);
+ assert.match(app,/function addHardware\(\)\{[\s\S]*?recalculateIfVisible\(\);\}/);
+});
+test('timber estimate does not assume every shelf section has doors',()=>{
+ assert.match(app,/const wood=\( \$\('hinge'\)\.value==='patti' && doors>0\)\?Math\.ceil\(\(doors\*2\*doorHeight\/12\)\/\(Number\(settings\.woodLength\)\|\|10\)\):0/);
+ assert.match(app,/شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں/);
+});
