@@ -226,3 +226,9 @@ test('hardware project quantities and edited rates reject invalid negative or no
  assert.match(app,/if\(!hardwareCatalog\[i\]\|\|!Number\.isFinite\(q\)\|\|q<0\)/);
  assert.match(app,/if\(!Number\.isFinite\(value\)\|\|value<0\)/);
 });
+
+
+test('custom part names and cut-list cells are escaped before HTML rendering',()=>{
+ assert.match(app,/parts\.map\(p=>'<tr><td>'\+escapeHtml\(p\.name\)/);
+ assert.match(app,/escapeHtml\(p\.size\).*escapeHtml\(p\.q\).*escapeHtml\(p\.t\)/);
+});
