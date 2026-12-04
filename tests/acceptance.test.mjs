@@ -642,3 +642,35 @@ test('corrupt saved custom materials and project cut parts safely fall back inst
   ctx);
  assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true,validProjectType:true,invalidProjectType:false,validSettings:true,invalidSettings:false,invalidStock:false});
 });
+
+
+test('material, press, Gola, Patti hinge and drawer estimates match numeric workshop scenarios',()=>{
+ const start=app.indexOf('const sheetArea=');
+ const end=app.indexOf("$('sheetCount')",start);
+ assert.ok(start>=0&&end>start,'stock calculation block must exist');
+ const source=app.slice(start,end)+'\\n({lasaniSheets,uvSheets,pressSheets4,pressSheets5,backSheets,gola,wood,hinge6,hinge7,otherHinges,runners,total})';
+ const run=(parts,fields,extra={})=>runInNewContext(source,{
+  defaults:{rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodLength:10,golaLength:8},
+  settings:{rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodLength:10,golaLength:8},
+  parts,projectType:'kitchen',doors:4,doorHeight:24,drawers:2,golaRunInches:192,
+  hardwareCatalog:[],activeProjectType:'kitchen',hardwareProjectQty:()=>0,customerRows:[],
+  $:id=>fields[id]||{value:'',textContent:''},Number,Object,Math,Array,
+  ...extra
+ });
+ const fields={back:{value:'0'},gola:{value:'yes'},shelfDoorWoodInches:{value:'0'},hinge:{value:'patti'}};
+ const parts=[
+  {name:'Lasani',size:'48 × 48',q:1,t:'16mm'},
+  {name:'UV',size:'48 × 48',q:1,t:'17mm'},
+  {name:'4mm press',size:'48 × 48',q:1,t:'4mm پریس'},
+  {name:'5mm press',size:'48 × 48',q:1,t:'5mm پریس'}
+ ];
+ const result=run(parts,fields);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{
+  lasaniSheets:1,uvSheets:1,pressSheets4:1,pressSheets5:1,backSheets:2,
+  gola:2,wood:2,hinge6:2,hinge7:0,otherHinges:0,runners:2,total:28600
+ });
+ const tall=run([], {...fields,hinge:{value:'patti'}},{doors:3,doorHeight:30,golaRunInches:0});
+ assert.equal(tall.hinge7,3);
+ assert.equal(tall.hinge6,0);
+ assert.equal(tall.wood,2);
+});
