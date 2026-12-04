@@ -92,3 +92,7 @@ test('Gola stock estimate uses explicitly entered total profile length, not cabi
  assert.ok(html.includes('id="golaRunInches"'));
  assert.match(app,/گولا شامل ہے تو اس کی کل لمبائی/);
 });
+
+test('customer bill canvas logo does not overlap the centered workshop title',()=>{
+ assert.match(app,/ctx\.drawImage\(logo,45,8,70,52\)/);
+});
