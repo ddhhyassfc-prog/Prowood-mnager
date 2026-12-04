@@ -25,9 +25,10 @@ function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';set
 function loadSettings(){Object.keys(settings).forEach(k=>{if($(k))$(k).value=settings[k]});}
 function loadWorkshop(){
  ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress'].forEach(k=>{if($(k))$(k).value=workshop[k]||''});
+ ['showOwner','showPhone','showEmail','showAddress'].forEach(k=>{if($(k))$(k).checked=workshop[k]!==false;});
 }
 function saveWorkshop(){
- workshop={workshopName:$('workshopName').value.trim(),ownerName:$('ownerName').value.trim(),workshopPhone:$('workshopPhone').value.trim(),workshopEmail:$('workshopEmail').value.trim(),workshopAddress:$('workshopAddress').value.trim()};
+ workshop={workshopName:$('workshopName').value.trim(),ownerName:$('ownerName').value.trim(),workshopPhone:$('workshopPhone').value.trim(),workshopEmail:$('workshopEmail').value.trim(),workshopAddress:$('workshopAddress').value.trim(),showOwner:$('showOwner').checked,showPhone:$('showPhone').checked,showEmail:$('showEmail').checked,showAddress:$('showAddress').checked};
  localStorage.setItem('ww_workshop',JSON.stringify(workshop));
  toast('ورکشاپ کی معلومات محفوظ ہوگئیں');
 }
@@ -206,7 +207,12 @@ async function exportCustomerBill(format){
  const lang=$('billLanguage').value;
  const enNames={'سائیڈ پینل':'Side Panel','اوپر اور نیچے':'Top and Bottom','شیلف':'Shelf','درمیانی سپورٹ':'Middle Support','بیک شیٹ':'Back Sheet','4×8 لسانی شیٹ':'4×8 Lasani Sheet','4×8 UV شیٹ':'4×8 UV Sheet','PVC گولا پروفائل':'PVC Gola Profile','لکڑی 1×2.5 انچ':'Wood 1×2.5 inch','پٹی ہنج 6 فٹ':'Patti Hinge 6 ft','پٹی ہنج 7 فٹ':'Patti Hinge 7 ft','2D/3D ہنج':'2D/3D Hinges','سافٹ کلوز رنر':'Soft Close Runners','پریس بیک شیٹ':'Press Back Sheet','4×8 پریس شیٹ':'4×8 Press Sheet','دروازہ پینل':'Door Panel','دراز فرنٹ پینل':'Drawer Front Panel','دراز باکس سائیڈ':'Drawer Box Side','دراز باکس آگے/پیچھے':'Drawer Box Front/Back','دراز باکس تہہ':'Drawer Box Bottom'};
  const title=lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List';
- const workshopDetails=[workshop.ownerName?((lang==='ur'?'مالک: ':'Owner: ')+workshop.ownerName):'',workshop.workshopPhone?((lang==='ur'?'رابطہ: ':'Contact: ')+workshop.workshopPhone):'',workshop.workshopEmail||'',workshop.workshopAddress||''].filter(Boolean);
+ const workshopDetails=[
+  workshop.showOwner!==false&&workshop.ownerName?((lang==='ur'?'مالک: ':'Owner: ')+workshop.ownerName):'',
+  workshop.showPhone!==false&&workshop.workshopPhone?((lang==='ur'?'رابطہ: ':'Contact: ')+workshop.workshopPhone):'',
+  workshop.showEmail!==false?workshop.workshopEmail||'':'',
+  workshop.showAddress!==false?workshop.workshopAddress||'':''
+ ].filter(Boolean);
  const customer=$('customerName').value.trim();
  const billNo=$('billNumber').value.trim();
  const billDate=new Date().toLocaleDateString(lang==='ur'?'ur-PK':'en-PK');
