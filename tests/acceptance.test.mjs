@@ -605,3 +605,23 @@ test('corrupt hardware catalogue entries cannot crash startup or leak invalid qu
  const checks=runInNewContext(source.replace(/let hardwareCatalog=readStored\([^;]+;/,'const hardwareCatalog=[];')+'\n[isValidHardwareItem(valid),isValidHardwareItem(null),isValidHardwareItem({name:"bad",rate:-1}),isValidHardwareItem({...valid,projectQtyByType:{other:3}})]',ctx);
  assert.deepEqual(Array.from(checks),[true,false,false,false]);
 });
+
+
+test('corrupt saved custom materials and project cut parts safely fall back instead of crashing startup',()=>{
+ assert.match(app,/readStored\('ww_custom',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomMaterial\)\)/);
+ assert.match(app,/readStored\('ww_custom_parts',\[\],value=>Array\.isArray\(value\)&&value\.every\(isValidCustomPart\)\)/);
+ assert.match(app,/readStored\('ww_custom_parts_by_type',\{\},isValidCustomPartsByType\)/);
+ const start=app.indexOf('const isValidCustomMaterial=');
+ const end=app.indexOf('let settings=',start);
+ const source=app.slice(start,end);
+ const storage={
+  'ww_custom':'[null,{"name":"bad","rate":-1}]',
+  'ww_custom_parts':'[null,{"name":"bad","length":0,"width":2,"qty":1,"thickness":16}]',
+  'ww_custom_parts_by_type':'{"kitchen":[null]}'
+ };
+ const ctx={isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value),Number,Array,Object,localStorage:{getItem:key=>storage[key]??null}};
+ const result=runInNewContext(source+
+  "({custom:readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial)),parts:readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart)),byType:readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType),validMaterial:isValidCustomMaterial({name:'پروفائل',rate:0}),validPart:isValidCustomPart({name:'سائیڈ',length:30,width:20,qty:2,thickness:16})})",
+  ctx);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{custom:[],parts:[],byType:{},validMaterial:true,validPart:true});
+});
