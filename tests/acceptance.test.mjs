@@ -297,3 +297,12 @@ test('corrupted or wrong-shaped local storage falls back safely instead of crash
  assert.match(app,/readStored\('ww_workshop',\{\},isRecord\)/);
  assert.doesNotMatch(app,/JSON\.parse\(localStorage\.getItem\('ww_/);
 });
+
+
+test('drawer-box dimensions reject nonnumeric, partial and out-of-range entries without coercing invalid text to zero',()=>{
+ assert.match(app,/const drawerBoxRaw=\['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight'\]\.map\(id=>\$\(id\)\.value\.trim\(\)\)/);
+ assert.match(app,/drawerBoxRaw\[i\]!==''&&\(!Number\.isFinite\(v\)\|\|v<=0\)/);
+ assert.match(app,/drawerBoxDims\.some\(v=>v!==0\)&&drawerBoxDims\.some\(v=>v===0\)/);
+ assert.match(app,/drawerBoxDims\.some\(v=>v>240\)/);
+ assert.doesNotMatch(app,/const drawerBoxWidth=Number\(\$\('drawerBoxWidth'\)\.value\)\|\|0/);
+});
