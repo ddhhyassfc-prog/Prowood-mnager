@@ -19,7 +19,7 @@
 <div class="panel"><h3>ہارڈویئر کی اپنی فہرست</h3><p class="hint">آئٹمز کی کوئی مقررہ حد نہیں؛ 100 سے زیادہ سامان بھی محفوظ کر سکتے ہیں۔ ہر آئٹم کا نام، کیٹیگری، یونٹ اور ریٹ اپنی مرضی سے درج کریں۔</p><div class="grid">
 <label>سامان کا نام<input id="hwName" placeholder="مثلاً میگنیٹ لاک"></label>
 <label>تفصیل / سائز<input id="hwSpec" placeholder="مثلاً 18 انچ، 3 انچ، سافٹ کلوز"></label>
-<label>کیٹیگری<select id="hwCategory"><option>ہنج</option><option>رنر</option><option>ہینڈل</option><option>لاک</option><option>پیچ / کیل</option><option>لفٹر</option><option>بریکٹ / فٹنگ</option><option>گولا / پروفائل</option><option>دیگر</option></select></label>
+<label>کیٹیگری<input id="hwCategory" list="hwCategories" placeholder="اپنی کیٹیگری بھی لکھ سکتے ہیں" value="دیگر"><datalist id="hwCategories"><option value="ہنج"></option><option value="رنر"></option><option value="ہینڈل"></option><option value="لاک"></option><option value="پیچ / کیل"></option><option value="لفٹر"></option><option value="بریکٹ / فٹنگ"></option><option value="گولا / پروفائل"></option><option value="دیگر"></option></datalist></label>
 <label>یونٹ<input id="hwUnit" placeholder="عدد، جوڑا، سیٹ، فٹ" value="عدد"></label>
 <label>فی یونٹ ریٹ<input id="hwRate" type="number" min="0" value="0"></label>
 </div><button id="addHardware" class="secondary">ہارڈویئر محفوظ کریں</button><div id="hardwareCatalog"></div></div></section>
