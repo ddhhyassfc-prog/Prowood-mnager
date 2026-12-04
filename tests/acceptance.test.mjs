@@ -54,7 +54,7 @@ test('product scope retains all requested furniture and sketch workflows',()=>{
 
 test('manual custom cut parts flow into cut list and backup/restore',()=>{
  assert.match(app,/function addCustomPart\(/);
- assert.match(app,/customParts\.forEach\(p=>add\(p\.name,p\.length,p\.width,p\.qty/);
+ assert.match(app,/customParts\.forEach\(p=>add\(p\.name,Number\(p\.length\),Number\(p\.width\),Number\(p\.qty\)/);
  assert.match(app,/customParts,hardwareCatalog/);
  assert.match(app,/Array\.isArray\(d\.customParts\)/);
  for(const id of ['partName','partLength','partWidth','partQty','partThickness','addCustomPart']) assert.ok(html.includes('id="'+id+'"'));
