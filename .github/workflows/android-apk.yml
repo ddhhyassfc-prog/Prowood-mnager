@@ -52,6 +52,7 @@ jobs:
           mkdir -p www
           cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg www/
           cp -R fonts www/fonts
+          npx esbuild native-printer-entry.js --bundle --format=iife --outfile=www/native-printer.js
       - name: Generate Android project
         run: |
           npx cap add android
