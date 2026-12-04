@@ -522,7 +522,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
  };
  const nextSettings={rate:9},nextCustom=[{name:'new'}],nextParts=[{name:'newpart',length:2,width:2,qty:1,thickness:17}],nextPartsByType={kitchen:nextParts},nextHardware=[{name:'newhw',rate:2,projectQty:1}],nextWorkshop={workshopName:'New workshop'};
  Object.assign(ctx,{nextSettings,nextCustom,nextParts,nextPartsByType,nextHardware,nextWorkshop});
- runInNewContext('try {'+transaction+'} catch(error) { throw error; }',ctx);
+ runInNewContext('try {'+transaction,ctx);
  for(const key of keys)assert.equal(stored[key],'old:'+key,'stored key rolled back: '+key);
  assert.deepEqual(ctx.settings,initial.settings);
  assert.deepEqual(ctx.custom,initial.custom);
