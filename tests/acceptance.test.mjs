@@ -47,3 +47,11 @@ test('body and press sheet estimates are kept separate',()=>{
  assert.match(app,/const pressArea=parts\.filter\(p=>p\.t==='4mm'\|\|p\.t==='5mm'\|\|p\.t\.includes\('پریس'\)\)/);
  assert.ok(html.includes('id="pressCount"'));
 });
+
+test('press back panel is counted once in press sheet area',()=>{
+ const start=app.indexOf('const pressArea=');
+ const end=app.indexOf('const backSheets=',start);
+ const expression=app.slice(start,end);
+ assert.ok(expression.includes("p.t.includes('پریس')"));
+ assert.doesNotMatch(expression,/\+\s*\(backOn\s*\?\s*w\s*\*\s*h/);
+});
