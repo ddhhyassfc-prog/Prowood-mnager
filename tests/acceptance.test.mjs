@@ -55,3 +55,12 @@ test('press back panel is counted once in press sheet area',()=>{
  assert.ok(expression.includes("p.t.includes('پریس')"));
  assert.doesNotMatch(expression,/\+\s*\(backOn\s*\?\s*w\s*\*\s*h/);
 });
+
+test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview render after calculation',()=>{
+ assert.match(app,/function renderDrawings\(/);
+ assert.match(app,/aria-label="2D cabinet front elevation"/);
+ assert.match(app,/aria-label="2D cabinet side elevation"/);
+ assert.match(app,/aria-label="Visual 3D cabinet preview"/);
+ assert.match(app,/صرف بصری خاکہ/);
+ assert.ok(html.includes('id="drawingPreview"'));
+});
