@@ -74,6 +74,13 @@ function calculate(){
  if(s)add('شیلف',Math.max(1,w-2*thick/25.4),d,s);
  if(type==='tall')add('درمیانی سپورٹ',Math.max(1,w-2*thick/25.4),d,1);
  if(Number($('back').value)>0)add('بیک شیٹ',w,h,1,Number($('back').value)+'mm پریس');
+ const doorPanelWidth=Number($('doorPanelWidth').value)||0;
+ const drawerFrontWidth=Number($('drawerFrontWidth').value)||0;
+ const drawerFrontHeight=Number($('drawerFrontHeight').value)||0;
+ if(doorPanelWidth>0){if(doorPanelWidth>240){toast('دروازے کی چوڑائی درست درج کریں');return;}if(doors>0)add('دروازہ پینل',doorPanelWidth,doorHeight,doors);}
+ if((drawerFrontWidth>0)!==(drawerFrontHeight>0)){toast('دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں');return;}
+ if(drawerFrontWidth>0){if(drawerFrontWidth>240||drawerFrontHeight>240){toast('دراز فرنٹ کے سائز درست درج کریں');return;}if(drawers>0)add('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers);}
+
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
  const backOn=Number($('back').value)>0;
  // Keep press/back material separate from the body-sheet estimate.
@@ -100,7 +107,7 @@ function calculate(){
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?(hingeRuleUnconfirmed?'پٹی ہنج: '+doors+' دروازے؛ 2 فٹ سے چھوٹے دروازوں کے لیے اسٹاک کٹنگ کا اصول درج نہیں، مقدار دستی طور پر طے کریں۔':doorHeight>24?'پٹی ہنج: '+hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
- const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ صرف پٹی ہنج والے دروازوں کی درج کردہ اونچائی پر ہے؛ جن شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں۔','دروازوں اور درازوں کے پینل سائز شامل نہیں کیونکہ ان کے ڈیزائن/گیپ کی پیمائش درکار ہے۔'];
+ const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ صرف پٹی ہنج والے دروازوں کی درج کردہ اونچائی پر ہے؛ جن شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں۔','دروازوں اور درازوں کے فرنٹ پینل صرف تب کٹنگ لسٹ میں شامل ہیں جب ان کی درست چوڑائی/اونچائی آپ نے خود درج کی ہو؛ گیپ یا اوورلے خود سے فرض نہیں کیا گیا۔'];
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
  customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
  hardwareCatalog.forEach(item=>{const qty=Math.max(0,Number(item.projectQty)||0);if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit});});
