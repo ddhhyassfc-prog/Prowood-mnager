@@ -83,7 +83,7 @@ function calculate(){
  const drawerBoxWidth=Number($('drawerBoxWidth').value)||0;
  const drawerBoxDepth=Number($('drawerBoxDepth').value)||0;
  const drawerBoxHeight=Number($('drawerBoxHeight').value)||0;
- const drawerBoxDims=[drawerBoxWidth,drawerBoxDepth,drawerBoxHeight];
+ // Drawer-box dimensions are workshop-entered cut sizes; no hidden clearance or joinery deductions.\n const drawerBoxDims=[drawerBoxWidth,drawerBoxDepth,drawerBoxHeight];
  if(drawerBoxDims.some(v=>v>0)&&drawerBoxDims.some(v=>v<=0)){toast('دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں درج کریں');return;}
  if(drawerBoxDims.some(v=>v>240)){toast('دراز باکس کے سائز 240 انچ سے کم درج کریں');return;}
  if(drawerBoxWidth>0&&drawers>0){
