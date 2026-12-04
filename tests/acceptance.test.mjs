@@ -34,6 +34,10 @@ test('English bill translates press sheet and drawer cut-list material names',()
  ]) assert.ok(app.includes(pair[0]),pair[0]);
 });
 
+test('PNG and JPG bill canvas uses selected Urdu RTL or English LTR direction',()=>{
+ assert.match(app,/ctx\.direction=lang==='ur'\?'rtl':'ltr'/);
+});
+
 test('customer bill renderer does not output any price/rate/total fields',()=>{
  const start=app.indexOf('async function exportCustomerBill');
  assert.notEqual(start,-1);
