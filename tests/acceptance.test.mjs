@@ -333,3 +333,9 @@ test('saved custom hardware categories remain editable without reverting to buil
  assert.match(app,/id="savedHwCategories"/);
  assert.doesNotMatch(app,/data-hw-field="category" data-hw-idx="\x27\+i\+\x27"><option/);
 });
+
+test('hardware category suggestions use one shared datalist for the catalogue',()=>{
+ const catalog=app.slice(app.indexOf('function loadHardwareCatalog'),app.indexOf('function addHardware'));
+ assert.equal((catalog.match(/id="savedHwCategories"/g)||[]).length,1);
+ assert.match(catalog,/list="savedHwCategories"/);
+});
