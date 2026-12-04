@@ -120,3 +120,11 @@ test('timber estimate does not assume every shelf section has doors',()=>{
  assert.match(app,/const wood=\( \$\('hinge'\)\.value==='patti' && doors>0\)\?Math\.ceil\(\(doors\*2\*doorHeight\/12\)\/\(Number\(settings\.woodLength\)\|\|10\)\):0/);
  assert.match(app,/شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں/);
 });
+
+test('door and drawer front panels enter cut list only from explicitly supplied dimensions',()=>{
+ for(const id of ['doorPanelWidth','drawerFrontWidth','drawerFrontHeight']) assert.ok(html.includes('id="'+id+'"'));
+ assert.match(app,/if\(doorPanelWidth>0\)\{[\s\S]*?add\('دروازہ پینل',doorPanelWidth,doorHeight,doors\)/);
+ assert.match(app,/if\(drawerFrontWidth>0\)\{[\s\S]*?add\('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers\)/);
+ assert.match(app,/دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں/);
+ assert.match(app,/گیپ یا اوورلے خود سے فرض نہیں کیا گیا/);
+});
