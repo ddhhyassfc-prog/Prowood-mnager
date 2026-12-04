@@ -674,3 +674,30 @@ test('material, press, Gola, Patti hinge and drawer estimates match numeric work
  assert.equal(tall.hinge6,0);
  assert.equal(tall.wood,2);
 });
+
+
+test('hardware quantities remain isolated per project and legacy quantities migrate without being copied to every project',()=>{
+ const start=app.indexOf('function hardwareProjectQty');
+ const end=app.indexOf('function loadCustomParts',start);
+ assert.ok(start>=0&&end>start,'hardware project quantity logic must exist');
+ const source=app.slice(start,end);
+ const catalog=[
+  {name:'رنر',rate:100,projectQty:3},
+  {name:'ہینڈل',rate:50,projectQty:0,projectQtyByType:{kitchen:4,wardrobe:2}}
+ ];
+ let saves=0;
+ const ctx={activeProjectType:'kitchen',hardwareCatalog:catalog,saveHardwareCatalog(){saves++},Number};
+ const result=runInNewContext(source+`
+  ({kitchenLegacy:hardwareProjectQty(hardwareCatalog[0],'kitchen'),
+    wardrobeLegacy:hardwareProjectQty(hardwareCatalog[0],'wardrobe'),
+    kitchenModern:hardwareProjectQty(hardwareCatalog[1],'kitchen'),
+    wardrobeModern:hardwareProjectQty(hardwareCatalog[1],'wardrobe'),
+    bedModern:hardwareProjectQty(hardwareCatalog[1],'bed'),
+    migrated:hardwareCatalog[0].projectQtyByType,
+    unchanged:hardwareCatalog[1].projectQtyByType})`,ctx);
+ assert.deepEqual(JSON.parse(JSON.stringify(result)),{
+  kitchenLegacy:3,wardrobeLegacy:0,kitchenModern:4,wardrobeModern:2,bedModern:0,
+  migrated:{kitchen:3},unchanged:{kitchen:4,wardrobe:2}
+ });
+ assert.equal(saves,1,'legacy migration is persisted once');
+});
