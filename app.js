@@ -176,6 +176,8 @@ function calculate(){
  if(projectType==='kitchen')renderDrawings(w,h,d,doors,s);else $('drawingPreview').innerHTML='<p class="hint">اس فرنیچر کے لیے 2D/3D ڈرائنگ خودکار طور پر نہیں بنائی گئی؛ صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے۔</p>';$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
+const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
+$('projectType').addEventListener('change',()=>{$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;});
 $('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>previewSketch(e.target.files[0]));$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-hw-del]');if(!b)return;hardwareCatalog.splice(Number(b.dataset.hwDel),1);saveHardwareCatalog();loadHardwareCatalog();recalculateIfVisible();});
@@ -209,7 +211,9 @@ async function exportCustomerBill(format){
  if(!customerRows.length){toast('پہلے حساب کریں');return}
  const lang=$('billLanguage').value;
  const enNames={'سائیڈ پینل':'Side Panel','اوپر اور نیچے':'Top and Bottom','شیلف':'Shelf','درمیانی سپورٹ':'Middle Support','بیک شیٹ':'Back Sheet','4×8 لسانی شیٹ':'4×8 Lasani Sheet','4×8 UV شیٹ':'4×8 UV Sheet','PVC گولا پروفائل':'PVC Gola Profile','لکڑی 1×2.5 انچ':'Wood 1×2.5 inch','پٹی ہنج 6 فٹ':'Patti Hinge 6 ft','پٹی ہنج 7 فٹ':'Patti Hinge 7 ft','2D/3D ہنج':'2D/3D Hinges','سافٹ کلوز رنر':'Soft Close Runners','پریس بیک شیٹ':'Press Back Sheet','4×8 پریس شیٹ':'4×8 Press Sheet','دروازہ پینل':'Door Panel','دراز فرنٹ پینل':'Drawer Front Panel','دراز باکس سائیڈ':'Drawer Box Side','دراز باکس آگے/پیچھے':'Drawer Box Front/Back','دراز باکس تہہ':'Drawer Box Bottom'};
- const title=lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List';
+ const projectLabels={kitchen:{ur:'کچن',en:'Kitchen'},wardrobe:{ur:'الماری',en:'Wardrobe'},bed:{ur:'بیڈ',en:'Bed'},door:{ur:'دروازہ',en:'Door'},custom:{ur:'دیگر فرنیچر',en:'Other Furniture'}};
+ const projectLabel=projectLabels[$('projectType').value]||projectLabels.custom;
+ const title=(lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List')+' — '+(lang==='ur'?projectLabel.ur:projectLabel.en);
  const workshopDetails=[
   workshop.showOwner!==false&&workshop.ownerName?((lang==='ur'?'مالک: ':'Owner: ')+workshop.ownerName):'',
   workshop.showPhone!==false&&workshop.workshopPhone?((lang==='ur'?'رابطہ: ':'Contact: ')+workshop.workshopPhone):'',
