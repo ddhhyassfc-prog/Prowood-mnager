@@ -75,8 +75,8 @@ test('sketch image preview requires manual dimension confirmation',()=>{
 });
 
 test('all literal app DOM references exist in the HTML',()=>{
- const refs=[...app.matchAll(/\\$\\('([^']+)'\\)/g)].map(m=>m[1]);
- const ids=new Set([...html.matchAll(/\\bid="([^"]+)"/g)].map(m=>m[1]));
+ const refs=[...app.matchAll(/\$\('([^']+)'\)/g)].map(m=>m[1]);
+ const ids=new Set([...html.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]));
  const missing=[...new Set(refs.filter(id=>!ids.has(id)))];
  assert.deepEqual(missing,[]);
 });
