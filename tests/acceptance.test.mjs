@@ -374,3 +374,9 @@ test('wardrobe, bed, door and custom furniture use only explicitly entered cut p
  assert.match(block,/else if\(!customParts\.length\)/);
  assert.match(html,/کچن کے علاوہ فرنیچر میں ایپ صرف درج کیے گئے پارٹس کا حساب کرے گی/);
 });
+
+test('non-kitchen projects do not require kitchen dimensions or inherit kitchen door and drawer counts',()=>{
+ assert.match(app,/s=projectType==='kitchen'\?Number\(\$\('shelves'\)\.value\):0,doors=projectType==='kitchen'\?Number\(\$\('doors'\)\.value\):0,drawers=projectType==='kitchen'\?Number\(\$\('drawers'\)\.value\):0,doorHeight=projectType==='kitchen'\?Number\(\$\('doorHeight'\)\.value\):0/);
+ assert.match(app,/if\(projectType==='kitchen'&&\(\[w,h,d\]/);
+ assert.match(app,/if\(projectType==='kitchen'&&\[s,doors,drawers\]/);
+});
