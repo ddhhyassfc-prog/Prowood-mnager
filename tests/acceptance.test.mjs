@@ -146,7 +146,7 @@ test('saving rates/settings and adding hardware refresh visible estimates',()=>{
 });
 test('shelf-door timber is included only from an explicitly entered length',()=>{
  assert.ok(html.includes('id="shelfDoorWoodInches"'));
- assert.match(app,/const extraShelfWoodInches=Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\)/);
+ assert.match(app,/const extraShelfWoodInches=projectType==='kitchen'\?Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\):0/);
  assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
  assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
 });
