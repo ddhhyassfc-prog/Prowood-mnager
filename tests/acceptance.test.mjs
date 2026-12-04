@@ -206,8 +206,8 @@ test('shelf, door and drawer counts reject negative, fractional and non-finite q
 
 test('optional door drawer-front and drawer-box dimensions reject negative values',()=>{
  assert.match(app,/if\(\[doorPanelWidth,drawerFrontWidth,drawerFrontHeight\]\.some\(v=>!Number\.isFinite\(v\)\|\|v<0\|\|v>240\)\)/);
- assert.match(app,/drawerBoxDims\.some\(v=>v!==0\)&&drawerBoxDims\.some\(v=>!Number\.isFinite\(v\)\|\|v<=0\)/);
- assert.match(app,/دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں مثبت درج کریں/);
+ assert.match(app,/drawerBoxRaw\[i\]!==''&&\(!Number\.isFinite\(v\)\|\|v<=0\)/);
+ assert.match(app,/دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں درج کریں/);
 });
 
 
