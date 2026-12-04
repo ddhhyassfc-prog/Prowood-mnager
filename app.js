@@ -168,7 +168,10 @@ function calculate(){
  const backSheets=pressSheets4+pressSheets5;
  const gola=$('gola').value==='yes'?Math.ceil(golaRunInches/((Number(settings.golaLength)||8)*12)):0;
  // Quantity of timber is only a planning allowance when a patti hinge is selected.
- const wood=( $('hinge').value==='patti' && doors>0)?Math.ceil((doors*2*doorHeight/12)/(Number(settings.woodLength)||10)):0;
+ const extraShelfWoodInches=Number($('shelfDoorWoodInches').value||0);
+ if(!Number.isFinite(extraShelfWoodInches)||extraShelfWoodInches<0||extraShelfWoodInches>10000){toast('دروازوں والی شیلف کے نیچے لکڑی کی کل لمبائی صفر یا مثبت درست انچ میں درج کریں');return;}
+ const pattiWoodInches=$('hinge').value==='patti'&&doors>0?doors*2*doorHeight:0;
+ const wood=Math.ceil((pattiWoodInches+extraShelfWoodInches)/((Number(settings.woodLength)||10)*12));
  // Workshop-confirmed stock rule: one 6 ft length serves three 24 in doors; doors taller than 24 in use one 7 ft length each. Shorter doors need manual stock confirmation.
  const hinge6=$('hinge').value==='patti'&&doorHeight===24?Math.ceil(doors/3):0;
  const hinge7=$('hinge').value==='patti'&&doorHeight>24?doors:0;
@@ -180,7 +183,7 @@ function calculate(){
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td dir="ltr">'+escapeHtml(p.size)+'</td><td>'+escapeHtml(p.q)+'</td><td>'+escapeHtml(p.t)+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?(hingeRuleUnconfirmed?'پٹی ہنج: '+doors+' دروازے؛ 2 فٹ سے چھوٹے دروازوں کے لیے اسٹاک کٹنگ کا اصول درج نہیں، مقدار دستی طور پر طے کریں۔':doorHeight>24?'پٹی ہنج: '+hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
- const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ صرف پٹی ہنج والے دروازوں کی درج کردہ اونچائی پر ہے؛ جن شیلف حصوں کے نیچے دروازے ہوں ان کی لکڑی الگ سے ڈیزائن کے مطابق شامل کریں۔','دروازوں اور درازوں کے فرنٹ پینل صرف تب کٹنگ لسٹ میں شامل ہیں جب ان کی درست چوڑائی/اونچائی آپ نے خود درج کی ہو؛ گیپ یا اوورلے خود سے فرض نہیں کیا گیا۔'];
+ const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ پٹی ہنج والے دروازوں اور آپ کی درج کردہ دروازوں والی شیلف کی اضافی لکڑی کو ملا کر اسٹاک لمبائی کے مطابق ہے۔','دروازوں اور درازوں کے فرنٹ پینل صرف تب کٹنگ لسٹ میں شامل ہیں جب ان کی درست چوڑائی/اونچائی آپ نے خود درج کی ہو؛ گیپ یا اوورلے خود سے فرض نہیں کیا گیا۔'];
  if(drawerBoxWidth>0&&drawers>0)notes.push('دراز باکس کے پارٹس صرف آپ کے درج کردہ اندرونی سائز سے بنائے گئے ہیں؛ جوڑ، رنر کلیئرنس یا کٹنگ الاؤنس خود سے منہا/شامل نہیں کیا گیا۔');
  if(type==='tall')notes.push('ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا، ضرورت ہو تو کسٹم پارٹ میں شامل کریں۔');
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
