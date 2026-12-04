@@ -78,3 +78,8 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Include manually entered parts in the cutting list, sheet-area estimate, and customer material list.
 - Persist this list locally and include it in backup/restore.
 - This manual entry workflow is a practical custom-parts tool; it does not claim automatic wardrobe/bed/door design calculations or optimized sheet nesting.
+
+
+## Drawings and visual preview
+- After calculation, render a dimension-labelled 2D front elevation and side elevation based on the entered cabinet dimensions.
+- Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
