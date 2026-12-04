@@ -40,7 +40,7 @@ function addHardware(){
  const name=$('hwName').value.trim(),category=$('hwCategory').value,unit=$('hwUnit').value.trim()||'عدد',rate=Number($('hwRate').value);
  if(!name||!Number.isFinite(rate)||rate<0){toast('سامان کا نام اور درست ریٹ درج کریں');return;}
  hardwareCatalog.push({id:'hw-'+Date.now()+'-'+Math.random().toString(36).slice(2,7),name,spec:$('hwSpec').value.trim(),category,unit,rate,projectQty:0});
- saveHardwareCatalog();loadHardwareCatalog();$('hwName').value='';$('hwRate').value='0';toast('ہارڈویئر محفوظ ہوگیا');
+ saveHardwareCatalog();loadHardwareCatalog();$('hwName').value='';$('hwSpec').value='';$('hwRate').value='0';toast('ہارڈویئر محفوظ ہوگیا');
 }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveRates(){['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'].forEach(k=>settings[k]=Math.max(0,Number($(k).value)||0));save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');}
