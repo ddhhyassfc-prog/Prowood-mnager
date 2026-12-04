@@ -31,6 +31,10 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+      - name: Verify JDK 21
+        run: |
+          java -version
+          javac -version
       - name: Install Capacitor
         run: npm install
       - name: Report dependency audit findings
