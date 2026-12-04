@@ -276,3 +276,9 @@ test('tall cabinet middle support is not guessed and remains manually configurab
  assert.match(app,/ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا/);
  assert.match(app,/function addCustomPart\(/);
 });
+
+test('workshop logo accepts only PNG, JPEG or WebP and enforces the size limit',()=>{
+ assert.match(app,/\['image\/png','image\/jpeg','image\/webp'\]\.includes\(file\.type\)/);
+ assert.match(app,/file\.size>1200000/);
+ assert.match(html,/accept="image\/png,image\/jpeg,image\/webp"/);
+});
