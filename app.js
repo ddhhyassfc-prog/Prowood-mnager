@@ -1,6 +1,7 @@
 const $=id=>document.getElementById(id);
 const defaults={rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodSize:'1 × 2.5 انچ',woodLength:10,golaLength:8};
 const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
+const isValidSettings=value=>isRecord(value)&&Object.entries(value).every(([key,v])=>!(key in defaults)||(key==='woodSize'?typeof v==='string':Number.isFinite(Number(v))&&(key.startsWith('rate')?Number(v)>=0:Number(v)>0)));
 const isValidCustomMaterial=item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&Number.isFinite(Number(item.rate))&&Number(item.rate)>=0;
 const isValidCustomPart=part=>isRecord(part)&&typeof part.name==='string'&&!!part.name.trim()&&[part.length,part.width].every(value=>Number.isFinite(Number(value))&&Number(value)>0&&Number(value)<=240)&&Number.isSafeInteger(Number(part.qty))&&Number(part.qty)>=1&&['16','17','4','5'].includes(String(part.thickness));
 const projectTypes=['kitchen','wardrobe','bed','door','custom'];
@@ -13,7 +14,7 @@ function readStored(key,fallback,validate){
   return validate(value)?value:fallback;
  }catch{return fallback;}
 }
-let settings={...defaults,...readStored('ww_settings',{},isRecord)};
+let settings={...defaults,...readStored('ww_settings',{},isValidSettings)};
 let custom=readStored('ww_custom',[],value=>Array.isArray(value)&&value.every(isValidCustomMaterial));
 const isValidHardwareItem=item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&typeof (item.spec||'')==='string'&&typeof (item.unit||'')==='string'&&Number.isFinite(Number(item.rate))&&Number(item.rate)>=0&&Number.isFinite(Number(item.projectQty??0))&&Number(item.projectQty??0)>=0&&(item.projectQtyByType===undefined||(isRecord(item.projectQtyByType)&&Object.entries(item.projectQtyByType).every(([type,q])=>['kitchen','wardrobe','bed','door','custom'].includes(type)&&Number.isFinite(Number(q))&&Number(q)>=0)));
 let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(value)&&value.every(isValidHardwareItem));
