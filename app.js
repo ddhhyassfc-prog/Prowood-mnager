@@ -102,12 +102,13 @@ function calculate(){
  if(doorPanelWidth>0){if(doorPanelWidth>240){toast('دروازے کی چوڑائی درست درج کریں');return;}if(doors>0)add('دروازہ پینل',doorPanelWidth,doorHeight,doors);}
  if((drawerFrontWidth>0)!==(drawerFrontHeight>0)){toast('دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں');return;}
  if(drawerFrontWidth>0){if(drawerFrontWidth>240||drawerFrontHeight>240){toast('دراز فرنٹ کے سائز درست درج کریں');return;}if(drawers>0)add('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers);}
- const drawerBoxWidth=Number($('drawerBoxWidth').value)||0;
- const drawerBoxDepth=Number($('drawerBoxDepth').value)||0;
- const drawerBoxHeight=Number($('drawerBoxHeight').value)||0;
+ const drawerBoxRaw=['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight'].map(id=>$(id).value.trim());
+ const drawerBoxDims=drawerBoxRaw.map(v=>v===''?0:Number(v));
+ const [drawerBoxWidth,drawerBoxDepth,drawerBoxHeight]=drawerBoxDims;
+ // Blank means not supplied; nonblank text must parse as a finite positive cut size.
+ if(drawerBoxDims.some((v,i)=>drawerBoxRaw[i]!==''&&(!Number.isFinite(v)||v<=0))){toast('دراز باکس کے ہر درج کردہ سائز کو صفر سے بڑا درست عدد بنائیں');return;}
  // Drawer-box dimensions are workshop-entered cut sizes; no hidden clearance or joinery deductions.
-  const drawerBoxDims=[drawerBoxWidth,drawerBoxDepth,drawerBoxHeight];
- if(drawerBoxDims.some(v=>v!==0)&&drawerBoxDims.some(v=>!Number.isFinite(v)||v<=0)){toast('دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں مثبت درج کریں');return;}
+ if(drawerBoxDims.some(v=>v!==0)&&drawerBoxDims.some(v=>v===0)){toast('دراز باکس کی چوڑائی، گہرائی اور اونچائی تینوں درج کریں');return;}
  if(drawerBoxDims.some(v=>v>240)){toast('دراز باکس کے سائز 240 انچ سے کم درج کریں');return;}
  if(drawerBoxWidth>0&&drawers>0){
    add('دراز باکس سائیڈ',drawerBoxDepth,drawerBoxHeight,drawers*2);
