@@ -134,5 +134,5 @@ test('drawer internal box parts are cut only from all three manually entered dim
  assert.match(app,/drawerBoxDims\.some\(v=>v>0\)&&drawerBoxDims\.some\(v=>v<=0\)/);
  assert.match(app,/add\('دراز باکس سائیڈ',drawerBoxDepth,drawerBoxHeight,drawers\*2\)/);
  assert.match(app,/add\('دراز باکس آگے\/پیچھے',drawerBoxWidth,drawerBoxHeight,drawers\*2\)/);
- assert.match(app,/add\('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number\(\$\('drawerBottomThickness'\)\.value\)\+'mm'\)/);
+ assert.match(app,/add\('دراز باکس تہہ',drawerBoxWidth,drawerBoxDepth,drawers,Number\(\$\('drawerBottomThickness'\)\.value\)\+'mm'\)/);\n assert.match(app,/دراز باکس کے پارٹس صرف آپ کے درج کردہ اندرونی سائز سے بنائے گئے ہیں/);
 });
