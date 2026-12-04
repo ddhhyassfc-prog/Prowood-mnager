@@ -31,7 +31,17 @@ function readWorkshopLogo(file){
  reader.readAsDataURL(file);
 }
 
-function saveSettings(){Object.keys(defaults).forEach(k=>{if($(k))settings[k]=$(k).type==='number'?Number($(k).value):$(k).value});save('ww_settings',settings);toast('سیٹنگز محفوظ ہوگئیں');recalculateIfVisible();}
+function saveSettings(){
+ const candidate={...settings};
+ for(const k of Object.keys(defaults)){if($(k))candidate[k]=$(k).type==='number'?Number($(k).value):$(k).value;}
+ const numericKeys=Object.keys(defaults).filter(k=>k!=='woodSize');
+ for(const k of numericKeys){
+  const v=candidate[k];
+  const isRate=k.startsWith('rate');
+  if(!Number.isFinite(v)||(isRate?v<0:v<=0)){toast(isRate?'ریٹ صفر یا اس سے زیادہ ہونا چاہیے':'شیٹ، موٹائی اور اسٹاک کی مقدار صفر سے زیادہ درست درج کریں');return;}
+ }
+ settings=candidate;save('ww_settings',settings);toast('سیٹنگز محفوظ ہوگئیں');recalculateIfVisible();
+}
 function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function saveHardwareCatalog(){localStorage.setItem('ww_hardware_catalog',JSON.stringify(hardwareCatalog));}
 function loadCustomParts(){const host=$('customPartsList');host.innerHTML=customParts.length?customParts.map((p,i)=>'<div class="custom-item"><span>'+escapeHtml(p.name)+' — '+p.length+' × '+p.width+' in × '+p.qty+' ('+escapeHtml(p.thickness)+'mm)</span><button type="button" data-part-del="'+i+'">حذف</button></div>').join(''):'<p class="hint">ابھی کوئی اضافی پارٹ شامل نہیں۔</p>';}
@@ -94,6 +104,12 @@ function calculate(){
  }
 
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
+ const settingNumbers=Object.keys(defaults).filter(k=>k!=='woodSize').map(k=>Number(settings[k]));
+ if(!Number.isFinite(sheetArea)||sheetArea<=0||settingNumbers.some(v=>!Number.isFinite(v))||
+    Object.keys(defaults).filter(k=>k.startsWith('rate')).some(k=>Number(settings[k])<0)||
+    ['lasaniThickness','uvThickness','pressThickness','woodLength','golaLength'].some(k=>Number(settings[k])<=0)){
+  toast('سیٹنگز میں شیٹ سائز، موٹائی، اسٹاک لمبائی یا ریٹ درست کریں');return;
+ }
  const backOn=Number($('back').value)>0;
  // Keep press/back material separate from the body-sheet estimate.
  const areaFor=label=>parts.filter(p=>p.t===label).reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
