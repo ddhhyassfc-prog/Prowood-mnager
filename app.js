@@ -72,7 +72,8 @@ function calculate(){
  const hinge7=$('hinge').value==='patti'&&doorHeight>24?doors:0;
  const otherHinges=$('hinge').value==='patti'?0:doors*2;
  const runners=drawers;
- let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner;
+ const selectedHardwareCost=hardwareCatalog.reduce((sum,item,i)=>sum+Math.max(0,Number($('hardwareCatalog').querySelector('[data-hw-qty="'+i+'"]')?.value)||0)*item.rate,0);
+ let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner+selectedHardwareCost;
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?'پٹی ہنج: '+(doorHeight>24?hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
