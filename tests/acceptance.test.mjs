@@ -407,3 +407,13 @@ test('custom cut parts can be cleared only after explicit confirmation and persi
  assert.match(app,/function clearCustomParts\(\)\{[\s\S]*?window\.confirm\([\s\S]*?customParts=\[\];save\('ww_custom_parts',customParts\);loadCustomParts\(\);recalculateIfVisible\(\);/);
  assert.match(app,/\$\('clearCustomParts'\)\.addEventListener\('click',clearCustomParts\)/);
 });
+
+
+test('custom cut parts are isolated by project type and survive switching',()=>{
+ assert.match(app,/let customPartsByType=readStored\('ww_custom_parts_by_type',\{\},isRecord\)/);
+ assert.match(app,/function saveProjectCustomParts\(\)[\s\S]*?save\('ww_custom_parts_by_type',customPartsByType\)[\s\S]*?save\('ww_custom_parts',customParts\)/);
+ assert.match(app,/function switchProjectCustomParts\(\)[\s\S]*?activeProjectType=next;customParts=Array\.isArray\(customPartsByType\[next\]\)\?customPartsByType\[next\]:\[\]/);
+ assert.match(app,/\$\('projectType'\)\.addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\)/);
+ assert.match(app,/customPartsByType,hardwareCatalog/);
+ assert.match(app,/const nextPartsByType=d\.customPartsByType/);
+});
