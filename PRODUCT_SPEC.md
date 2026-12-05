@@ -4,6 +4,9 @@
 Build a polished, Urdu-first Android woodworking estimator for real workshop use. The app must produce measured material schedules and cutting lists, not only a price estimate.
 
 ## Main workflows
+
+- Offer two explicit dimension-entry modes: manual size entry and optional sketch-assisted understanding. Manual mode is the reliable fallback and must always work without an uploaded sketch or OCR confirmation. Sketch mode requires an uploaded sketch and owner confirmation of every dimension before calculation. The same manual width, height, depth, and shelf-count fields remain available in either mode; never block manual calculations because a sketch is unreadable.
+
 1. Create a project by entering dimensions manually.
 2. Upload a photo of a hand-drawn paper sketch. Show the image and provide a dimension-confirmation step; never guess unreadable measurements.
 3. Choose project type: kitchen, wardrobe, bed, door, or custom furniture.
