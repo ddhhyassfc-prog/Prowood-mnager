@@ -14,6 +14,7 @@ test('native Urdu digit bridge loads the bundled TFLite model asset', () => {
 
 test('native digit classifier uses the trained 28x28 grayscale input and ten output classes', () => {
   assert.match(native, /float\[\]\[\]\[\]\[\] input = new float\[1\]\[28\]\[28\]\[1\]/);
+  assert.match(native, /input\[0\]\[y\]\[x\]\[0\] = \(255 - gray\) \/ 255\.0f/);
   assert.match(native, /float\[\]\[\] probabilities = new float\[1\]\[10\]/);
   assert.match(native, /result\.put\("digit", best\)/);
   assert.match(native, /result\.put\("confidence", probabilities\[0\]\[best\]\)/);
