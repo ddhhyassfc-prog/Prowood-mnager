@@ -177,14 +177,69 @@ function extractSketchNumbers(text){
  const normalized=normalizeNumeralDigits(text);
  return [...normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)].map(match=>match[0]);
 }
-function renderSketchNumberAssignments(numbers){
+
+function extractSketchNumberCandidates(result){
+ const candidates=[];
+ const blocks=Array.isArray(result?.blocks)?result.blocks:[];
+ for(const block of blocks){
+  for(const line of Array.isArray(block?.lines)?block.lines:[]){
+   const text=normalizeNumeralDigits(line?.text||'');
+   const box=line?.boundingBox||block?.boundingBox||null;
+   for(const match of text.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)){
+    if(Number.isFinite(Number(match[0])))candidates.push({value:match[0],box});
+   }
+  }
+ }
+ return candidates;
+}
+function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHeight){
+ return candidates.map(candidate=>{
+  const box=candidate.box;
+  if(!box||![box.left,box.top,box.right,box.bottom].every(Number.isFinite))return {value:candidate.value,hint:'پیمائشی لکیر واضح نہیں؛ خود منتخب کریں'};
+  const cx=(box.left+box.right)/2,cy=(box.top+box.bottom)/2;
+  const nearby=lines.map(line=>{
+   const horizontal=line.orientation==='horizontal';
+   const within=horizontal?cx>=line.start&&cx<=line.end:cy>=line.start&&cy<=line.end;
+   const distance=horizontal?Math.abs(cy-line.position)/Math.max(1,imageHeight):Math.abs(cx-line.position)/Math.max(1,imageWidth);
+   return {...line,distance,within};
+  }).filter(line=>line.within&&line.distance<=0.14).sort((a,b)=>a.distance-b.distance);
+  if(!nearby.length)return {value:candidate.value,hint:'قریب پیمائشی لکیر نہیں ملی؛ خود منتخب کریں'};
+  const line=nearby[0];
+  return {value:candidate.value,hint:line.orientation==='horizontal'?'افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی':'عمودی لکیر قریب: ممکنہ اونچائی یا شیلف'};
+ });
+}
+async function detectSketchLineGeometry(file){
+ const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
+ const image=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('تصویر نہیں کھل سکی'));item.src=source;});
+ const scale=Math.min(1,1200/Math.max(image.naturalWidth,image.naturalHeight));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)return [];
+ context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.filter='grayscale(1) contrast(1.5)';context.drawImage(image,0,0,canvas.width,canvas.height);
+ const {data,width,height}=context.getImageData(0,0,canvas.width,canvas.height);
+ const dark=(x,y)=>{const i=(y*width+x)*4;return (data[i]*.299+data[i+1]*.587+data[i+2]*.114)<145;};
+ const segments=(limit,span,isHorizontal)=>{
+  const found=[];let start=-1,last=-1;
+  for(let p=0;p<limit;p++){
+   let count=0;for(let q=0;q<span;q++)if(isHorizontal?dark(q,p):dark(p,q))count++;
+   if(count>=span*.16){if(start<0)start=p;last=p;}
+   else if(start>=0&&p-last>3){if(last-start+1>Math.max(14,limit*.035))found.push({start,end:last,position:(start+last)/2});start=-1;}
+  }
+  if(start>=0&&last-start+1>Math.max(14,limit*.035))found.push({start,end:last,position:(start+last)/2});
+  return found;
+ };
+ const horizontal=segments(height,width,true).map(line=>({orientation:'horizontal',position:line.position/height,start:0,end:1}));
+ const vertical=segments(width,height,false).map(line=>({orientation:'vertical',position:line.position/width,start:0,end:1}));
+ return [...horizontal,...vertical].slice(0,60);
+}
+
+function renderSketchNumberAssignments(numbers,geometryHints=[]){
  const panel=$('sketchNumberAssignments'),shelfList=$('sketchShelfCandidates');
  if(!panel||!shelfList)return;
  const unique=numbers.map(value=>String(value));
  if(!unique.length){panel.classList.add('hidden');shelfList.innerHTML='';return;}
  const options='<option value="">منتخب کریں</option>'+unique.map((value,index)=>'<option value="'+index+'">'+value+' انچ</option>').join('');
  for(const id of ['sketchAssignWidth','sketchAssignHeight','sketchAssignDepth'])$(id).innerHTML=options;
- shelfList.innerHTML=unique.map((value,index)=>'<label class="confirm-row"><input type="checkbox" data-sketch-shelf="'+index+'"> شیلف '+value+' انچ پر</label>').join('');
+ shelfList.innerHTML=unique.map((value,index)=>'<label class="confirm-row"><input type="checkbox" data-sketch-shelf="'+index+'"> شیلف '+value+' انچ پر</label>').join('');let hintPanel=$('sketchGeometryHints');if(!hintPanel){hintPanel=document.createElement('div');hintPanel.id='sketchGeometryHints';hintPanel.className='hint';shelfList.insertAdjacentElement('afterend',hintPanel);}hintPanel.textContent=geometryHints.length?geometryHints.map(item=>'ہندسہ '+item.value+': '+item.hint).join(' | '):'لکیروں کی سمت سے اندازہ دستیاب نہیں؛ ہر پیمائش خود دیکھ کر منتخب کریں۔';
  panel.dataset.numbers=JSON.stringify(unique);panel.classList.remove('hidden');
 }
 function applySketchNumberAssignments(){
@@ -223,15 +278,16 @@ async function readSketchText(){
   const originalData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
   const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
   let bestText=String(originalResult&&originalResult.text||'').trim();
+  let bestResult=originalResult;
   let numbers=extractSketchNumbers(bestText);
   try{
    const enhancedData=await makeEnhancedSketchOcrImage(file);
    const enhancedResult=await window.WoodWorkTextRecognition.detectText({base64Image:enhancedData});
    const enhancedText=String(enhancedResult&&enhancedResult.text||'').trim();
    const enhancedNumbers=extractSketchNumbers(enhancedText);
-   if(enhancedNumbers.length>numbers.length){bestText=enhancedText;numbers=enhancedNumbers;}
+   if(enhancedNumbers.length>numbers.length){bestText=enhancedText;bestResult=enhancedResult;numbers=enhancedNumbers;}
   }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
-  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';renderSketchNumberAssignments(numbers);
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';const positioned=extractSketchNumberCandidates(bestResult);let geometryHints=[];try{const geometry=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,geometry,1,1);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
   if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
   else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}

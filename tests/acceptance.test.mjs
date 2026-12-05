@@ -989,3 +989,20 @@ test('kitchen width must exceed both side panel thicknesses before top and botto
  assert.ok(app.slice(start,start+260).includes('return}'),'stop calculation when width cannot fit between side panels');
  assert.ok(app.includes("Math.max(1,w-2*thick/25.4)"),'valid top and bottom cuts retain the confirmed between-side deduction');
 });
+
+test('sketch OCR retains number bounding boxes for dimension-line association',()=>{
+ assert.match(app,/function extractSketchNumberCandidates\(result\)/);
+ assert.match(app,/line\?\.boundingBox\|\|block\?\.boundingBox/);
+ assert.match(app,/function suggestSketchDimensionAssociations\(candidates,lines,imageWidth,imageHeight\)/);
+});
+test('sketch geometry only suggests nearby horizontal or vertical dimension meaning and never assigns it',()=>{
+ assert.match(app,/افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی/);
+ assert.match(app,/عمودی لکیر قریب: ممکنہ اونچائی یا شیلف/);
+ assert.match(app,/ہر پیمائش خود دیکھ کر منتخب کریں/);
+ assert.match(app,/قریب پیمائشی لکیر نہیں ملی؛ خود منتخب کریں/);
+});
+test('sketch line geometry uses original photo and remains optional when detection fails',()=>{
+ assert.match(app,/detectSketchLineGeometry\(file\)/);
+ assert.match(app,/catch\(geometryError\).*Manual number assignment remains available/);
+ assert.match(app,/suggestSketchDimensionAssociations\(positioned,geometry,1,1\)/);
+});

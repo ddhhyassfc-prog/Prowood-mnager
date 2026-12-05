@@ -102,7 +102,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Never infer which dimension a number belongs to from its value alone; never silently use an uncertain OCR result.
 - Current implementation still relies on ML Kit Latin-script recognition on supported Android builds. The app now normalizes Urdu/Arabic digit characters if they are returned by OCR, but this normalization does not make the OCR engine capable of recognizing handwritten Urdu numerals.
 - Handwritten numeral accuracy is not yet proven on representative workshop sketches. Do not claim it is complete until tested on real photos.
-- The intended sketch workflow should also use dimension-line, extension-line, and arrowhead cues to suggest which nearby number belongs to length, width, depth, or a component. This geometry association is a separate computer-vision task and is not implemented yet; suggestions must remain editable and require owner confirmation.
+- Sketch OCR retains ML Kit line bounding boxes and checks the photo for nearby long horizontal/vertical strokes. It displays a non-binding hint (horizontal: possible width/depth; vertical: possible height/shelf) beside each recognized number. The hint never assigns a dimension; the owner must choose each field and confirm. Arrowhead/extension-line detection and reliable component-level association are still not implemented, and heuristic hints require validation on real workshop sketches.
 - Web builds may not provide the native OCR service.
 
 ## Owner-provided calculation examples requiring implementation/verification
