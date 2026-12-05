@@ -579,6 +579,39 @@ function calculate(){
  }else if(!customParts.length){toast('اس فرنیچر کے لیے پہلے ہر پارٹ کا درست سائز کسٹم پارٹس میں شامل کریں');return;}
 
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength);
+ function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
+ const rectangles=[];
+ for(const part of parts){
+  const dims=String(part.size||'').split(' × ').map(Number);
+  if(dims.length!==2||dims.some(v=>!Number.isFinite(v)||v<=0))continue;
+  const qty=Number(part.q);
+  if(!Number.isSafeInteger(qty)||qty<1)continue;
+  for(let i=0;i<qty;i++)rectangles.push({width:dims[0],height:dims[1]});
+ }
+ rectangles.sort((a,b)=>Math.max(b.width,b.height)-Math.max(a.width,a.height)||Math.min(b.width,b.height)-Math.min(a.width,a.height));
+ const sheets=[];
+ for(const rect of rectangles){
+  let placed=false;
+  for(const sheet of sheets){
+   for(const rotated of [false,true]){
+    const rw=rotated?rect.height:rect.width,rh=rotated?rect.width:rect.height;
+    if(rw>sheetWidth||rh>sheetLength)continue;
+    const row=sheet.rows.find(r=>rh<=r.height&&r.used+rw<=sheetWidth);
+    if(row){row.used+=rw;placed=true;break;}
+    const used=sheet.rows.reduce((n,r)=>n+r.height,0);
+    if(used+rh<=sheetLength){sheet.rows.push({height:rh,used:rw});placed=true;break;}
+   }
+   if(placed)break;
+  }
+  if(!placed){
+   const orientation=rect.width<=sheetWidth&&rect.height<=sheetLength?{width:rect.width,height:rect.height}:rect.height<=sheetWidth&&rect.width<=sheetLength?{width:rect.height,height:rect.width}:null;
+   if(!orientation)return {sheets,unfit:1,sheetCount:sheets.length};
+   sheets.push({rows:[{height:orientation.height,used:orientation.width}]});
+  }
+ }
+ return {sheets,unfit:0,sheetCount:sheets.length};
+}
+
  const settingNumbers=Object.keys(defaults).filter(k=>k!=='woodSize').map(k=>Number(settings[k]));
  if(!Number.isFinite(sheetArea)||sheetArea<=0||settingNumbers.some(v=>!Number.isFinite(v))||
     Object.keys(defaults).filter(k=>k.startsWith('rate')).some(k=>Number(settings[k])<0)||
