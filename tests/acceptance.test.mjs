@@ -1108,3 +1108,31 @@ test('ironing stand preview is not shown as a cabinet and warns against inferred
  assert.match(app,/projectType==='ironingStand'\?'<polygon points="65,95/);
  assert.ok(app.includes('فولڈنگ جوڑ، ٹانگوں کی لمبائی، لکڑی/پائپ'));
 });
+
+
+test('shared sheet plan reuses 18-inch wardrobe strips with the remaining 12-inch kitchen strip',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\(projects,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"Wardrobe",parts:[{name:"side A",size:"18 × 96",q:1,t:"16mm"},{name:"side B",size:"18 × 96",q:1,t:"16mm"}]},{name:"Kitchen",parts:[{name:"box",size:"12 × 96",q:1,t:"16mm"}]}])})()');
+ assert.equal(run.totalSheets,1);
+ assert.equal(run.materials[0].partCount,3);
+ assert.equal(run.materials[0].sheetCount,1);
+ assert.equal(run.unfit,false);
+});
+
+test('shared sheet plan never mixes different material thicknesses',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\(projects,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"Lasani",parts:[{name:"A",size:"18 × 96",q:1,t:"16mm"}]},{name:"UV",parts:[{name:"B",size:"18 × 96",q:1,t:"17mm"}]}])})()');
+ assert.equal(run.totalSheets,2);
+ assert.deepEqual(Array.from(run.materials,m=>m.thickness),['16mm','17mm']);
+});
+
+test('door panel deductions follow selected hinge only and reject non-positive cuts',()=>{
+ const declaration=app.match(/function calculateDoorPanelCutSize\(\{hinge,overallWidth,doorCount,enteredPanelWidth=0,rawHeight\}\)\{[\s\S]*?\n\}/)[0];
+ const calc=runInNewContext('('+declaration+')');
+ assert.deepEqual(JSON.parse(JSON.stringify(calc({hinge:'patti',overallWidth:60,doorCount:3,rawHeight:30}))),{width:18.666666666666668,height:27});
+ assert.deepEqual(JSON.parse(JSON.stringify(calc({hinge:'3d',overallWidth:60,doorCount:3,rawHeight:30}))),{width:19.75,height:29.75});
+ assert.deepEqual(JSON.parse(JSON.stringify(calc({hinge:'2d',overallWidth:60,doorCount:3,rawHeight:30}))),{width:20,height:30});
+ assert.equal(calc({hinge:'patti',overallWidth:6,doorCount:3,enteredPanelWidth:1,rawHeight:2}),null);
+});
