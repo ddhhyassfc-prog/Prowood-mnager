@@ -1001,7 +1001,7 @@ test('sketch OCR uses each ML Kit text element box and safely falls back to the 
  const candidateStart=app.indexOf('function extractSketchNumberCandidates');
  const candidateEnd=app.indexOf('function suggestSketchDimensionAssociations',candidateStart);
  const sandbox={};
- runInNewContext(app.slice(normalizeStart,normalizeEnd)+app.slice(candidateStart,candidateEnd)+';this.extract=extractSketchNumberCandidates;',sandbox);
+ runInNewContext(app.slice(normalizeStart,candidateStart)+app.slice(candidateStart,candidateEnd)+';this.extract=extractSketchNumberCandidates;',sandbox);
  const detected=sandbox.extract({blocks:[{lines:[
   {text:'١٦',boundingBox:{left:1,top:1,right:90,bottom:20},elements:[{text:'١٦',boundingBox:{left:10,top:2,right:22,bottom:18}},{text:'18',boundingBox:{left:60,top:2,right:75,bottom:18}}]},
   {text:'٣٠',boundingBox:{left:4,top:40,right:20,bottom:60},elements:[]}
