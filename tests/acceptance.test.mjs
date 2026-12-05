@@ -1034,6 +1034,6 @@ test('timber-only lower kitchen frame splits width into owner-selected equal bay
  assert.match(app,/const woodFrameOnly=\$\('cabinetType'\)\.value==='lower'&&\$\('woodFrameOnly'\)\.checked/);
  assert.match(app,/const nominalBayWidth=w\/woodFrameSections/);
  assert.match(app,/add\('لکڑی چوکھٹا — اوپر\/نیچے',w,2,2,'لکڑی'\)/);
- assert.match(app,/const timberFrameInches=.*2\*w\+/);
+ assert.match(app,/const timberFrameInches=.*2\*w\+/);\n assert.match(app,/!timberFrameOnly\?doors\*2\*doorHeight:0/);\n assert.match(app,/woodFrameSectionsWrap/);
  assert.match(app,/چوکھٹے کا حصہ /);
 });
