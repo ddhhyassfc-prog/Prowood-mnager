@@ -40,3 +40,25 @@ test('row packing reports a panel that cannot fit either sheet orientation',()=>
  const result=pack([{name:'oversize',size:'49 × 97',q:1}]);
  assert.equal(result.unfit,1);
 });
+
+test('shared sheet planner reuses two 18-inch wardrobe strips and one 12-inch kitchen strip',()=>{
+ const source=app.slice(app.indexOf('function packCutPartsOnSheets'),app.indexOf('function calculateDoorPanelCutSize'));
+ const pack=Function(source+';return {packCutPartsOnSheets,calculateSharedSheetPlan};')();
+ const plan=pack.calculateSharedSheetPlan([
+  {name:'الماری',parts:[{name:'الماری سائیڈ',size:'18 × 96',q:2,t:'16mm'}]},
+  {name:'کچن',parts:[{name:'کچن باکس',size:'12 × 96',q:1,t:'16mm'}]}
+ ]);
+ assert.equal(plan.unfit,false);
+ assert.equal(plan.totalSheets,1);
+ assert.equal(plan.materials[0].sheetCount,1);
+});
+
+test('shared sheet planner keeps different board thicknesses separate',()=>{
+ const source=app.slice(app.indexOf('function packCutPartsOnSheets'),app.indexOf('function calculateDoorPanelCutSize'));
+ const plan=Function(source+';return calculateSharedSheetPlan;')()([
+  {name:'الماری',parts:[{name:'سائیڈ',size:'18 × 96',q:2,t:'16mm'}]},
+  {name:'کچن',parts:[{name:'باڈی',size:'12 × 96',q:1,t:'17mm'}]}
+ ]);
+ assert.equal(plan.materials.length,2);
+ assert.equal(plan.totalSheets,2);
+});
