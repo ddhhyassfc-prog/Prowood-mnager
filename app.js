@@ -463,6 +463,39 @@ async function readSketchText(){
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
  finally{button.disabled=false;button.textContent='خاکے پر لکھی پیمائش پڑھیں';}
 }
+function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
+ const rectangles=[];
+ for(const part of parts){
+  const dims=String(part.size||'').split(' × ').map(Number);
+  if(dims.length!==2||dims.some(v=>!Number.isFinite(v)||v<=0))continue;
+  const qty=Number(part.q);
+  if(!Number.isSafeInteger(qty)||qty<1)continue;
+  for(let i=0;i<qty;i++)rectangles.push({name:part.name,width:dims[0],height:dims[1]});
+ }
+ rectangles.sort((a,b)=>Math.max(b.width,b.height)-Math.max(a.width,a.height)||Math.min(b.width,b.height)-Math.min(a.width,a.height));
+ const sheets=[];
+ for(const rect of rectangles){
+  if(rect.width>sheetWidth&&rect.height>sheetWidth||rect.width>sheetLength&&rect.height>sheetLength)return {sheets,unfit:rectangles.length,placements:[]};
+  let placed=false;
+  for(let si=0;si<sheets.length&&!placed;si++){
+   const sheet=sheets[si];
+   for(const rotated of [false,true]){
+    const rw=rotated?rect.height:rect.width,rh=rotated?rect.width:rect.height;
+    if(rw>sheetWidth||rh>sheetLength)continue;
+    let row=sheet.rows.find(r=>rh<=r.height&&r.used+rw<=sheetWidth);
+    if(row){row.used+=rw;placed=true;break;}
+    const usedHeight=sheet.rows.reduce((n,r)=>n+r.height,0);
+    if(usedHeight+rh<=sheetLength){sheet.rows.push({height:rh,used:rw});placed=true;break;}
+   }
+  }
+  if(!placed){
+   let orientation=rect.width<=sheetWidth&&rect.height<=sheetLength?{width:rect.width,height:rect.height}:rect.height<=sheetWidth&&rect.width<=sheetLength?{width:rect.height,height:rect.width}:null;
+   if(!orientation)return {sheets,unfit:1,placements:[]};
+   sheets.push({rows:[{height:orientation.height,used:orientation.width}]});
+  }
+ }
+ return {sheets,unfit:0,sheetCount:sheets.length};
+}
 function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWidth=0,rawHeight}){
  if(!Number.isFinite(overallWidth)||overallWidth<=0||!Number.isSafeInteger(doorCount)||doorCount<=0||!Number.isFinite(rawHeight)||rawHeight<=0)return null;
  const perDoorRaw=enteredPanelWidth>0?enteredPanelWidth:overallWidth/doorCount;
@@ -558,8 +591,12 @@ function calculate(){
  // Keep custom Lasani and UV parts in their own stock estimates even when the main cabinet uses the other material.
  const lasaniArea=areaFor(Number(settings.lasaniThickness)+'mm');
  const uvArea=areaFor(Number(settings.uvThickness)+'mm');
- const lasaniSheets=lasaniArea>0?Math.ceil(lasaniArea/sheetArea*1.18):0;
- const uvSheets=uvArea>0?Math.ceil(uvArea/sheetArea*1.18):0;
+ const lasaniPack=packCutPartsOnSheets(parts.filter(p=>p.t===Number(settings.lasaniThickness)+'mm'));
+ const uvPack=packCutPartsOnSheets(parts.filter(p=>p.t===Number(settings.uvThickness)+'mm'));
+ const lasaniAreaSheets=lasaniArea>0?Math.ceil(lasaniArea/sheetArea*1.18):0;
+ const uvAreaSheets=uvArea>0?Math.ceil(uvArea/sheetArea*1.18):0;
+ const lasaniSheets=Math.max(lasaniAreaSheets,lasaniPack.unfit?0:lasaniPack.sheetCount);
+ const uvSheets=Math.max(uvAreaSheets,uvPack.unfit?0:uvPack.sheetCount);
  const sheetRounded=lasaniSheets+uvSheets;
  const pressArea4=parts.filter(p=>p.t==='4mm'||p.t==='4mm پریس').reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
  const pressArea5=parts.filter(p=>p.t==='5mm'||p.t==='5mm پریس').reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
@@ -602,7 +639,7 @@ function calculate(){
  if(runners)customerRows.push({name:'سافٹ کلوز رنر',size:'ایک جوڑا فی دراز',qty:runners,rate:settings.rateRunner});
  if(pressSheets4)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4,rate:settings.ratePress});
  if(pressSheets5)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5,rate:settings.ratePress});
- $('calculationNote').textContent=projectType==='kitchen'?'شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔':'یہ کٹنگ لسٹ صرف آپ کے درج کردہ کسٹم پارٹس پر مبنی ہے۔ شیٹ مقدار رقبے اور 18% ویسٹ کا تخمینہ ہے، نیسٹنگ پلان نہیں۔ فرنیچر کی مکمل 2D/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی۔';
+ $('calculationNote').textContent=(projectType==='kitchen'?'شیٹ مقدار رقبے کے 18% ویسٹ تخمینے اور 48×96 پر سادہ قطار وار packing میں سے زیادہ رکھی گئی ہے۔ ':'یہ کٹنگ لسٹ درج کردہ پارٹس پر مبنی ہے؛ شیٹ مقدار رقبے کے 18% ویسٹ تخمینے اور سادہ قطار وار packing میں سے زیادہ ہے۔ ')+(lasaniPack.unfit||uvPack.unfit?'کچھ پارٹس 48×96 شیٹ میں نہیں سما رہے؛ انہیں الگ میٹریل/سائز سے حل کریں۔ ':'Packing ابتدائی تخمینہ ہے، مکمل optimizer یا کٹنگ کی ضمانت نہیں۔ ')+(projectType==='kitchen'?'بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں مزدوری شامل نہیں۔':'فرنیچر کی مکمل 2D/3D تعمیراتی ڈرائنگ ابھی خودکار طور پر نہیں بنتی۔');
  renderDrawings(w,h,d,projectType==='kitchen'?doors:0,projectType==='kitchen'?s:0,projectType,shelfPositions);if(projectType!=='kitchen')$('drawingPreview').insertAdjacentHTML('beforeend','<p class="hint">یہ مجموعی سائز کا صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں۔</p>');$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
