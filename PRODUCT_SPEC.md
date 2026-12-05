@@ -92,10 +92,12 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
 
 
-## Sketch photo confirmation
+## Sketch photo confirmation and limited OCR
 - Allow the owner to upload and preview a photo of a hand-drawn paper sketch.
-- Require the owner to manually inspect and confirm dimensions before calculating when a sketch is uploaded.
-- Do not claim OCR or automatic handwriting recognition until a separate verified feature is implemented.
+- On supported Android builds, provide ML Kit text recognition for Latin-script labels and numerals when the native recognition service/model is available.
+- OCR output is text only: it does not interpret furniture parts, arrows, dimension lines, or Urdu handwriting.
+- The owner must manually inspect every OCR result, enter/correct the dimensions, and confirm them before calculating.
+- Do not describe this feature as automatic sketch-to-cut-list or handwriting recognition; web builds may not provide the native OCR service.
 
 
 ## Press/back sheet estimation and bill rows
