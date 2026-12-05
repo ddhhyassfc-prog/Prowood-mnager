@@ -118,6 +118,14 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.ok(html.includes('id="drawingPreview"'));
 });
 
+test('sketch can be explicitly removed from the calculator and resets its confirmation',()=>{
+ assert.match(html,/id="removeSketch"[^>]*class="secondary hidden"/);
+ assert.match(app,/\$\('removeSketch'\)\.addEventListener\('click'/);
+ assert.match(app,/\$\('sketchImage'\)\.value='';previewSketch\(null\)/);
+ assert.match(app,/remove\.classList\.remove\('hidden'\)/);
+ assert.match(app,/remove\.classList\.add\('hidden'\)/);
+});
+
 test('sketch preview revokes replaced and cleared object URLs to avoid leaking image memory',()=>{
  assert.match(app,/let sketchObjectUrl=null/);
  assert.match(app,/if\(sketchObjectUrl\)URL\.revokeObjectURL\(sketchObjectUrl\)/);
