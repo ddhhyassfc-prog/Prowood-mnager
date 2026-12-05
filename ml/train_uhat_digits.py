@@ -112,7 +112,11 @@ confusion = confusion_matrix(y_test, predictions, labels=list(range(10)))
 
 model_path = OUT / "urdu_digit_cnn.keras"
 model.save(model_path)
-converter = tf.lite.TFLiteConverter.from_keras_model(model)
+# Export through the SavedModel interface: TF 2.16 + Keras 3 does not
+# reliably support TFLiteConverter.from_keras_model for all Keras builds.
+saved_model_path = OUT / "saved_model"
+model.export(saved_model_path)
+converter = tf.lite.TFLiteConverter.from_saved_model(str(saved_model_path))
 converter.optimizations = [tf.lite.Optimize.DEFAULT]
 tflite_model = converter.convert()
 (OUT / "urdu_digit_cnn.tflite").write_bytes(tflite_model)
