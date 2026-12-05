@@ -227,7 +227,9 @@ function extractSketchNumberCandidates(result){
 function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHeight){
  return candidates.map(candidate=>{
   const box=candidate.box;
-  if(!box||![box.left,box.top,box.right,box.bottom].every(Number.isFinite))return {value:candidate.value,hint:'پیمائشی لکیر واضح نہیں؛ خود منتخب کریں'};
+  const modelScore=Number.isFinite(candidate.confidence)?Math.round(candidate.confidence*100):null;
+  const scoreHint=modelScore===null?'':'؛ ماڈل اسکور '+modelScore+'٪ (حتمی درستگی نہیں)';
+  if(!box||![box.left,box.top,box.right,box.bottom].every(Number.isFinite))return {value:candidate.value,hint:'پیمائشی لکیر واضح نہیں؛ خود منتخب کریں'+scoreHint,modelScore};
   const cx=((box.left+box.right)/2)/Math.max(1,imageWidth),cy=((box.top+box.bottom)/2)/Math.max(1,imageHeight);
   const nearby=lines.map(line=>{
    const horizontal=line.orientation==='horizontal';
@@ -235,11 +237,11 @@ function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHei
    const distance=horizontal?Math.abs(cy-line.position):Math.abs(cx-line.position);
    return {...line,distance,within};
   }).filter(line=>line.within&&line.distance<=0.14).sort((a,b)=>a.distance-b.distance);
-  if(!nearby.length)return {value:candidate.value,hint:'قریب پیمائشی لکیر نہیں ملی؛ خود منتخب کریں'};
+  if(!nearby.length)return {value:candidate.value,hint:'قریب پیمائشی لکیر نہیں ملی؛ خود منتخب کریں'+scoreHint,modelScore};
   const line=nearby[0];
   const arrowCount=(Array.isArray(line.arrowheads)?line.arrowheads:[]).length;
   const arrowHint=arrowCount>=2?'؛ دونوں سروں پر ممکنہ تیر نما نشان ملے':'';
-  return {value:candidate.value,hint:(line.orientation==='horizontal'?'افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی':'عمودی لکیر قریب: ممکنہ اونچائی یا شیلف')+arrowHint};
+  return {value:candidate.value,hint:(line.orientation==='horizontal'?'افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی':'عمودی لکیر قریب: ممکنہ اونچائی یا شیلف')+arrowHint+scoreHint,modelScore};
  });
 }
 async function detectSketchLineGeometry(file){
