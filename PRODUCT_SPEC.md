@@ -142,3 +142,11 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 ## Ironing stand drawing limitations
 - The 2D/3D ironing-stand views are illustrative only, not engineering drawings or cutting plans.
 - Do not infer leg lengths, folding joints, metal tube/wood member sizes, or hardware from the illustration. The owner must enter and confirm each cut part and fitting.
+
+## Urdu digit model training and Android integration status (2026-12-05)
+- UHaT digit-only subset was used to train a 10-class single-cropped-digit CNN. The held-out test contains 1,414 samples; latest training run reported 97.60% test accuracy.
+- Latest TFLite export is 478,000 bytes, input 1×28×28×1 float32 in [0,1], dark ink on bright background, output 10 Western digit classes (0–9).
+- TFLite/Keras parity was checked on 64 held-out images with zero prediction mismatches in training run #7. This validates conversion consistency on those samples, not workshop photo accuracy.
+- Android build workflow now downloads the latest successful training artifact and packages the model and metrics in APK assets. A native Capacitor bridge exposes model status and single-cropped-digit classification through TensorFlow Lite.
+- The native classifier bridge is a foundation only. It is not yet wired into the sketch OCR screen; full-image digit segmentation, grouping digits into multi-digit measurements, uncertainty display, and real workshop-photo testing remain outstanding.
+- Never present the 97.60% dataset result as expected workshop-photo accuracy. Owner confirmation remains mandatory for every extracted dimension.
