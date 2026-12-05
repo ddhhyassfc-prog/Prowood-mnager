@@ -848,7 +848,7 @@ test('on-device OCR extracts dimension numerals only and requires manual assignm
 test('product specification records number-only sketch reading, dimension-line cues and honest OCR limits',()=>{
  assert.match(spec,/reading Urdu words, labels, or sentences is not required/);
  assert.match(spec,/Target inputs include handwritten dimension numerals/);
- assert.match(spec,/Current implementation still relies on ML Kit Latin-script text recognition/);
+ assert.match(spec,/Current implementation still relies on ML Kit Latin-script recognition/);
  assert.match(spec,/dimension-line, extension-line, and arrowhead cues/);
  assert.match(spec,/not implemented yet/);
 });
