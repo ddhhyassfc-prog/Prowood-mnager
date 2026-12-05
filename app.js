@@ -506,7 +506,7 @@ function calculateSharedSheetPlan(projects,sheetWidth=48,sheetLength=96){
  const materials=thicknesses.map(thickness=>{
   const parts=projects.flatMap(project=>(project.parts||[]).filter(part=>String(part.t)===thickness).map(part=>({...part,name:String(project.name||'پروجیکٹ')+' — '+String(part.name||'پارٹ')})));
   const packed=packCutPartsOnSheets(parts,sheetWidth,sheetLength);
-  return {thickness,partCount:parts.reduce((sum,part)=>sum+Number(part.q||0),0),sheetCount:packed.unfit?null:packed.sheetCount,unfit:packed.unfit};
+  return {thickness,partCount:parts.reduce((sum,part)=>sum+Number(part.q||0),0),sheetCount:packed.unfit?null:packed.sheetCount,unfit:packed.unfit,layout:packed.sheets.map((sheet,index)=>({sheet:index+1,rows:sheet.rows.map(row=>({length:row.height,usedWidth:row.used,remainingWidth:Math.max(0,sheetWidth-row.used)}))}))};
  });
  return {materials,totalSheets:materials.reduce((sum,item)=>sum+(item.sheetCount||0),0),unfit:materials.some(item=>item.unfit>0)};
 }
@@ -698,7 +698,7 @@ function renderSharedSheetProjects(){
  const rows=sharedSheetProjects.flatMap(project=>project.parts.map(part=>'<tr><td>'+escapeHtml(project.name)+'</td><td>'+escapeHtml(part.name)+'</td><td dir="ltr">'+escapeHtml(part.size)+'</td><td>'+escapeHtml(part.q)+'</td><td>'+escapeHtml(part.t)+'</td></tr>'));
  $('sharedSheetRows').innerHTML=rows.join('');
  const plan=calculateSharedSheetPlan(sharedSheetProjects);
- const detail=plan.materials.map(item=>item.thickness+': '+(item.unfit?'ایسے پارٹس جو شیٹ میں نہیں سما رہے':item.sheetCount+' شیٹ')+' ('+item.partCount+' پارٹس)').join('؛ ');
+ const detail=plan.materials.map(item=>item.thickness+': '+(item.unfit?'ایسے پارٹس جو شیٹ میں نہیں سما رہے':item.sheetCount+' شیٹ')+' ('+item.partCount+' پارٹس)'+(item.layout.length?' — '+item.layout.map(sheet=>'شیٹ '+sheet.sheet+': '+sheet.rows.map(row=>row.length+' انچ لمبی قطار میں '+row.usedWidth+'/'+48+' انچ چوڑائی استعمال، '+row.remainingWidth+' انچ باقی').join('، ')).join('؛ '):'')).join('؛ ');
  $('sharedSheetSummary').textContent=sharedSheetProjects.length?('مشترکہ پروجیکٹس: '+sharedSheetProjects.length+'؛ شیٹ تخمینہ: '+(plan.unfit?'کچھ پارٹس 48×96 شیٹ میں نہیں سما رہے':plan.totalSheets+' شیٹ')+' — '+detail+'۔ یہ سادہ row-packing تخمینہ ہے؛ کٹائی سے پہلے ورکشاپ میں ترتیب چیک کریں۔'):'ابھی کوئی پروجیکٹ شامل نہیں۔';
 }
 $('addToSharedSheets').addEventListener('click',()=>{
