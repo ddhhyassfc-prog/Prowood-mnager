@@ -30,6 +30,7 @@ function extractFunction(name) {
 const normalizeNumeralDigits = new Function(`return (${extractFunction('normalizeNumeralDigits')})`)();
 const extractSketchNumbers = new Function('normalizeNumeralDigits', `return (${extractFunction('extractSketchNumbers')})`)(normalizeNumeralDigits);
 const parseWoodFrameBayWidths = new Function('normalizeNumeralDigits', `return (${extractFunction('parseWoodFrameBayWidths')})`)(normalizeNumeralDigits);
+const extractSketchNumberCandidates = new Function('normalizeNumeralDigits', 'extractSketchNumbers', `return (${extractFunction('extractSketchNumberCandidates')})`)(normalizeNumeralDigits, extractSketchNumbers);
 
 test('Urdu Persian, Arabic and Western digits normalize to Western numerals', () => {
   assert.equal(normalizeNumeralDigits('۱۲۳'), '123');
@@ -51,4 +52,19 @@ test('wooden chowkhat bay widths accept measured sections that add to total widt
   assert.deepEqual(parseWoodFrameBayWidths('16 18 15', 3, 49), [16, 18, 15]);
   assert.equal(parseWoodFrameBayWidths('16،18،14', 3, 49), null);
   assert.equal(parseWoodFrameBayWidths('16،18', 3, 49), null);
+});
+
+
+test('OCR candidate extraction joins split digits and keeps separate measurements', () => {
+  const split123 = { blocks: [{ lines: [{ text: '۱۲۳', boundingBox: { left: 1, top: 2, right: 30, bottom: 12 }, elements: [
+    { text: '۱', boundingBox: { left: 1, top: 2, right: 8, bottom: 12 } },
+    { text: '۲', boundingBox: { left: 9, top: 2, right: 18, bottom: 12 } },
+    { text: '۳', boundingBox: { left: 19, top: 2, right: 30, bottom: 12 } }
+  ] }] }] };
+  assert.deepEqual(extractSketchNumberCandidates(split123).map(item => item.value), ['123']);
+
+  const separate = { blocks: [{ lines: [{ text: '۱۶، ۱۸، ۱۵', elements: [
+    { text: '۱۶' }, { text: '۱۸' }, { text: '۱۵' }
+  ] }] }] };
+  assert.deepEqual(extractSketchNumberCandidates(separate).map(item => item.value), ['16', '18', '15']);
 });
