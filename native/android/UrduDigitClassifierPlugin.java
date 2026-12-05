@@ -98,7 +98,8 @@ public class UrduDigitClassifierPlugin extends Plugin {
                     int pixel = resized.getPixel(x, y);
                     int gray = (int) (0.299 * ((pixel >> 16) & 255)
                             + 0.587 * ((pixel >> 8) & 255) + 0.114 * (pixel & 255));
-                    input[0][y][x][0] = gray / 255.0f;
+                    // UHaT training export uses bright ink on a dark background.
+                    input[0][y][x][0] = (255 - gray) / 255.0f;
                 }
             }
             float[][] probabilities = new float[1][10];
