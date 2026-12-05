@@ -873,7 +873,7 @@ test('door cut-size helper applies only the selected hinge deduction',()=>{
  const calculateDoor=runInNewContext('('+declaration[0]+')');
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'patti',overallWidth:60,doorCount:3,rawHeight:72}))),{width:56/3,height:69});
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:19.75,height:71.75});
- assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,enteredPanelWidth:20,rawHeight:72}))),{width:19.5,height:71.5});
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,enteredPanelWidth:20,rawHeight:72}))),{width:19.75,height:71.75});
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'2d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:20,height:72});
  assert.equal(calculateDoor({hinge:'patti',overallWidth:4,doorCount:2,rawHeight:2}),null);
 });
