@@ -127,6 +127,10 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen'){
  $('drawingPreview').innerHTML='<div class="drawing-grid"><div class="drawing-card"><h4>'+frontTitle+'</h4><svg viewBox="0 0 560 340" role="img" aria-label="2D furniture reference view">'+front+'<text x="260" y="22" text-anchor="middle" font-size="15" fill="#183b32">'+w+' in</text><text x="72" y="160" text-anchor="middle" font-size="15" fill="#183b32">'+frontVerticalDimension+' in</text><text x="260" y="300" text-anchor="middle" font-size="14" fill="#183b32">'+frontLabel+' · '+frontVerticalLabel+'</text></svg></div><div class="drawing-card"><h4>'+sideTitle+'</h4><svg viewBox="0 0 300 340" role="img" aria-label="2D cabinet side elevation">'+side+'<text x="137" y="16" text-anchor="middle" font-size="14" fill="#183b32">'+d+' in</text><text x="50" y="160" text-anchor="middle" font-size="14" fill="#183b32">'+h+' in</text></svg></div><div class="drawing-card"><h4>3D بصری پری ویو</h4><svg viewBox="0 0 360 300" role="img" aria-label="Visual 3D cabinet preview"><polygon points="80,70 145,35 285,35 220,70" fill="#dce8df" stroke="#183b32" stroke-width="3"/><polygon points="220,70 285,35 285,225 220,265" fill="#b8cbbf" stroke="#183b32" stroke-width="3"/><rect x="80" y="70" width="140" height="195" fill="#edf3ee" stroke="#183b32" stroke-width="3"/><text x="150" y="285" text-anchor="middle" font-size="13" fill="#183b32">'+w+' × '+h+' × '+d+' in</text></svg><p class="hint">یہ صرف بصری حوالہ ہے؛ اصل پارٹس، جوڑ اور کٹنگ سائز خود درج کریں۔</p></div></div>';
 }
 function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){if($('sketchOcrText'))$('sketchOcrText').value='';sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;$('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
+function extractSketchNumbers(text){
+ const normalized=String(text||'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
+ return [...normalized.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)].map(match=>match[0]);
+}
 async function readSketchText(){
  const file=$('sketchImage').files&&$('sketchImage').files[0];
  const output=$('sketchOcrText');
@@ -136,9 +140,11 @@ async function readSketchText(){
  try{
   const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
   const result=await window.WoodWorkTextRecognition.detectText({base64Image:dataUrl.split(',')[1]});
-  output.value=String(result&&result.text||'').trim();
-  if(!output.value)toast('تحریر واضح نہیں ملی؛ تصویر صاف کرکے دوبارہ کوشش کریں');
-  else toast('تحریر پڑھ لی گئی؛ ہر پیمائش خود چیک کریں');
+  const rawText=String(result&&result.text||'').trim();
+  const numbers=extractSketchNumbers(rawText);
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';
+  if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
+  else toast('ہندسے مل گئے؛ لمبائی، چوڑائی اور گہرائی خود ملا کر تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
  finally{button.disabled=false;button.textContent='خاکے پر لکھی پیمائش پڑھیں';}
 }
