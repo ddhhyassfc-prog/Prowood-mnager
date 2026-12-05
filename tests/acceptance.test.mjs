@@ -852,3 +852,15 @@ test('product specification records Urdu sketch-reading requirements and the hon
  assert.match(spec,/A handwriting-capable Urdu model and representative real-sketch validation are required/);
  assert.match(spec,/separate geometry\/diagram-understanding task/);
 });
+
+test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
+ assert.match(app,/function extractSketchNumbers\(text\)/);
+ assert.match(app,/replace\(\/[۰-۹٠-٩]\//);
+ assert.match(app,/const numbers=extractSketchNumbers\(rawText\)/);
+ assert.match(app,/numbers\.join\(' ، '\)/);
+ assert.match(html,/خاکے سے ملنے والے ہندسے/);
+ assert.match(html,/کون سا ہندسہ لمبائی، چوڑائی یا گہرائی ہے/);
+});
+test('number-only sketch workflow and owner-provided dimension examples are documented without overstating OCR',()=>{
+ for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','only 1/2 inch']) assert.ok(spec.includes(phrase),phrase);
+});
