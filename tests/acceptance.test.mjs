@@ -1004,7 +1004,7 @@ test('sketch geometry only suggests nearby horizontal or vertical dimension mean
 test('sketch line geometry uses original photo and remains optional when detection fails',()=>{
  assert.match(app,/detectSketchLineGeometry\(file\)/);
  assert.match(app,/catch\(geometryError\).*Manual number assignment remains available/);
- assert.match(app,/suggestSketchDimensionAssociations\(positioned,geometry,1,1\)/);
+ assert.match(app,/suggestSketchDimensionAssociations\(positioned,detected\.lines,detected\.width,detected\.height\)/);
 });
 
 test('sketch geometry compares OCR boxes and detected lines in normalized image coordinates',()=>{
