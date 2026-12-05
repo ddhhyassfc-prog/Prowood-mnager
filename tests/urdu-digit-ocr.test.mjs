@@ -34,6 +34,17 @@ const extractSketchNumberCandidates = new Function('normalizeNumeralDigits', 'ex
 const groupSketchProjectionSegments = new Function(`return (${extractFunction('groupSketchProjectionSegments')})`)();
 const groupSketchDigitPredictions = new Function(`return (${extractFunction('groupSketchDigitPredictions')})`)();
 
+const readSketchTextStart = app.indexOf('async function readSketchText()');
+const readSketchTextEnd = app.indexOf('\nfunction calculateDoorPanelCutSize', readSketchTextStart);
+const readSketchTextSource = app.slice(readSketchTextStart, readSketchTextEnd);
+
+test('Text OCR errors fall through to the standalone Urdu digit model', () => {
+  assert.match(readSketchTextSource, /if\(hasTextOcr\)\s*\{\s*try\s*\{/);
+  assert.match(readSketchTextSource, /catch\(textOcrError\)/);
+  assert.match(readSketchTextSource, /if\(!numbers\.length\)\s*\{\s*try\s*\{/);
+  assert.match(readSketchTextSource, /recognizeUrduDigitsFromSketch\(file\)/);
+});
+
 test('Urdu Persian, Arabic and Western digits normalize to Western numerals', () => {
   assert.equal(normalizeNumeralDigits('۱۲۳'), '123');
   assert.equal(normalizeNumeralDigits('١٢٣'), '123');
