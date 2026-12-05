@@ -137,7 +137,8 @@ test('sketch can be explicitly removed from the calculator and resets its confir
 });
 
 test('OCR candidate numbers can be explicitly assigned to width, height, depth and shelf positions',()=>{
- assert.match(app,/function renderSketchNumberAssignments\(numbers\)/);\n assert.match(app,/const unique=numbers\.map\(value=>String\(value\)\)/);
+ assert.match(app,/function renderSketchNumberAssignments\(numbers\)/);
+ assert.match(app,/const unique=numbers\.map\(value=>String\(value\)\)/);
  assert.match(app,/function applySketchNumberAssignments\(\)/);
  assert.match(app,/\$\(inputId\)\.value=numbers\[Number\(selected\)\]/);
  assert.match(app,/\$\('shelves'\)\.value=shelfValues\.length/);
