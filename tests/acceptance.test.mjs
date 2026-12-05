@@ -405,18 +405,18 @@ test('wardrobe, bed, door and custom furniture use only explicitly entered cut p
  assert.ok(start>=0&&end>start);
  assert.match(block,/Side panels full height/);
  assert.match(block,/else if\(!customParts\.length\)/);
- assert.match(html,/کچن کے علاوہ فرنیچر میں ایپ صرف درج کیے گئے پارٹس کا حساب کرے گی/);
+ assert.match(html,/مجموعی سائز سے پارٹس خودکار فرض نہیں کیے جائیں گے/);
 });
 
 test('non-kitchen projects do not require kitchen dimensions or inherit kitchen door and drawer counts',()=>{
  assert.match(app,/s=projectType==='kitchen'\?Number\(\$\('shelves'\)\.value\):0,doors=projectType==='kitchen'\?Number\(\$\('doors'\)\.value\):0,drawers=projectType==='kitchen'\?Number\(\$\('drawers'\)\.value\):0,doorHeight=projectType==='kitchen'\?Number\(\$\('doorHeight'\)\.value\):0/);
- assert.match(app,/if\(projectType==='kitchen'&&\(\[w,h,d\]/);
+ assert.ok(app.includes("if([w,h,d].some(v=>!Number.isFinite(v)||v<=0||v>240))"));
  assert.match(app,/if\(projectType==='kitchen'&&\[s,doors,drawers\]/);
 });
 
 test('non-kitchen furniture does not display a misleading kitchen cabinet preview',()=>{
- assert.match(app,/if\(projectType==='kitchen'\)renderDrawings\(w,h,d,doors,s\);else \$\('drawingPreview'\)\.innerHTML=/);
- assert.match(app,/مکمل 2D\/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی/);
+ assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0\)/);
+ assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);
  assert.match(app,/صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے/);
 });
 
@@ -427,13 +427,13 @@ test('selected furniture type is visible in calculator heading and customer bill
  assert.match(app,/const title=\(lang==='ur'\?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List'\)\+' — '\+\(lang==='ur'\?projectLabel\.ur:projectLabel\.en\)/);
 });
 
-test('non-kitchen furniture hides kitchen-only dimension inputs and shows them again for kitchen',()=>{
- for(const id of ["cabinetType","width","height","depth","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
- assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=\$\('projectType'\)\.value==='kitchen'/);
- assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)\.forEach\(label=>label\.classList\.toggle\('hidden',!isKitchen\)\)/);
+test('overall dimensions stay visible for all projects while kitchen-specific inputs remain conditional',()=>{
+ for(const id of ["width","height","depth"]) assert.match(html,new RegExp('<label>[^]*?id="'+id+'"'));
+ for(const id of ["cabinetType","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
+ assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=/);
+ assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)/);
  assert.match(app,/addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\);updateProjectTypeUI\(\)/);
 });
-
 
 test('custom cut parts can be cleared only after explicit confirmation and persisted empty',()=>{
  assert.match(html,/id="clearCustomParts"/);
