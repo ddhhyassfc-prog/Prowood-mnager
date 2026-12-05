@@ -140,7 +140,7 @@ test('sketch image preview requires manual dimension confirmation',()=>{
  assert.ok(html.includes('id="sketchImage"'));
  assert.ok(html.includes('id="sketchPreview"'));
  assert.ok(html.includes('id="dimensionsConfirmed"'));
- assert.match(html,/خودکار پیمائش نہیں پڑھتی/);
+ assert.match(html,/OCR خاکے پر لکھی تحریر دکھا سکتا ہے/);
 });
 
 test('all literal app DOM references exist in the HTML',()=>{
