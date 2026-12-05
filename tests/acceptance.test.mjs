@@ -140,7 +140,10 @@ test('OCR candidate numbers can be explicitly assigned to width, height, depth a
  assert.match(app,/function renderSketchNumberAssignments\(numbers\)/);
  assert.match(app,/const unique=numbers\.map\(value=>String\(value\)\)/);
  assert.match(app,/function applySketchNumberAssignments\(\)/);
- assert.match(app,/\$\(inputId\)\.value=numbers\[Number\(selected\)\]/);
+ assert.match(app,/const selectedAssignments=assignments\.map\(/);
+ assert.match(app,/const missing=selectedAssignments\.find\(item=>item\.selected===''\)/);
+ assert.match(app,/const mappedValues=selectedAssignments\.map\(/);
+ assert.match(app,/for\(const item of mappedValues\)\$\(item\.inputId\)\.value=item\.value/);
  assert.match(app,/\$\('shelves'\)\.value=shelfValues\.length/);
  assert.match(app,/\$\('shelfPositions'\)\.value=shelfValues\.join\('، '\)/);
  for(const id of ['sketchNumberAssignments','sketchAssignWidth','sketchAssignHeight','sketchAssignDepth','sketchShelfCandidates','applySketchAssignments']) assert.ok(html.includes('id="'+id+'"'));
