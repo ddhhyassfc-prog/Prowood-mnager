@@ -1,7 +1,7 @@
 test('kitchen and wardrobe use the owner-confirmed default box depths without overwriting manual edits',()=>{
  assert.match(html,/id="depth" type="number" min="1" value="12"/);
  assert.match(app,/let lastAutoDepth=12/);
- assert.match(app,/value==='kitchen'\?12:value==='wardrobe'\?18:null/);
+ assert.match(app,/\$\('projectType'\)\.value==='kitchen'\?12:\$\('projectType'\)\.value==='wardrobe'\?18:null/);
  assert.match(app,/addEventListener\('input',\(\)=>\{lastAutoDepth=null;\}\)/);
 });
 import test from 'node:test';
