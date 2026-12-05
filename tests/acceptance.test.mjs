@@ -442,7 +442,7 @@ test('non-kitchen projects do not require kitchen dimensions or inherit kitchen 
 });
 
 test('non-kitchen furniture does not display a misleading kitchen cabinet preview',()=>{
- assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0,projectType\)/);
+ assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0,projectType(?:,shelfPositions)?\)/);
  assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);
  assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);
 });
@@ -895,4 +895,22 @@ test('door cut-size helper applies only the selected hinge deduction',()=>{
 });
 test('number-only sketch workflow and owner-provided dimension examples are documented without overstating OCR',()=>{
  for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','subtract 1/4 inch']) assert.ok(spec.includes(phrase),phrase);
+});
+
+
+test('manual shelf positions are validated in inches from the cabinet bottom and support Urdu separators',()=>{
+ const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\s\S]*?\n\}/);
+ assert.ok(declaration,'shelf position parser must exist');
+ const parse=runInNewContext('('+declaration[0]+')');
+ assert.deepEqual(Array.from(parse('8، 24، 16',3,30)),[8,16,24]);
+ assert.deepEqual(Array.from(parse('',3,30)),[]);
+ assert.equal(parse('8، 16',3,30),null);
+ assert.equal(parse('8، 16، 30',3,30),null);
+ assert.equal(parse('8، 8، 16',3,30),null);
+});
+test('kitchen shelf drawing uses owner-entered shelf heights when supplied and keeps equal spacing as fallback',()=>{
+ assert.match(app,/shelfPositions\[i\]\/h/);
+ assert.match(app,/270-frontH\*\(shelfPositions\[i\]\/h\)/);
+ assert.match(html,/id="shelfPositions"/);
+ assert.match(app,/parseShelfPositions\(\$\('shelfPositions'\)\.value,s,h\)/);
 });
