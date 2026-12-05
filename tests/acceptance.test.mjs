@@ -872,11 +872,11 @@ test('door cut-size helper applies only the selected hinge deduction',()=>{
  assert.ok(declaration,'door size helper must exist');
  const calculateDoor=runInNewContext('('+declaration[0]+')');
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'patti',overallWidth:60,doorCount:3,rawHeight:72}))),{width:56/3,height:69});
- assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:19.5,height:71.5});
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:19.75,height:71.75});
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,enteredPanelWidth:20,rawHeight:72}))),{width:19.5,height:71.5});
  assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'2d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:20,height:72});
  assert.equal(calculateDoor({hinge:'patti',overallWidth:4,doorCount:2,rawHeight:2}),null);
 });
 test('number-only sketch workflow and owner-provided dimension examples are documented without overstating OCR',()=>{
- for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','subtract 1/2 inch']) assert.ok(spec.includes(phrase),phrase);
+ for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','subtract 1/4 inch']) assert.ok(spec.includes(phrase),phrase);
 });
