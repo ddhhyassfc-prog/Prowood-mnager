@@ -22,3 +22,21 @@ test('sheet packing rejects invalid or oversized rectangles instead of silently 
  assert.match(fn,/unfit/);
  assert.match(fn,/for\(const rotated of \[false,true\]\)/);
 });
+
+test('row packing produces a repeatable physical sheet count for mixed cabinet panels',()=>{
+ const vmSource=app.slice(app.indexOf('function packCutPartsOnSheets'),app.indexOf('function calculateDoorPanelCutSize'));
+ const pack=(parts)=>Function(vmSource+';return packCutPartsOnSheets;')()(parts);
+ const result=pack([
+  {name:'side',size:'16 × 60',q:3},
+  {name:'shelf',size:'30 × 48',q:1}
+ ]);
+ assert.equal(result.unfit,0);
+ assert.equal(result.sheetCount,2);
+});
+
+test('row packing reports a panel that cannot fit either sheet orientation',()=>{
+ const vmSource=app.slice(app.indexOf('function packCutPartsOnSheets'),app.indexOf('function calculateDoorPanelCutSize'));
+ const pack=Function(vmSource+';return packCutPartsOnSheets;')();
+ const result=pack([{name:'oversize',size:'49 × 97',q:1}]);
+ assert.equal(result.unfit,1);
+});
