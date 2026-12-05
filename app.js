@@ -177,7 +177,7 @@ function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWid
  return width>0&&height>0?{width,height}:null;
 }
 function parseShelfPositions(raw,count,height){
- const text=String(raw||'').trim();if(!text)return [];
+ const text=normalizeNumeralDigits(String(raw||'').trim());if(!text)return [];
  const values=text.split(/[,،;；\s]+/).filter(Boolean).map(Number);
  if(values.length!==count||values.some(v=>!Number.isFinite(v)||v<=0||v>=height))return null;
  values.sort((x,y)=>x-y);if(values.some((v,i)=>i>0&&Math.abs(v-values[i-1])<0.01))return null;
