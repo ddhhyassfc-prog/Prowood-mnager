@@ -785,3 +785,12 @@ test('all furniture types require overall dimensions and receive a labelled refe
  for(const id of ['width','height','depth']) assert.ok(html.includes('id="'+id+'"'));
  assert.ok(html.includes("مجموعی سائز سے پارٹس خودکار فرض نہیں کیے جائیں گے"));
 });
+
+test('non-kitchen reference drawings show distinct visual layouts without inventing cut parts',()=>{
+ assert.match(app,/if\(projectType==='wardrobe'\)\{front=frame\+wardrobe;frontTitle='الماری — فرنٹ ریفرنس'/);
+ assert.match(app,/else if\(projectType==='bed'\)\{front=bed;frontTitle='بیڈ — اوپر سے ریفرنس'/);
+ assert.match(app,/else if\(projectType==='door'\)\{front=door;frontTitle='دروازہ — فرنٹ ریفرنس'/);
+ assert.match(app,/else if\(projectType==='custom'\)\{front=custom;frontTitle='کسٹم فرنیچر ریفرنس'/);
+ assert.match(app,/اصل پارٹس، جوڑ اور کٹنگ سائز خود درج کریں/);
+ assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0,projectType\)/);
+});
