@@ -349,7 +349,7 @@ function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWid
 function parseWoodFrameBayWidths(raw,count,totalWidth){
  const normalized=normalizeNumeralDigits(String(raw||'').trim());
  if(!normalized)return Array.from({length:count},()=>totalWidth/count);
- const values=normalized.split(/[,،;；\\s]+/).filter(Boolean).map(Number);
+ const values=normalized.split(/[,،;；\s]+/).filter(Boolean).map(Number);
  if(values.length!==count||values.some(value=>!Number.isFinite(value)||value<=0||value>240))return null;
  const sum=values.reduce((total,value)=>total+value,0);
  return Math.abs(sum-totalWidth)<=0.05?values:null;
