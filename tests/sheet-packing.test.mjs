@@ -62,3 +62,11 @@ test('shared sheet planner keeps different board thicknesses separate',()=>{
  assert.equal(plan.materials.length,2);
  assert.equal(plan.totalSheets,2);
 });
+
+test('shared sheet planner rejects invalid part dimensions and quantities',()=>{
+ const source=app.slice(app.indexOf('function packCutPartsOnSheets'),app.indexOf('function calculateDoorPanelCutSize'));
+ const pack=Function(source+';return packCutPartsOnSheets;')();
+ const result=pack([{name:'bad-size',size:'0 × 96',q:1},{name:'bad-qty',size:'12 × 96',q:0}]);
+ assert.equal(result.unfit,2);
+ assert.equal(result.sheetCount,0);
+});
