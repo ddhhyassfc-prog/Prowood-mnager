@@ -32,6 +32,7 @@ const extractSketchNumbers = new Function('normalizeNumeralDigits', `return (${e
 const parseWoodFrameBayWidths = new Function('normalizeNumeralDigits', `return (${extractFunction('parseWoodFrameBayWidths')})`)(normalizeNumeralDigits);
 const extractSketchNumberCandidates = new Function('normalizeNumeralDigits', 'extractSketchNumbers', `return (${extractFunction('extractSketchNumberCandidates')})`)(normalizeNumeralDigits, extractSketchNumbers);
 const groupSketchProjectionSegments = new Function(`return (${extractFunction('groupSketchProjectionSegments')})`)();
+const groupSketchDigitPredictions = new Function(`return (${extractFunction('groupSketchDigitPredictions')})`)();
 
 test('Urdu Persian, Arabic and Western digits normalize to Western numerals', () => {
   assert.equal(normalizeNumeralDigits('۱۲۳'), '123');
@@ -86,4 +87,20 @@ test('sketch projection segmentation groups nearby ink columns but separates num
     [{ start: 1, end: 2 }, { start: 5, end: 6 }, { start: 10, end: 11 }]
   );
   assert.deepEqual(groupSketchProjectionSegments([0, 1, 0, 1, 0], 1, 1), [{ start: 1, end: 3 }]);
+});
+
+test('digit sequence grouping joins close digits and rejects low-confidence crops', () => {
+  const digits = [
+    { digit: '1', confidence: 0.91, box: { left: 10, top: 2, right: 17, bottom: 22 } },
+    { digit: '2', confidence: 0.88, box: { left: 20, top: 2, right: 28, bottom: 22 } },
+    { digit: '3', confidence: 0.86, box: { left: 31, top: 2, right: 39, bottom: 22 } },
+    { digit: '4', confidence: 0.92, box: { left: 70, top: 2, right: 78, bottom: 22 } }
+  ];
+  const grouped = groupSketchDigitPredictions(digits, 20);
+  assert.deepEqual(grouped.map(item => item.value), ['123', '4']);
+  assert.equal(grouped[0].confidence, 0.86);
+  assert.deepEqual(grouped[0].box, { left: 10, top: 2, right: 39, bottom: 22 });
+  assert.deepEqual(groupSketchDigitPredictions([
+    { digit: '7', confidence: 0.49, box: { left: 0, top: 0, right: 8, bottom: 20 } }
+  ], 20), []);
 });
