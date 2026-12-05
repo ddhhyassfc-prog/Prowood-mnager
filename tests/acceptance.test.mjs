@@ -990,10 +990,26 @@ test('kitchen width must exceed both side panel thicknesses before top and botto
  assert.ok(app.includes("Math.max(1,w-2*thick/25.4)"),'valid top and bottom cuts retain the confirmed between-side deduction');
 });
 
-test('sketch OCR retains number bounding boxes for dimension-line association',()=>{
- assert.match(app,/function extractSketchNumberCandidates\(result\)/);
- assert.match(app,/line\?\.boundingBox\|\|block\?\.boundingBox/);
- assert.match(app,/function suggestSketchDimensionAssociations\(candidates,lines,imageWidth,imageHeight\)/);
+test('sketch OCR uses each ML Kit text element box and safely falls back to the line box',()=>{
+ assert.match(app,/function extractSketchNumberCandidates\\(result\\)/);
+ assert.match(app,/element\\?\\.boundingBox\\|\\|line\\?\\.boundingBox\\|\\|block\\?\\.boundingBox/);
+ assert.match(app,/if\\(!elementCandidates\\)appendNumbers\\(line\\?\\.text,line\\?\\.boundingBox\\|\\|block\\?\\.boundingBox/);
+ assert.match(app,/function suggestSketchDimensionAssociations\\(candidates,lines,imageWidth,imageHeight\\)/);
+ const normalizeStart=app.indexOf('function normalizeNumeralDigits');
+ const normalizeEnd=app.indexOf('function extractSketchNumbers',normalizeStart);
+ const candidateStart=app.indexOf('function extractSketchNumberCandidates');
+ const candidateEnd=app.indexOf('function suggestSketchDimensionAssociations',candidateStart);
+ const sandbox={};
+ runInNewContext(app.slice(normalizeStart,normalizeEnd)+app.slice(candidateStart,candidateEnd)+';this.extract=extractSketchNumberCandidates;',sandbox);
+ const detected=sandbox.extract({blocks:[{lines:[
+  {text:'١٦',boundingBox:{left:1,top:1,right:90,bottom:20},elements:[{text:'١٦',boundingBox:{left:10,top:2,right:22,bottom:18}},{text:'18',boundingBox:{left:60,top:2,right:75,bottom:18}}]},
+  {text:'٣٠',boundingBox:{left:4,top:40,right:20,bottom:60},elements:[]}
+ ]}]});
+ assert.equal(JSON.stringify(detected),JSON.stringify([
+  {value:'16',box:{left:10,top:2,right:22,bottom:18}},
+  {value:'18',box:{left:60,top:2,right:75,bottom:18}},
+  {value:'30',box:{left:4,top:40,right:20,bottom:60}}
+ ]));
 });
 test('sketch geometry only suggests nearby horizontal or vertical dimension meaning and never assigns it',()=>{
  assert.match(app,/افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی/);

@@ -186,13 +186,22 @@ function extractSketchNumbers(text){
 function extractSketchNumberCandidates(result){
  const candidates=[];
  const blocks=Array.isArray(result?.blocks)?result.blocks:[];
+ const appendNumbers=(text,box)=>{
+  const normalized=normalizeNumeralDigits(text||'');
+  let count=0;
+  for(const match of normalized.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)){
+   if(Number.isFinite(Number(match[0]))){candidates.push({value:match[0],box});count++;}
+  }
+  return count;
+ };
  for(const block of blocks){
   for(const line of Array.isArray(block?.lines)?block.lines:[]){
-   const text=normalizeNumeralDigits(line?.text||'');
-   const box=line?.boundingBox||block?.boundingBox||null;
-   for(const match of text.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)){
-    if(Number.isFinite(Number(match[0])))candidates.push({value:match[0],box});
+   let elementCandidates=0;
+   for(const element of Array.isArray(line?.elements)?line.elements:[]){
+    elementCandidates+=appendNumbers(element?.text,element?.boundingBox||line?.boundingBox||block?.boundingBox||null);
    }
+   // Prefer ML Kit's per-element boxes; use the line box only if no numeric element exists.
+   if(!elementCandidates)appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
   }
  }
  return candidates;
