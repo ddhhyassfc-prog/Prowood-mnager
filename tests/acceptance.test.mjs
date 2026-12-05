@@ -794,3 +794,11 @@ test('non-kitchen reference drawings show distinct visual layouts without invent
  assert.match(app,/اصل پارٹس، جوڑ اور کٹنگ سائز خود درج کریں/);
  assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0,projectType\)/);
 });
+
+
+test('bed top-view drawing labels its vertical dimension as depth while other views retain height',()=>{
+ assert.match(app,/const frontVerticalDimension=projectType==='bed'\?d:h/);
+ assert.match(app,/const frontVerticalLabel=projectType==='bed'\?'گہرائی':'اونچائی'/);
+ assert.match(app,/frontVerticalDimension\+' in'/);
+ assert.match(app,/frontLabel\+' · '\+frontVerticalLabel/);
+});
