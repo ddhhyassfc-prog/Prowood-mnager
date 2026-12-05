@@ -1,0 +1,27 @@
+name: Inspect UHaT Urdu Digit Dataset
+on:
+  workflow_dispatch:
+  push:
+    branches: [ rebuild/prowood-pro-ui ]
+    paths:
+      - '.github/workflows/inspect-uhat.yml'
+      - 'ml/inspect_uhat.py'
+permissions:
+  contents: read
+  actions: read
+jobs:
+  inspect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download and inspect UHaT dataset
+        run: python ml/inspect_uhat.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: uhat-dataset-layout
+          path: uhat-inspection/dataset-layout.json
+          if-no-files-found: error
+          retention-days: 7
