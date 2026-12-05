@@ -340,6 +340,22 @@ function groupSketchProjectionSegments(projection,threshold,maxGap){
  if(start>=0)spans.push({start,end:last});
  return spans;
 }
+function groupSketchDigitPredictions(digits,bandHeight){
+ if(!digits.length)return [];
+ const candidates=[];let group=[digits[0]];
+ const saveGroup=()=>{
+  const confidence=Math.min(...group.map(item=>item.confidence));
+  if(confidence>=0.55){
+   candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left)),top:Math.min(...group.map(item=>item.box.top)),right:Math.max(...group.map(item=>item.box.right)),bottom:Math.max(...group.map(item=>item.box.bottom))}});
+  }
+ };
+ for(let i=1;i<digits.length;i++){
+  const gap=digits[i].box.left-group[group.length-1].box.right;
+  if(gap>bandHeight*.62){saveGroup();group=[digits[i]];}else group.push(digits[i]);
+ }
+ saveGroup();
+ return candidates;
+}
 async function recognizeUrduDigitsFromSketch(file){
  const plugin=window.WoodWorkUrduDigitRecognition;
  if(!plugin||typeof plugin.classifyDigit!=='function')return {candidates:[],width:0,height:0,unavailable:true};
@@ -384,19 +400,8 @@ async function recognizeUrduDigitsFromSketch(file){
    if(!Number.isFinite(result.digit)||!Number.isFinite(confidence))continue;
    digits.push({digit:String(result.digit),confidence,box:{left:x0,top:y0,right:x1,bottom:y1}});
   }
-  if(!digits.length)continue;
-  let group=[digits[0]];
-  const saveGroup=()=>{
-   const confidence=Math.min(...group.map(item=>item.confidence));
-   if(confidence>=0.55){
-    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left))/scale,top:Math.min(...group.map(item=>item.box.top))/scale,right:Math.max(...group.map(item=>item.box.right))/scale,bottom:Math.max(...group.map(item=>item.box.bottom))/scale}});
-   }
-  };
-  for(let i=1;i<digits.length;i++){
-   const gap=digits[i].box.left-group[group.length-1].box.right;
-   if(gap>bandHeight*.62){saveGroup();group=[digits[i]];}else group.push(digits[i]);
-  }
-  saveGroup();
+  const grouped=groupSketchDigitPredictions(digits,bandHeight);
+  grouped.forEach(item=>candidates.push({...item,box:{left:item.box.left/scale,top:item.box.top/scale,right:item.box.right/scale,bottom:item.box.bottom/scale}}));
  }
  return {candidates,width,height,unavailable:false};
 }
