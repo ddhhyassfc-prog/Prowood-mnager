@@ -73,14 +73,24 @@ x_train, x_val, y_train, y_val = train_test_split(
     x_train_all, y_train_all, test_size=0.15, random_state=SEED, stratify=y_train_all
 )
 
+# Keep augmentation in the training input pipeline, not in the exported
+# inference graph. This avoids TFLite resource-variable ops for Keras random
+# augmentation layers and makes the Android model deterministic.
 augment = tf.keras.Sequential([
     tf.keras.layers.RandomRotation(0.035, fill_mode="constant"),
     tf.keras.layers.RandomTranslation(0.06, 0.06, fill_mode="constant"),
     tf.keras.layers.RandomZoom(0.06, fill_mode="constant"),
 ], name="light_digit_augmentation")
 
+train_ds = tf.data.Dataset.from_tensor_slices((x_train, y_train))
+train_ds = train_ds.shuffle(len(y_train), seed=SEED, reshuffle_each_iteration=True)
+train_ds = train_ds.batch(BATCH_SIZE)
+train_ds = train_ds.map(
+    lambda images, labels: (augment(images, training=True), labels),
+    num_parallel_calls=tf.data.AUTOTUNE,
+).prefetch(tf.data.AUTOTUNE)
+
 inputs = tf.keras.Input(shape=(IMAGE_SIZE, IMAGE_SIZE, 1), name="digit_image")
-x = augment(inputs)
 x = tf.keras.layers.Conv2D(32, 3, padding="same", activation="relu")(x)
 x = tf.keras.layers.BatchNormalization()(x)
 x = tf.keras.layers.Conv2D(32, 3, padding="same", activation="relu")(x)
@@ -102,8 +112,8 @@ callbacks = [
     tf.keras.callbacks.EarlyStopping(monitor="val_accuracy", patience=4, restore_best_weights=True),
     tf.keras.callbacks.ReduceLROnPlateau(monitor="val_loss", factor=0.5, patience=2, min_lr=1e-5),
 ]
-history = model.fit(x_train, y_train, validation_data=(x_val, y_val),
-                    epochs=EPOCHS, batch_size=BATCH_SIZE, callbacks=callbacks, verbose=2)
+history = model.fit(train_ds, validation_data=(x_val, y_val),
+                    epochs=EPOCHS, callbacks=callbacks, verbose=2)
 test_loss, test_accuracy = model.evaluate(x_test, y_test, verbose=0)
 probabilities = model.predict(x_test, batch_size=BATCH_SIZE, verbose=0)
 predictions = probabilities.argmax(axis=1)
