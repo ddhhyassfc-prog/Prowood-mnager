@@ -19,6 +19,9 @@ test('native digit classifier uses the trained 28x28 grayscale input and ten out
   assert.match(native, /float\[\]\[\] probabilities = new float\[1\]\[10\]/);
   assert.match(native, /result\.put\("digit", best\)/);
   assert.match(native, /result\.put\("confidence", probabilities\[0\]\[best\]\)/);
+  assert.match(native, /model\.run\(smokeInput, smokeOutput\)/);
+  assert.match(native, /result\.put\("runtimeSmokeTest", true\)/);
+  assert.match(native, /probabilitySum < 0\.95f \|\| probabilitySum > 1\.05f/);
 });
 
 test('Capacitor web entry registers the native Urdu digit plugin', () => {
