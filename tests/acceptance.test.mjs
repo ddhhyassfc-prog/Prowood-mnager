@@ -136,6 +136,15 @@ test('sketch can be explicitly removed from the calculator and resets its confir
  assert.match(app,/remove\.classList\.add\('hidden'\)/);
 });
 
+test('OCR candidate numbers can be explicitly assigned to width, height, depth and shelf positions',()=>{
+ assert.match(app,/function renderSketchNumberAssignments\(numbers\)/);
+ assert.match(app,/function applySketchNumberAssignments\(\)/);
+ assert.match(app,/\$\('width'\)\.value=numbers\[Number\(selected\)\]/);
+ assert.match(app,/\$\('shelves'\)\.value=shelfValues\.length/);
+ assert.match(app,/\$\('shelfPositions'\)\.value=shelfValues\.join\('، '\)/);
+ for(const id of ['sketchNumberAssignments','sketchAssignWidth','sketchAssignHeight','sketchAssignDepth','sketchShelfCandidates','applySketchAssignments']) assert.ok(html.includes('id="'+id+'"'));
+ assert.match(html,/کوئی عدد خودکار طور پر کسی پیمائش میں نہیں لگایا جائے گا/);
+});
 test('sketch preview revokes replaced and cleared object URLs to avoid leaking image memory',()=>{
  assert.match(app,/let sketchObjectUrl=null/);
  assert.match(app,/if\(sketchObjectUrl\)URL\.revokeObjectURL\(sketchObjectUrl\)/);
