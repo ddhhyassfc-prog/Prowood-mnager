@@ -148,6 +148,14 @@ async function readSketchText(){
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
  finally{button.disabled=false;button.textContent='خاکے پر لکھی پیمائش پڑھیں';}
 }
+function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWidth=0,rawHeight}){
+ if(!Number.isFinite(overallWidth)||overallWidth<=0||!Number.isSafeInteger(doorCount)||doorCount<=0||!Number.isFinite(rawHeight)||rawHeight<=0)return null;
+ const perDoorRaw=enteredPanelWidth>0?enteredPanelWidth:overallWidth/doorCount;
+ const widthDeduction=hinge==='patti'?4/doorCount:hinge==='3d'?0.5:0;
+ const heightDeduction=hinge==='patti'?3:hinge==='3d'?0.5:0;
+ const width=perDoorRaw-widthDeduction,height=rawHeight-heightDeduction;
+ return width>0&&height>0?{width,height}:null;
+}
 function calculate(){
  if(sketchSelected&&!$('dimensionsConfirmed').checked){toast('خاکہ کی تمام پیمائش دیکھ کر تصدیق کریں');return;}
  const projectType=$('projectType').value,type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=projectType==='kitchen'?Number($('shelves').value):0,doors=projectType==='kitchen'?Number($('doors').value):0,drawers=projectType==='kitchen'?Number($('drawers').value):0,doorHeight=projectType==='kitchen'?Number($('doorHeight').value):0;
@@ -173,7 +181,12 @@ function calculate(){
  const drawerFrontWidth=Number($('drawerFrontWidth').value||0);
  const drawerFrontHeight=Number($('drawerFrontHeight').value||0);
  if([doorPanelWidth,drawerFrontWidth,drawerFrontHeight].some(v=>!Number.isFinite(v)||v<0||v>240)){toast('دروازے اور دراز فرنٹ کے سائز صفر یا 240 انچ کے درمیان درست درج کریں');return;}
- if(doorPanelWidth>0){if(doorPanelWidth>240){toast('دروازے کی چوڑائی درست درج کریں');return;}if(doors>0)add('دروازہ پینل',doorPanelWidth,doorHeight,doors);}
+ if(doorPanelWidth>240){toast('دروازے کی چوڑائی درست درج کریں');return;}
+ if(doors>0){
+  const doorCut=calculateDoorPanelCutSize({hinge:$('hinge').value,overallWidth:w,doorCount:doors,enteredPanelWidth:doorPanelWidth,rawHeight:doorHeight});
+  if(!doorCut){toast('ہنج کی کٹوتی کے بعد دروازے کا سائز صفر یا منفی ہے؛ پیمائش درست کریں');return;}
+  add('دروازہ پینل',doorCut.width,doorCut.height,doors);
+ }
  if((drawerFrontWidth>0)!==(drawerFrontHeight>0)){toast('دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں');return;}
  if(drawerFrontWidth>0){if(drawerFrontWidth>240||drawerFrontHeight>240){toast('دراز فرنٹ کے سائز درست درج کریں');return;}if(drawers>0)add('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers);}
  const drawerBoxRaw=['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight'].map(id=>$(id).value.trim());
