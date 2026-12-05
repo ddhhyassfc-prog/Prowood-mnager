@@ -843,3 +843,10 @@ test('on-device OCR reads sketch text only and requires the user to review dimen
  assert.match(entry,/import \{ CapacitorPluginMlKitTextRecognition \} from '@pantrist\/capacitor-plugin-ml-kit-text-recognition'/);
  assert.match(entry,/window\.WoodWorkTextRecognition = CapacitorPluginMlKitTextRecognition/);
 });
+
+test('product specification documents the actual limited Android OCR capability',()=>{
+ assert.match(spec,/ML Kit text recognition for Latin-script labels and numerals/);
+ assert.match(spec,/does not interpret furniture parts, arrows, dimension lines, or Urdu handwriting/);
+ assert.match(spec,/manually inspect every OCR result/);
+ assert.match(spec,/web builds may not provide the native OCR service/);
+});
