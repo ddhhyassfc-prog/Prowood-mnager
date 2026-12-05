@@ -186,30 +186,40 @@ function extractSketchNumbers(text){
 function extractSketchNumberCandidates(result){
  const candidates=[];
  const blocks=Array.isArray(result?.blocks)?result.blocks:[];
- const appendNumbers=(text,box)=>{
-  const normalized=normalizeNumeralDigits(text||'');
-  let count=0;
-  for(const match of normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)){
-   if(Number.isFinite(Number(match[0]))){candidates.push({value:match[0],box});count++;}
-  }
-  return count;
+ const append=(value,box)=>{
+  if(Number.isFinite(Number(value)))candidates.push({value,box:box||null});
+ };
+ const unionBoxes=items=>{
+  const boxes=items.map(item=>item?.boundingBox).filter(box=>box&&[box.left,box.top,box.right,box.bottom].every(Number.isFinite));
+  if(!boxes.length)return null;
+  return {left:Math.min(...boxes.map(box=>box.left)),top:Math.min(...boxes.map(box=>box.top)),right:Math.max(...boxes.map(box=>box.right)),bottom:Math.max(...boxes.map(box=>box.bottom))};
  };
  for(const block of blocks){
   for(const line of Array.isArray(block?.lines)?block.lines:[]){
-   let elementCandidates=0;const elementValues=[];
-   for(const element of Array.isArray(line?.elements)?line.elements:[]){
-    const elementText=normalizeNumeralDigits(element?.text||'');
-    const values=[...elementText.matchAll(/\d+(?:\.\d+)?/g)].map(match=>match[0]);
-    elementValues.push(...values);
-    elementCandidates+=appendNumbers(element?.text,element?.boundingBox||line?.boundingBox||block?.boundingBox||null);
-   }
    const lineValues=extractSketchNumbers(line?.text||'');
-   // If ML Kit splits one continuous number (for example 123) into adjacent digit elements,
-   // use the complete line token and its shared box instead of treating 1, 2, 3 as dimensions.
-   if(lineValues.length===1&&elementValues.length>1&&elementValues.join('')===lineValues[0]){
-    candidates.splice(candidates.length-elementCandidates,elementCandidates);
-    appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
-   }else if(!elementCandidates)appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
+   const elements=Array.isArray(line?.elements)?line.elements:[];
+   const elementValues=elements.flatMap(element=>extractSketchNumbers(element?.text||'').map(value=>({value,element})));
+   // ML Kit may split a multi-number line into single-digit elements. Reassemble
+   // each line token independently so "123 48" remains two measurements.
+   let cursor=0;const grouped=[];
+   for(const target of lineValues){
+    let joined='',members=[];
+    while(cursor<elementValues.length&&joined.length<target.length){
+     const item=elementValues[cursor++];
+     joined+=item.value;members.push(item.element);
+    }
+    if(joined!==target){grouped.length=0;break;}
+    grouped.push({value:target,box:unionBoxes(members)});
+   }
+   if(lineValues.length&&grouped.length===lineValues.length&&cursor===elementValues.length){
+    grouped.forEach(item=>append(item.value,item.box||line?.boundingBox||block?.boundingBox));
+    continue;
+   }
+   if(elementValues.length){
+    elementValues.forEach(item=>append(item.value,item.element?.boundingBox||line?.boundingBox||block?.boundingBox));
+   }else{
+    lineValues.forEach(value=>append(value,line?.boundingBox||block?.boundingBox));
+   }
   }
  }
  return candidates;
