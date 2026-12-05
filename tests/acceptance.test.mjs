@@ -766,6 +766,8 @@ test('workshop logo data accepts only bounded base64 image data URIs',()=>{
 test('Android PDF bill uses the native Capacitor print dialog with browser fallback',()=>{
  assert.match(app,/window\.WoodWorkPrinter&&typeof window\.WoodWorkPrinter\.printHtml==='function'/);
  assert.match(app,/await window\.WoodWorkPrinter\.printHtml\(\{name:'Wood Work Pro - '\+billNo,html:printableHtml\}\)/);
+ assert.match(app,/const printableHtml='<!doctype html><html lang="'\\+lang\\+'" dir="'\\+dir\\+'"><head><meta charset="utf-8"><title>'\\+title\\+'<\\/title><style>/);
+ assert.match(app,/\\+'<\\/tbody><\\/table><\\/body><\\/html>'/);
  assert.ok(html.includes('<script src="./native-printer.js"></script><script src="./app.js"></script>'));
  assert.match(workflow,/npx esbuild native-printer-entry\.js --bundle --format=iife --outfile=www\/native-printer\.js/);
  assert.match(sw,/native-printer\.js/);
