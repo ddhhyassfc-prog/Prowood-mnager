@@ -467,17 +467,21 @@ async function readSketchText(){
 }
 function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
  const rectangles=[];
+ let invalid=0;
  for(const part of parts){
   const dims=String(part.size||'').split(' × ').map(Number);
-  if(dims.length!==2||dims.some(v=>!Number.isFinite(v)||v<=0))continue;
   const qty=Number(part.q);
-  if(!Number.isSafeInteger(qty)||qty<1)continue;
+  if(dims.length!==2||dims.some(v=>!Number.isFinite(v)||v<=0)||!Number.isSafeInteger(qty)||qty<1){invalid++;continue;}
   for(let i=0;i<qty;i++)rectangles.push({name:part.name,width:dims[0],height:dims[1]});
  }
+ if(invalid)return {sheets:[],unfit:invalid,sheetCount:0};
  rectangles.sort((a,b)=>Math.max(b.width,b.height)-Math.max(a.width,a.height)||Math.min(b.width,b.height)-Math.min(a.width,a.height));
  const sheets=[];
+ let unfit=0;
  for(const rect of rectangles){
-  if(rect.width>sheetWidth&&rect.height>sheetWidth||rect.width>sheetLength&&rect.height>sheetLength)return {sheets,unfit:rectangles.length,placements:[]};
+  const fitsNormal=rect.width<=sheetWidth&&rect.height<=sheetLength;
+  const fitsRotated=rect.height<=sheetWidth&&rect.width<=sheetLength;
+  if(!fitsNormal&&!fitsRotated){unfit++;continue;}
   let placed=false;
   for(let si=0;si<sheets.length&&!placed;si++){
    const sheet=sheets[si];
@@ -491,12 +495,11 @@ function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
    }
   }
   if(!placed){
-   let orientation=rect.width<=sheetWidth&&rect.height<=sheetLength?{width:rect.width,height:rect.height}:rect.height<=sheetWidth&&rect.width<=sheetLength?{width:rect.height,height:rect.width}:null;
-   if(!orientation)return {sheets,unfit:1,placements:[]};
+   const orientation=fitsNormal?{width:rect.width,height:rect.height}:{width:rect.height,height:rect.width};
    sheets.push({rows:[{height:orientation.height,used:orientation.width}]});
   }
  }
- return {sheets,unfit:0,sheetCount:sheets.length};
+ return {sheets,unfit,sheetCount:sheets.length};
 }
 function calculateSharedSheetPlan(projects,sheetWidth=48,sheetLength=96){
  const thicknesses=[...new Set(projects.flatMap(project=>(project.parts||[]).map(part=>String(part.t))))].filter(t=>/^\d+(?:\.\d+)?mm$/.test(t));
