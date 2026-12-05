@@ -1136,3 +1136,15 @@ test('door panel deductions follow selected hinge only and reject non-positive c
  assert.deepEqual(JSON.parse(JSON.stringify(calc({hinge:'2d',overallWidth:60,doorCount:3,rawHeight:30}))),{width:20,height:30});
  assert.equal(calc({hinge:'patti',overallWidth:6,doorCount:3,enteredPanelWidth:1,rawHeight:2}),null);
 });
+
+
+test('shared sheet summary exposes row width usage and leftover width for workshop verification',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\(projects,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const plan=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"الماری",parts:[{name:"سائیڈ 1",size:"18 × 96",q:1,t:"16mm"},{name:"سائیڈ 2",size:"18 × 96",q:1,t:"16mm"}]},{name:"کچن",parts:[{name:"باکس",size:"12 × 96",q:1,t:"16mm"}]}])})()');
+ assert.equal(plan.sheetWidth,48);
+ assert.equal(plan.sheetLength,96);
+ assert.equal(plan.materials[0].layout[0].rows[0].usedWidth,48);
+ assert.equal(plan.materials[0].layout[0].rows[0].remainingWidth,0);
+ assert.match(app,/row\.usedWidth\+'\/'+plan\.sheetWidth/);
+});
