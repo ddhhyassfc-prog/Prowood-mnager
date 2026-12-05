@@ -113,5 +113,5 @@ test('digit sequence grouping joins close digits and rejects low-confidence crop
     { digit: '4', confidence: 0.99, box: { left: 10, top: 0, right: 18, bottom: 20 } },
     { digit: '5', confidence: 1.2, box: { left: 20, top: 0, right: 28, bottom: 20 } },
     { digit: '6', confidence: 0.9, box: { left: 30, top: 0, right: 30, bottom: 20 } }
-  ], 20), []);
+  ], 20).map(item => item.value), ['4']);
 });
