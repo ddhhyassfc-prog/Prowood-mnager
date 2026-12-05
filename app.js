@@ -389,7 +389,7 @@ async function recognizeUrduDigitsFromSketch(file){
   const saveGroup=()=>{
    const confidence=Math.min(...group.map(item=>item.confidence));
    if(confidence>=0.55){
-    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left)),top:Math.min(...group.map(item=>item.box.top)),right:Math.max(...group.map(item=>item.box.right)),bottom:Math.max(...group.map(item=>item.box.bottom))}});
+    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left))/scale,top:Math.min(...group.map(item=>item.box.top))/scale,right:Math.max(...group.map(item=>item.box.right))/scale,bottom:Math.max(...group.map(item=>item.box.bottom))/scale}});
    }
   };
   for(let i=1;i<digits.length;i++){
