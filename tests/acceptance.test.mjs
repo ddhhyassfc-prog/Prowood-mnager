@@ -827,6 +827,7 @@ test('on-device OCR reads sketch text only and requires the user to review dimen
  assert.match(app,/ہر پیمائش خود چیک کریں/);
  assert.ok(html.includes('id="readSketchText"'));
  assert.ok(html.includes('id="sketchOcrText"'));
+ assert.match(html,/انگریزی ہندسوں اور لاطینی تحریر/);
  assert.match(workflow,/npm install/);
  const entry=readFileSync(new URL('../native-printer-entry.js',import.meta.url),'utf8');
  assert.match(entry,/import \{ CapacitorPluginMlKitTextRecognition \} from '@pantrist\/capacitor-plugin-ml-kit-text-recognition'/);
