@@ -833,9 +833,9 @@ test('bed top-view drawing labels its vertical dimension as depth while other vi
  
 test('on-device OCR extracts dimension numerals only and requires manual assignment and confirmation',()=>{
  assert.match(app,/async function readSketchText\(\)/);
- assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:dataUrl\.split\(','\)\[1\]\}\)/);
- assert.match(app,/const rawText=String\(result&&result\.text\|\|''\)\.trim\(\)/);
- assert.match(app,/const numbers=extractSketchNumbers\(rawText\)/);
+ assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:originalData\}\)/);
+ assert.match(app,/const originalResult=await window\.WoodWorkTextRecognition\.detectText/);
+ assert.match(app,/let numbers=extractSketchNumbers\(bestText\)/);
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.ok(html.includes('id="readSketchText"'));
  assert.ok(html.includes('id="sketchOcrText"'));
