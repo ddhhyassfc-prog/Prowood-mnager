@@ -103,7 +103,7 @@ jobs:
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'classes[0-9]*.dex'
           mkdir -p /tmp/wwp-apk-check
           unzip -q app/build/outputs/apk/debug/app-debug.apk 'classes*.dex' -d /tmp/wwp-apk-check
-          strings /tmp/wwp-apk-check/classes*.dex | grep -q 'UrduDigitClassifierPlugin'
+          python -c "from pathlib import Path; dex=list(Path('/tmp/wwp-apk-check').glob('classes*.dex')); assert dex and any(b'UrduDigitClassifierPlugin' in item.read_bytes() for item in dex), 'UrduDigitClassifierPlugin missing from APK DEX'"
       - uses: actions/upload-artifact@v4
         with:
           name: Wood-Work-Pro-Android-APK
