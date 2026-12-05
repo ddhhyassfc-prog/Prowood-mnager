@@ -91,6 +91,7 @@ train_ds = train_ds.map(
 ).prefetch(tf.data.AUTOTUNE)
 
 inputs = tf.keras.Input(shape=(IMAGE_SIZE, IMAGE_SIZE, 1), name="digit_image")
+x = inputs
 x = tf.keras.layers.Conv2D(32, 3, padding="same", activation="relu")(x)
 x = tf.keras.layers.BatchNormalization()(x)
 x = tf.keras.layers.Conv2D(32, 3, padding="same", activation="relu")(x)
