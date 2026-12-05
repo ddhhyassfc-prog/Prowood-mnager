@@ -148,7 +148,7 @@ test('sketch can be explicitly removed from the calculator and resets its confir
 });
 
 test('OCR candidate numbers can be explicitly assigned to width, height, depth and shelf positions',()=>{
- assert.match(app,/function renderSketchNumberAssignments\(numbers\)/);
+ assert.match(app,/function renderSketchNumberAssignments\(numbers,geometryHints=\[\]\)/);
  assert.match(app,/const unique=numbers\.map\(value=>String\(value\)\)/);
  assert.match(app,/function applySketchNumberAssignments\(\)/);
  assert.match(app,/const selectedAssignments=assignments\.map\(/);
@@ -883,8 +883,8 @@ test('product specification records number-only sketch reading, dimension-line c
  assert.match(spec,/reading Urdu words, labels, or sentences is not required/);
  assert.match(spec,/Target inputs include handwritten dimension numerals/);
  assert.match(spec,/Current implementation still relies on ML Kit Latin-script recognition/);
- assert.match(spec,/dimension-line, extension-line, and arrowhead cues/);
- assert.match(spec,/not implemented yet/);
+ assert.match(spec,/Arrowhead\/extension-line detection and reliable component-level association are still not implemented/);
+ assert.match(spec,/heuristic hints require validation on real workshop sketches/);
 });
 
 test('sketch OCR retries with an enlarged grayscale high-contrast image when available',()=>{
