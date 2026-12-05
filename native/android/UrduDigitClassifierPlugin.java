@@ -71,27 +71,9 @@ public class UrduDigitClassifierPlugin extends Plugin {
                 call.reject("تصویر نہیں پڑھی جا سکی");
                 return;
             }
-            int left = source.getWidth(), top = source.getHeight(), right = -1, bottom = -1;
-            for (int y = 0; y < source.getHeight(); y++) {
-                for (int x = 0; x < source.getWidth(); x++) {
-                    int pixel = source.getPixel(x, y);
-                    int gray = (int) (0.299 * ((pixel >> 16) & 255)
-                            + 0.587 * ((pixel >> 8) & 255) + 0.114 * (pixel & 255));
-                    if (gray < 200) {
-                        if (x < left) left = x;
-                        if (x > right) right = x;
-                        if (y < top) top = y;
-                        if (y > bottom) bottom = y;
-                    }
-                }
-            }
-            if (right < left || bottom < top) {
-                call.reject("crop میں کوئی واضح سیاہی/ہندسہ نہیں ملا");
-                return;
-            }
-            Bitmap digit = Bitmap.createBitmap(source, left, top,
-                    Math.max(1, right - left + 1), Math.max(1, bottom - top + 1));
-            Bitmap resized = Bitmap.createScaledBitmap(digit, 28, 28, true);
+            // The web segmenter supplies a tightly bounded crop with a small white margin.
+            // Resize that complete crop, matching the training pipeline's grayscale 28x28 resize.
+            Bitmap resized = Bitmap.createScaledBitmap(source, 28, 28, true);
             float[][][][] input = new float[1][28][28][1];
             for (int y = 0; y < 28; y++) {
                 for (int x = 0; x < 28; x++) {
@@ -114,7 +96,6 @@ public class UrduDigitClassifierPlugin extends Plugin {
             result.put("inputHeight", source.getHeight());
             call.resolve(result);
             source.recycle();
-            digit.recycle();
             resized.recycle();
         } catch (Exception error) {
             call.reject("اردو ہندسوں کا ماڈل چل نہیں سکا: " + error.getMessage(), error);
