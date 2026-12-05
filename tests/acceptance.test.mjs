@@ -221,7 +221,7 @@ test('shelf-door timber is included only from an explicitly entered length',()=>
  assert.ok(html.includes('id="shelfDoorWoodInches"'));
  assert.match(app,/const extraShelfWoodInches=projectType==='kitchen'\?Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\):0/);
  assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
- assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
+ assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\+timberFrameInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
 });
 
 test('door cut sizes use selected hinge deductions while drawer fronts remain manual',()=>{
@@ -454,7 +454,7 @@ test('wardrobe, bed, door and custom furniture use only explicitly entered cut p
  const end=app.indexOf("const sheetArea=",start);
  const block=app.slice(start,end);
  assert.ok(start>=0&&end>start);
- assert.match(block,/Side panels full height/);
+ assert.match(block,/add\('سائیڈ پینل',h,d,2\)/);
  assert.match(block,/else if\(!customParts\.length\)/);
  assert.match(html,/مجموعی سائز سے پارٹس خودکار فرض نہیں کیے جائیں گے/);
 });
@@ -666,7 +666,7 @@ test('customer name is optional while bill number remains required for customer 
 test('wood stock combines Patti-hinge allowance with manually entered shelf-door support length',()=>{
  assert.ok(html.includes('id="shelfDoorWoodInches"'));
  assert.match(app,/const extraShelfWoodInches=projectType==='kitchen'\?Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\):0/);
- assert.match(app,/const pattiWoodInches=\$\('hinge'\)\.value==='patti'&&doors>0\?doors\*2\*doorHeight:0/);
+ assert.match(app,/const pattiWoodInches=\$\('hinge'\)\.value==='patti'&&doors>0&&!timberFrameOnly\?doors\*2\*doorHeight:0/);
  assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
  assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
 });
