@@ -373,7 +373,7 @@ async function recognizeUrduDigitsFromSketch(file){
    let left=width,top=height,right=-1,bottom=-1,area=0;
    for(let x=span.start;x<=span.end;x++)for(let y=band.start;y<=band.end;y++)if(mask[y*width+x]){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);area++;}
    const w=right-left+1,h=bottom-top+1;
-   if(area<5||w<3||h<6||w/h>3.2||h/w>8.5)continue;
+   if(area<4||w<2||h<6||w/h>3.2||h/w>16)continue;
    const margin=2,x0=Math.max(0,left-margin),y0=Math.max(0,top-margin),x1=Math.min(width,right+margin+1),y1=Math.min(height,bottom+margin+1);
    const crop=document.createElement('canvas');crop.width=x1-x0;crop.height=y1-y0;
    const cropContext=crop.getContext('2d');if(!cropContext)continue;
