@@ -331,6 +331,75 @@ async function makeEnhancedSketchOcrImage(file){
  context.filter='grayscale(1) contrast(1.7)';context.drawImage(image,0,0,canvas.width,canvas.height);
  return canvas.toDataURL('image/jpeg',0.92).split(',')[1];
 }
+function groupSketchProjectionSegments(projection,threshold,maxGap){
+ const spans=[];let start=-1,last=-1;
+ for(let index=0;index<projection.length;index++){
+  if(projection[index]>=threshold){if(start<0)start=index;last=index;}
+  else if(start>=0&&index-last>maxGap){spans.push({start,end:last});start=-1;last=-1;}
+ }
+ if(start>=0)spans.push({start,end:last});
+ return spans;
+}
+async function recognizeUrduDigitsFromSketch(file){
+ const plugin=window.WoodWorkUrduDigitRecognition;
+ if(!plugin||typeof plugin.classifyDigit!=='function')return {candidates:[],width:0,height:0,unavailable:true};
+ const status=typeof plugin.getModelStatus==='function'?await plugin.getModelStatus():{ready:true};
+ if(!status.ready)return {candidates:[],width:0,height:0,unavailable:true};
+ const source=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
+ const image=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('تصویر نہیں کھل سکی'));item.src=source;});
+ const scale=Math.min(1,1600/Math.max(image.naturalWidth,image.naturalHeight));
+ const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
+ const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)return {candidates:[],width:canvas.width,height:canvas.height};
+ context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.filter='grayscale(1) contrast(1.7)';context.drawImage(image,0,0,canvas.width,canvas.height);
+ const {data,width,height}=context.getImageData(0,0,canvas.width,canvas.height);
+ const rowInk=new Uint32Array(height);
+ for(let y=0;y<height;y++)for(let x=0;x<width;x++){const i=(y*width+x)*4;const gray=data[i]*.299+data[i+1]*.587+data[i+2]*.114;if(gray<175)rowInk[y]++;}
+ const mask=new Uint8Array(width*height),rowProjection=new Uint32Array(height);
+ for(let y=0;y<height;y++){
+  // Ignore very long horizontal sketch strokes; they otherwise join separate labels into one band.
+  const longRule=rowInk[y]>width*.58;
+  if(longRule)continue;
+  for(let x=0;x<width;x++){const i=(y*width+x)*4;const gray=data[i]*.299+data[i+1]*.587+data[i+2]*.114;if(gray<175){mask[y*width+x]=1;rowProjection[y]++;}}
+ }
+ const rowBands=groupSketchProjectionSegments(rowProjection,Math.max(1,Math.round(width*.0007)),Math.max(4,Math.round(height*.004)));
+ const candidates=[];
+ for(const band of rowBands){
+  const bandHeight=band.end-band.start+1;if(bandHeight<7)continue;
+  const columns=new Uint32Array(width);
+  for(let y=band.start;y<=band.end;y++)for(let x=0;x<width;x++)if(mask[y*width+x])columns[x]++;
+  const spans=groupSketchProjectionSegments(columns,Math.max(1,Math.round(bandHeight*.025)),Math.max(2,Math.round(bandHeight*.10)));
+  const digits=[];
+  for(const span of spans){
+   let left=width,top=height,right=-1,bottom=-1,area=0;
+   for(let x=span.start;x<=span.end;x++)for(let y=band.start;y<=band.end;y++)if(mask[y*width+x]){left=Math.min(left,x);right=Math.max(right,x);top=Math.min(top,y);bottom=Math.max(bottom,y);area++;}
+   const w=right-left+1,h=bottom-top+1;
+   if(area<5||w<3||h<6||w/h>3.2||h/w>8.5)continue;
+   const margin=2,x0=Math.max(0,left-margin),y0=Math.max(0,top-margin),x1=Math.min(width,right+margin+1),y1=Math.min(height,bottom+margin+1);
+   const crop=document.createElement('canvas');crop.width=x1-x0;crop.height=y1-y0;
+   const cropContext=crop.getContext('2d');if(!cropContext)continue;
+   cropContext.fillStyle='#fff';cropContext.fillRect(0,0,crop.width,crop.height);cropContext.drawImage(canvas,x0,y0,crop.width,crop.height,0,0,crop.width,crop.height);
+   const base64=crop.toDataURL('image/png').split(',')[1];
+   const result=await plugin.classifyDigit({base64Image:base64});
+   const confidence=Number(result.confidence);
+   if(!Number.isFinite(result.digit)||!Number.isFinite(confidence))continue;
+   digits.push({digit:String(result.digit),confidence,box:{left:x0,top:y0,right:x1,bottom:y1}});
+  }
+  if(!digits.length)continue;
+  let group=[digits[0]];
+  const saveGroup=()=>{
+   const confidence=Math.min(...group.map(item=>item.confidence));
+   if(confidence>=0.55){
+    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left)),top:Math.min(...group.map(item=>item.box.top)),right:Math.max(...group.map(item=>item.box.right)),bottom:Math.max(...group.map(item=>item.box.bottom))}});
+   }
+  };
+  for(let i=1;i<digits.length;i++){
+   const gap=digits[i].box.left-group[group.length-1].box.right;
+   if(gap>bandHeight*.62){saveGroup();group=[digits[i]];}else group.push(digits[i]);
+  }
+  saveGroup();
+ }
+ return {candidates,width,height,unavailable:false};
+}
 async function readSketchText(){
  const file=$('sketchImage').files&&$('sketchImage').files[0];
  const output=$('sketchOcrText');
@@ -343,15 +412,29 @@ async function readSketchText(){
   let bestText=String(originalResult&&originalResult.text||'').trim();
   let bestResult=originalResult;
   let numbers=extractSketchNumbers(bestText);
+  let positioned=extractSketchNumberCandidates(bestResult);
+  let usedUrduDigitModel=false;
+  if(!numbers.length){
+   try{
+    const cnn=await recognizeUrduDigitsFromSketch(file);
+    if(cnn.candidates.length){
+     positioned=cnn.candidates;
+     numbers=cnn.candidates.map(item=>item.value);
+     bestText=numbers.join(' ');
+     usedUrduDigitModel=true;
+    }
+   }catch(modelError){/* Keep manual entry available if segmentation or on-device inference fails. */}
+  }
   try{
    const enhancedData=await makeEnhancedSketchOcrImage(file);
    const enhancedResult=await window.WoodWorkTextRecognition.detectText({base64Image:enhancedData});
    const enhancedText=String(enhancedResult&&enhancedResult.text||'').trim();
    const enhancedNumbers=extractSketchNumbers(enhancedText);
-   if(enhancedNumbers.length>numbers.length){bestText=enhancedText;bestResult=enhancedResult;numbers=enhancedNumbers;}
+   if(enhancedNumbers.length>numbers.length){bestText=enhancedText;bestResult=enhancedResult;numbers=enhancedNumbers;positioned=extractSketchNumberCandidates(bestResult);usedUrduDigitModel=false;}
   }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
-  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';const positioned=extractSketchNumberCandidates(bestResult);let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines.map(line=>({...line,arrowheads:detected.arrowheads.filter(item=>item.orientation===line.orientation&&item.line.position===line.position&&item.line.start===line.start&&item.line.end===line.end)})),detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
-  if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines.map(line=>({...line,arrowheads:detected.arrowheads.filter(item=>item.orientation===line.orientation&&item.line.position===line.position&&item.line.start===line.start&&item.line.end===line.end)})),detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
+  if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ پیمائش خود درج کریں');
+  else if(usedUrduDigitModel)toast('اردو ہندسوں کا ماڈل استعمال ہوا؛ ہر عدد کو خاکے سے ملا کر تصدیق کریں');
   else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
  finally{button.disabled=false;button.textContent='خاکے پر لکھی پیمائش پڑھیں';}
