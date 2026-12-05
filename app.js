@@ -149,11 +149,12 @@ function applySketchNumberAssignments(){
  let numbers=[];try{numbers=JSON.parse(panel.dataset.numbers||'[]');}catch(error){numbers=[];}
  if(!numbers.length){toast('پہلے خاکے کے ہندسے پڑھیں');return;}
  const assignments=[['sketchAssignWidth','width','چوڑائی'],['sketchAssignHeight','height','اونچائی'],['sketchAssignDepth','depth','گہرائی']];
- for(const [selectId,inputId,label] of assignments){
-  const selected=$(selectId).value;
-  if(selected===''){toast(label+' کے لیے خاکے کا ہندسہ منتخب کریں');return;}
-  $(inputId).value=numbers[Number(selected)];
- }
+ const selectedAssignments=assignments.map(([selectId,inputId,label])=>({inputId,label,selected:$(selectId).value}));
+ const missing=selectedAssignments.find(item=>item.selected==='');
+ if(missing){toast(missing.label+' کے لیے خاکے کا ہندسہ منتخب کریں');return;}
+ const mappedValues=selectedAssignments.map(item=>({inputId:item.inputId,value:numbers[Number(item.selected)]}));
+ if(mappedValues.some(item=>item.value===undefined)){toast('منتخب عدد درست نہیں؛ دوبارہ خاکے کے ہندسے منتخب کریں');return;}
+ for(const item of mappedValues)$(item.inputId).value=item.value;
  const shelfValues=[...$('sketchShelfCandidates').querySelectorAll('[data-sketch-shelf]:checked')].map(input=>numbers[Number(input.dataset.sketchShelf)]);
  if(shelfValues.length){$('shelves').value=shelfValues.length;$('shelfPositions').value=shelfValues.join('، ');}
  $('dimensionsConfirmed').checked=false;
