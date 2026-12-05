@@ -994,7 +994,8 @@ test('kitchen width must exceed both side panel thicknesses before top and botto
 test('sketch OCR uses each ML Kit text element box and safely falls back to the line box',()=>{
  assert.ok(app.includes('function extractSketchNumberCandidates(result)'));
  assert.ok(app.includes('element?.boundingBox||line?.boundingBox||block?.boundingBox'));
- assert.ok(app.includes("lineValues.length===1&&elementValues.length>1&&elementValues.join('')===lineValues[0]"));
+ assert.ok(app.includes('for(const target of lineValues)'));
+ assert.ok(app.includes('joined!==target'));
  assert.ok(app.includes('function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHeight)'));
  const normalizeStart=app.indexOf('function normalizeNumeralDigits');
  const normalizeEnd=app.indexOf('function extractSketchNumbers',normalizeStart);
