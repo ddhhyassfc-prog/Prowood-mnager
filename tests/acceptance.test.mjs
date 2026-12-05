@@ -960,3 +960,9 @@ test('changing cabinet height or shelf count cancels an in-progress sketch marki
  assert.match(app,/\$\('height'\)\.addEventListener\('input',cancelSketchMarkOnDimensionChange\)/);
  assert.match(app,/\$\('shelves'\)\.addEventListener\('input',cancelSketchMarkOnDimensionChange\)/);
 });
+
+
+test('sketch shelf marking uses pointer input and suppresses touch scrolling only while marking',()=>{
+ assert.match(app,/addEventListener\('pointerdown',event=>\{if\(sketchMarkState\.active\)\{event\.preventDefault\(\);handleSketchShelfMark\(event\);\}\}\)/);
+ assert.match(css,/\.sketch-preview\.marking\{cursor:crosshair;touch-action:none;/);
+});
