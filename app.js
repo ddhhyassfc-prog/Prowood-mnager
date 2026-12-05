@@ -297,14 +297,16 @@ async function detectSketchLineGeometry(file){
  return {lines:detectedLines,arrowheads,width:image.naturalWidth,height:image.naturalHeight};
 }
 
-function renderSketchNumberAssignments(numbers,geometryHints=[]){
+function renderSketchNumberAssignments(numbers,geometryHints=[],candidateDetails=[]){
  const panel=$('sketchNumberAssignments'),shelfList=$('sketchShelfCandidates');
  if(!panel||!shelfList)return;
  const unique=numbers.map(value=>String(value));
  if(!unique.length){panel.classList.add('hidden');shelfList.innerHTML='';return;}
- const options='<option value="">منتخب کریں</option>'+unique.map((value,index)=>'<option value="'+index+'">'+value+' انچ</option>').join('');
+ const confidenceLabel=index=>{const confidence=Number(candidateDetails[index]?.confidence);return Number.isFinite(confidence)&&confidence>=0&&confidence<=1?' — ماڈل confidence '+Math.round(confidence*100)+'%':'';};
+ const options='<option value="">منتخب کریں</option>'+unique.map((value,index)=>'<option value="'+index+'">'+value+' انچ'+confidenceLabel(index)+'</option>').join('');
  for(const id of ['sketchAssignWidth','sketchAssignHeight','sketchAssignDepth'])$(id).innerHTML=options;
- shelfList.innerHTML=unique.map((value,index)=>'<label class="confirm-row"><input type="checkbox" data-sketch-shelf="'+index+'"> شیلف '+value+' انچ پر</label>').join('');let hintPanel=$('sketchGeometryHints');if(!hintPanel){hintPanel=document.createElement('div');hintPanel.id='sketchGeometryHints';hintPanel.className='hint';shelfList.insertAdjacentElement('afterend',hintPanel);}hintPanel.textContent=geometryHints.length?geometryHints.map(item=>'ہندسہ '+item.value+': '+item.hint).join(' | '):'لکیروں کی سمت سے اندازہ دستیاب نہیں؛ ہر پیمائش خود دیکھ کر منتخب کریں۔';
+ shelfList.innerHTML=unique.map((value,index)=>'<label class="confirm-row"><input type="checkbox" data-sketch-shelf="'+index+'"> شیلف '+value+' انچ پر'+confidenceLabel(index)+'</label>').join('');
+ let hintPanel=$('sketchGeometryHints');if(!hintPanel){hintPanel=document.createElement('div');hintPanel.id='sketchGeometryHints';hintPanel.className='hint';shelfList.insertAdjacentElement('afterend',hintPanel);}const geometryText=geometryHints.length?geometryHints.map(item=>'ہندسہ '+item.value+': '+item.hint).join(' | '):'لکیروں کی سمت سے اندازہ دستیاب نہیں؛ ہر پیمائش خود دیکھ کر منتخب کریں۔';const hasConfidence=unique.some((value,index)=>confidenceLabel(index));hintPanel.textContent=geometryText+(hasConfidence?' ماڈل confidence صرف اندازہ ہے، درستگی کی ضمانت نہیں؛ اصل خاکے سے ہر عدد ملائیں۔':'');
  panel.dataset.numbers=JSON.stringify(unique);panel.classList.remove('hidden');
 }
 function applySketchNumberAssignments(){
@@ -454,7 +456,7 @@ async function readSketchText(){
    const enhancedNumbers=extractSketchNumbers(enhancedText);
    if(enhancedNumbers.length>numbers.length){bestText=enhancedText;bestResult=enhancedResult;numbers=enhancedNumbers;positioned=extractSketchNumberCandidates(bestResult);usedUrduDigitModel=false;}
   }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
-  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines.map(line=>({...line,arrowheads:detected.arrowheads.filter(item=>item.orientation===line.orientation&&item.line.position===line.position&&item.line.start===line.start&&item.line.end===line.end)})),detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines.map(line=>({...line,arrowheads:detected.arrowheads.filter(item=>item.orientation===line.orientation&&item.line.position===line.position&&item.line.start===line.start&&item.line.end===line.end)})),detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints,positioned);
   if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ پیمائش خود درج کریں');
   else if(usedUrduDigitModel)toast('اردو ہندسوں کا ماڈل استعمال ہوا؛ ہر عدد کو خاکے سے ملا کر تصدیق کریں');
   else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
