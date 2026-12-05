@@ -108,7 +108,7 @@ function isValidWorkshopLogo(value){return typeof value==='string'&&(value===''|
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveRates(){const keys=['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'];const candidate={...settings};for(const k of keys){const value=Number($(k).value);if(!Number.isFinite(value)||value<0){toast('تمام ریٹس صفر یا مثبت درست عدد میں درج کریں');return;}candidate[k]=value;}settings=candidate;save('ww_settings',settings);toast('ریٹس محفوظ ہوگئے');recalculateIfVisible();}
 function addCustom(){let name=$('customName').value.trim(),rate=Number($('customRate').value);if(!name||rate<0||!Number.isFinite(rate)){toast('نام اور درست ریٹ درج کریں');return}custom.push({name,rate});save('ww_custom',custom);$('customName').value='';$('customRate').value='';loadCustom();toast('میٹریل شامل ہوگیا')}
-function renderDrawings(w,h,d,doors,shelves,projectType='kitchen'){
+function renderDrawings(w,h,d,doors,shelves,projectType='kitchen',shelfPositions=[]){
  const frontW=320,frontH=230,doorCount=Math.max(1,Math.min(doors||1,12)),shelfCount=Math.max(0,Math.min(shelves,10));
  const frame='<rect x="100" y="40" width="320" height="230" fill="#eef3ef" stroke="#183b32" stroke-width="4"/>';
  const wardrobe='<line x1="206" y1="40" x2="206" y2="270" stroke="#6b8176" stroke-width="3"/><line x1="314" y1="40" x2="314" y2="270" stroke="#6b8176" stroke-width="3"/><line x1="108" y1="105" x2="198" y2="105" stroke="#9aab9f" stroke-width="3"/><line x1="214" y1="105" x2="306" y2="105" stroke="#9aab9f" stroke-width="3"/><line x1="322" y1="105" x2="412" y2="105" stroke="#9aab9f" stroke-width="3"/><line x1="214" y1="125" x2="306" y2="125" stroke="#183b32" stroke-width="3"/>';
@@ -120,7 +120,7 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen'){
  else if(projectType==='bed'){front=bed;frontTitle='بیڈ — اوپر سے ریفرنس';frontLabel='چوڑائی × گہرائی';}
  else if(projectType==='door'){front=door;frontTitle='دروازہ — فرنٹ ریفرنس';frontLabel='دروازے کا پٹ';}
  else if(projectType==='custom'){front=custom;frontTitle='کسٹم فرنیچر ریفرنس';frontLabel='کسٹم شکل';}
- else {const doorLines=Array.from({length:doorCount-1},(_,i)=>{const x=100+frontW*(i+1)/doorCount;return '<line x1="'+x+'" y1="40" x2="'+x+'" y2="270" stroke="#6b8176" stroke-width="2"/>';}).join('');const shelfLines=Array.from({length:shelfCount},(_,i)=>{const y=40+frontH*(i+1)/(shelfCount+1);return '<line x1="100" y1="'+y+'" x2="420" y2="'+y+'" stroke="#9aab9f" stroke-width="2" stroke-dasharray="5 3"/>';}).join('');front+=doorLines+shelfLines;}
+ else {const doorLines=Array.from({length:doorCount-1},(_,i)=>{const x=100+frontW*(i+1)/doorCount;return '<line x1="'+x+'" y1="40" x2="'+x+'" y2="270" stroke="#6b8176" stroke-width="2"/>';}).join('');const shelfLines=Array.from({length:shelfCount},(_,i)=>{const y=Array.isArray(shelfPositions)&&shelfPositions.length===shelfCount?270-frontH*(shelfPositions[i]/h):40+frontH*(i+1)/(shelfCount+1);return '<line x1="100" y1="'+y+'" x2="420" y2="'+y+'" stroke="#9aab9f" stroke-width="2" stroke-dasharray="5 3"/>';}).join('');front+=doorLines+shelfLines;}
  const side='<rect x="75" y="40" width="125" height="230" fill="#eef3ef" stroke="#183b32" stroke-width="4"/><text x="137" y="300" text-anchor="middle" font-size="14" fill="#183b32">'+sideTitle+'</text>';
  const frontVerticalDimension=projectType==='bed'?d:h;
  const frontVerticalLabel=projectType==='bed'?'گہرائی':'اونچائی';
@@ -173,10 +173,17 @@ function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWid
  const width=perDoorRaw-widthDeduction,height=rawHeight-heightDeduction;
  return width>0&&height>0?{width,height}:null;
 }
+function parseShelfPositions(raw,count,height){
+ const text=String(raw||'').trim();if(!text)return [];
+ const values=text.split(/[,،;；\s]+/).filter(Boolean).map(Number);
+ if(values.length!==count||values.some(v=>!Number.isFinite(v)||v<=0||v>=height))return null;
+ values.sort((x,y)=>x-y);if(values.some((v,i)=>i>0&&Math.abs(v-values[i-1])<0.01))return null;
+ return values;
+}
 function calculate(){
  if($('dimensionMode').value==='sketch'&&!sketchSelected){toast('خاکے والا طریقہ منتخب ہے؛ تصویر لگائیں یا سائز خود درج کرنے والا طریقہ منتخب کریں');return;}if($('dimensionMode').value==='sketch'&&!$('dimensionsConfirmed').checked){toast('خاکہ کی تمام پیمائش دیکھ کر تصدیق کریں؛ یا سائز خود درج کرنے والا طریقہ منتخب کریں');return;}
  const projectType=$('projectType').value,type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=projectType==='kitchen'?Number($('shelves').value):0,doors=projectType==='kitchen'?Number($('doors').value):0,drawers=projectType==='kitchen'?Number($('drawers').value):0,doorHeight=projectType==='kitchen'?Number($('doorHeight').value):0;
- if([w,h,d].some(v=>!Number.isFinite(v)||v<=0||v>240)){toast('ہر فرنیچر کی مجموعی چوڑائی، اونچائی اور گہرائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&(!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240)){toast('دروازے کی اونچائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&[s,doors,drawers].some(v=>!Number.isSafeInteger(v)||v<0)){toast('شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں');return}
+ if([w,h,d].some(v=>!Number.isFinite(v)||v<=0||v>240)){toast('ہر فرنیچر کی مجموعی چوڑائی، اونچائی اور گہرائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&(!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240)){toast('دروازے کی اونچائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&[s,doors,drawers].some(v=>!Number.isSafeInteger(v)||v<0)){toast('شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں');return}const shelfPositions=projectType==='kitchen'?parseShelfPositions($('shelfPositions').value,s,h):[];if(shelfPositions===null){toast('شیلف کی جگہوں کی تعداد شیلفوں کے برابر رکھیں؛ ہر جگہ نیچے سے انچ میں، الگ اور باڈی کی اونچائی سے کم ہو');return;}
  if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
  const thick=mat==='lasani'?Number(settings.lasaniThickness):Number(settings.uvThickness),thickLabel=thick+'mm',parts=[];
  const golaRunInches=Number($('golaRunInches').value||0);
@@ -278,7 +285,7 @@ function calculate(){
  if(pressSheets4)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 4mm',qty:pressSheets4,rate:settings.ratePress});
  if(pressSheets5)customerRows.push({name:'4×8 پریس شیٹ',size:'48 × 96 in · 5mm',qty:pressSheets5,rate:settings.ratePress});
  $('calculationNote').textContent=projectType==='kitchen'?'شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔':'یہ کٹنگ لسٹ صرف آپ کے درج کردہ کسٹم پارٹس پر مبنی ہے۔ شیٹ مقدار رقبے اور 18% ویسٹ کا تخمینہ ہے، نیسٹنگ پلان نہیں۔ فرنیچر کی مکمل 2D/3D ڈرائنگ ابھی خودکار طور پر نہیں بنتی۔';
- renderDrawings(w,h,d,projectType==='kitchen'?doors:0,projectType==='kitchen'?s:0,projectType);if(projectType!=='kitchen')$('drawingPreview').insertAdjacentHTML('beforeend','<p class="hint">یہ مجموعی سائز کا صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں۔</p>');$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
+ renderDrawings(w,h,d,projectType==='kitchen'?doors:0,projectType==='kitchen'?s:0,projectType,shelfPositions);if(projectType!=='kitchen')$('drawingPreview').insertAdjacentHTML('beforeend','<p class="hint">یہ مجموعی سائز کا صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں۔</p>');$('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
