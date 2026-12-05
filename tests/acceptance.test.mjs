@@ -1055,14 +1055,22 @@ test('kitchen side-panel width validation uses selected material thickness befor
  assert.doesNotMatch(head,/w<=2\*thick\/25\.4/);
 });
 
-test('timber-only lower kitchen frame splits width into owner-selected equal bays and excludes sheet carcass parts',()=>{
+test('timber-only lower kitchen frame supports automatic equal bays and owner-entered unequal bay widths',()=>{
  assert.ok(html.includes('id="woodFrameOnly"'));
  assert.ok(html.includes('id="woodFrameSections"'));
+ assert.ok(html.includes('id="woodFrameWidths"'));
  assert.match(app,/const woodFrameOnly=\$\('cabinetType'\)\.value==='lower'&&\$\('woodFrameOnly'\)\.checked/);
- assert.match(app,/const nominalBayWidth=w\/woodFrameSections/);
+ assert.match(app,/parseWoodFrameBayWidths\(\$\('woodFrameWidths'\)\.value,woodFrameSections,w\)/);
  assert.match(app,/add\('لکڑی چوکھٹا — اوپر\/نیچے',w,2,2,'لکڑی'\)/);
  assert.match(app,/const timberFrameInches=.*2\*w\+/);
  assert.match(app,/چوکھٹے کا حصہ /);
+ const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
+ const parser=app.match(/function parseWoodFrameBayWidths\(raw,count,totalWidth\)\{[\s\S]*?\n\}/)[0];
+ const parse=runInNewContext('(()=>{'+normalize+';return '+parser+'})()');
+ assert.deepEqual(Array.from(parse('16، 18، 15',3,49)),[16,18,15]);
+ assert.deepEqual(Array.from(parse('',3,48)),[16,16,16]);
+ assert.equal(parse('16، 18، 14',3,49),null);
+ assert.equal(parse('16، 18',3,49),null);
 });
 
 

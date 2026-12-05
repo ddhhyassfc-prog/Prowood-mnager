@@ -346,6 +346,14 @@ function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWid
  const width=perDoorRaw-widthDeduction,height=rawHeight-heightDeduction;
  return width>0&&height>0?{width,height}:null;
 }
+function parseWoodFrameBayWidths(raw,count,totalWidth){
+ const normalized=normalizeNumeralDigits(String(raw||'').trim());
+ if(!normalized)return Array.from({length:count},()=>totalWidth/count);
+ const values=normalized.split(/[,،;；\\s]+/).filter(Boolean).map(Number);
+ if(values.length!==count||values.some(value=>!Number.isFinite(value)||value<=0||value>240))return null;
+ const sum=values.reduce((total,value)=>total+value,0);
+ return Math.abs(sum-totalWidth)<=0.05?values:null;
+}
 function parseShelfPositions(raw,count,height){
  const text=normalizeNumeralDigits(String(raw||'').trim());if(!text)return [];
  const values=text.split(/[,،;；\s]+/).filter(Boolean).map(Number);
@@ -372,10 +380,11 @@ function calculate(){
  const woodFrameSections=Number($('woodFrameSections').value);
  if(woodFrameOnly){
   if(!Number.isSafeInteger(woodFrameSections)||woodFrameSections<1||woodFrameSections>20){toast('لکڑی کے چوکھٹے کے حصوں کی تعداد 1 سے 20 تک درج کریں');return;}
-  const nominalBayWidth=w/woodFrameSections;
+  const bayWidths=parseWoodFrameBayWidths($('woodFrameWidths').value,woodFrameSections,w);
+  if(!bayWidths){toast('حصوں کی الگ چوڑائیاں درست درج کریں؛ تمام حصوں کا مجموعہ کچن کی کل چوڑائی کے برابر ہونا چاہیے');return;}
   add('لکڑی چوکھٹا — اوپر/نیچے',w,2,2,'لکڑی');
   add('لکڑی چوکھٹا — سائیڈ/درمیانی کھڑے',h,2,woodFrameSections+1,'لکڑی');
-  for(let i=0;i<woodFrameSections;i++)parts.push({name:'چوکھٹے کا حصہ '+(i+1)+' (خالص تقسیم سے پہلے)',size:nominalBayWidth.toFixed(2)+' × '+h,q:1,t:'حوالہ'});
+  for(let i=0;i<woodFrameSections;i++)parts.push({name:'چوکھٹے کا حصہ '+(i+1),size:bayWidths[i].toFixed(2)+' × '+h,q:1,t:'حوالہ'});
  }else{
   // Sheet carcass remains the default unless the owner selects the timber-only lower frame.
   add('سائیڈ پینل',h,d,2);
