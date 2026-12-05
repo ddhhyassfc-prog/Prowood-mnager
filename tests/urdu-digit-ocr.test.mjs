@@ -67,4 +67,14 @@ test('OCR candidate extraction joins split digits and keeps separate measurement
     { text: '۱۶' }, { text: '۱۸' }, { text: '۱۵' }
   ] }] }] };
   assert.deepEqual(extractSketchNumberCandidates(separate).map(item => item.value), ['16', '18', '15']);
+
+  const mixedSplit = { blocks: [{ lines: [{ text: '۱۲۳، ۴۸', boundingBox: { left: 0, top: 0, right: 60, bottom: 12 }, elements: [
+    { text: '۱', boundingBox: { left: 0, top: 0, right: 8, bottom: 12 } },
+    { text: '۲', boundingBox: { left: 9, top: 0, right: 17, bottom: 12 } },
+    { text: '۳', boundingBox: { left: 18, top: 0, right: 26, bottom: 12 } },
+    { text: '۴۸', boundingBox: { left: 35, top: 0, right: 55, bottom: 12 } }
+  ] }] }] };
+  const grouped = extractSketchNumberCandidates(mixedSplit);
+  assert.deepEqual(grouped.map(item => item.value), ['123', '48']);
+  assert.deepEqual(grouped[0].box, { left: 0, top: 0, right: 26, bottom: 12 });
 });
