@@ -844,9 +844,11 @@ test('on-device OCR reads sketch text only and requires the user to review dimen
  assert.match(entry,/window\.WoodWorkTextRecognition = CapacitorPluginMlKitTextRecognition/);
 });
 
-test('product specification documents the actual limited Android OCR capability',()=>{
- assert.match(spec,/ML Kit text recognition for Latin-script labels and numerals/);
- assert.match(spec,/does not interpret furniture parts, arrows, dimension lines, or Urdu handwriting/);
- assert.match(spec,/manually inspect every OCR result/);
- assert.match(spec,/web builds may not provide the native OCR service/);
+test('product specification records Urdu sketch-reading requirements and the honest implementation gap',()=>{
+ assert.match(spec,/recognize Urdu handwritten labels\/notes, English and Urdu numerals/);
+ assert.match(spec,/detect dimension lines, extension lines, arrows\/arrowheads/);
+ assert.match(spec,/editable suggestions/);
+ assert.match(spec,/Current implementation is only ML Kit Latin-script text recognition/);
+ assert.match(spec,/A handwriting-capable Urdu model and representative real-sketch validation are required/);
+ assert.match(spec,/separate geometry\/diagram-understanding task/);
 });
