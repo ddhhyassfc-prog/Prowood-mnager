@@ -1006,3 +1006,9 @@ test('sketch line geometry uses original photo and remains optional when detecti
  assert.match(app,/catch\(geometryError\).*Manual number assignment remains available/);
  assert.match(app,/suggestSketchDimensionAssociations\(positioned,geometry,1,1\)/);
 });
+
+test('sketch geometry compares OCR boxes and detected lines in normalized image coordinates',()=>{
+ assert.match(app,/const cx=\(\(box\.left\+box\.right\)\/2\)\/Math\.max\(1,imageWidth\),cy=\(\(box\.top\+box\.bottom\)\/2\)\/Math\.max\(1,imageHeight\)/);
+ assert.match(app,/return \{lines:\[\.\.\.horizontal,\.\.\.vertical\]\.slice\(0,60\),width:image\.naturalWidth,height:image\.naturalHeight\}/);
+ assert.match(app,/suggestSketchDimensionAssociations\(positioned,detected\.lines,detected\.width,detected\.height\)/);
+});
