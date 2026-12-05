@@ -767,6 +767,7 @@ test('Android PDF bill uses the native Capacitor print dialog with browser fallb
  assert.match(app,/window\.WoodWorkPrinter&&typeof window\.WoodWorkPrinter\.printHtml==='function'/);
  assert.match(app,/await window\.WoodWorkPrinter\.printHtml\(\{name:'Wood Work Pro - '\+billNo,html:printableHtml\}\)/);
  assert.ok(app.includes("const printableHtml='<!doctype html>"));
+  assert.ok(app.includes('</style></head><body><div class=\"head\">'));
  assert.ok(app.includes("<head><meta charset="));
  assert.ok(app.includes("+'</tbody></table></body></html>';"));
  assert.ok(html.includes('<script src="./native-printer.js"></script><script src="./app.js"></script>'));
