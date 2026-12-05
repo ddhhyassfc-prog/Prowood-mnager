@@ -42,7 +42,8 @@ test('sketch OCR number extraction preserves multi-digit measurements', () => {
   assert.deepEqual(extractSketchNumbers('۱۲۳ × ۴۸'), ['123', '48']);
   assert.deepEqual(extractSketchNumbers('16،18،15'), ['16', '18', '15']);
   assert.deepEqual(extractSketchNumbers('١٦ / ۱۸ / 15'), ['16', '18', '15']);
-  assert.deepEqual(extractSketchNumbers('۶۷٫۵'), ['67']);
+  assert.equal(normalizeNumeralDigits('۶۷٫۵'), '67.5');
+  assert.deepEqual(extractSketchNumbers('۶۷٫۵'), ['67.5']);
 });
 
 test('wooden chowkhat bay widths accept measured sections that add to total width', () => {
