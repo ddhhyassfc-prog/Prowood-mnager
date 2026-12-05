@@ -229,7 +229,7 @@ async function detectSketchLineGeometry(file){
  const image=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('تصویر نہیں کھل سکی'));item.src=source;});
  const scale=Math.min(1,1200/Math.max(image.naturalWidth,image.naturalHeight));
  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(image.naturalWidth*scale));canvas.height=Math.max(1,Math.round(image.naturalHeight*scale));
- const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)return [];
+ const context=canvas.getContext('2d',{willReadFrequently:true});if(!context)return {lines:[],arrowheads:[],width:image.naturalWidth,height:image.naturalHeight};
  context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);context.filter='grayscale(1) contrast(1.5)';context.drawImage(image,0,0,canvas.width,canvas.height);
  const {data,width,height}=context.getImageData(0,0,canvas.width,canvas.height);
  const dark=(x,y)=>{const i=(y*width+x)*4;return (data[i]*.299+data[i+1]*.587+data[i+2]*.114)<145;};

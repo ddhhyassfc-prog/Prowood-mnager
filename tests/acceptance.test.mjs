@@ -1023,6 +1023,9 @@ test('sketch line geometry uses original photo and remains optional when detecti
  assert.match(app,/suggestSketchDimensionAssociations\(positioned,detected\.lines\.map\(line=>/);
 });
 
+test('sketch geometry returns a consistent empty result when canvas pixel access is unavailable',()=>{
+  assert.match(app,/if\(!context\)return \{lines:\[\],arrowheads:\[\],width:image\.naturalWidth,height:image\.naturalHeight\}/);
+});
 test('sketch geometry compares OCR boxes and detected lines in normalized image coordinates',()=>{
  assert.match(app,/const cx=\(\(box\.left\+box\.right\)\/2\)\/Math\.max\(1,imageWidth\),cy=\(\(box\.top\+box\.bottom\)\/2\)\/Math\.max\(1,imageHeight\)/);
  assert.match(app,/return \{lines:detectedLines,arrowheads,width:image\.naturalWidth,height:image\.naturalHeight\}/);
