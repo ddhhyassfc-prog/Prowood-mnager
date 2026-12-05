@@ -353,7 +353,7 @@ function groupSketchDigitPredictions(digits,bandHeight){
  const candidates=[];let group=[ordered[0]];
  const saveGroup=()=>{
   const confidence=Math.min(...group.map(item=>item.confidence));
-  if(confidence>=0.55){
+  if(confidence>=0.70){
    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left)),top:Math.min(...group.map(item=>item.box.top)),right:Math.max(...group.map(item=>item.box.right)),bottom:Math.max(...group.map(item=>item.box.bottom))}});
   }
  };
