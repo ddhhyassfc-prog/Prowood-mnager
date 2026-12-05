@@ -79,16 +79,18 @@ public class UrduDigitClassifierPlugin extends Plugin {
             call.reject("ایک ہندسے کی crop تصویر درکار ہے");
             return;
         }
+        Bitmap source = null;
+        Bitmap resized = null;
         try {
             byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
-            Bitmap source = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+            source = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             if (source == null) {
                 call.reject("تصویر نہیں پڑھی جا سکی");
                 return;
             }
             // The web segmenter supplies a tightly bounded crop with a small white margin.
             // Resize that complete crop, matching the training pipeline's grayscale 28x28 resize.
-            Bitmap resized = Bitmap.createScaledBitmap(source, 28, 28, true);
+            resized = Bitmap.createScaledBitmap(source, 28, 28, true);
             float[][][][] input = new float[1][28][28][1];
             for (int y = 0; y < 28; y++) {
                 for (int x = 0; x < 28; x++) {
@@ -100,9 +102,23 @@ public class UrduDigitClassifierPlugin extends Plugin {
                 }
             }
             float[][] probabilities = new float[1][10];
-            getInterpreter().run(input, probabilities);
+            Interpreter model = getInterpreter();
+            synchronized (model) {
+                model.run(input, probabilities);
+            }
             int best = 0;
-            for (int i = 1; i < 10; i++) if (probabilities[0][i] > probabilities[0][best]) best = i;
+            float probabilitySum = 0f;
+            for (int i = 0; i < 10; i++) {
+                float probability = probabilities[0][i];
+                if (!Float.isFinite(probability) || probability < 0f || probability > 1f) {
+                    throw new IllegalStateException("ماڈل نے غیر درست probability دی");
+                }
+                probabilitySum += probability;
+                if (probability > probabilities[0][best]) best = i;
+            }
+            if (probabilitySum < 0.95f || probabilitySum > 1.05f) {
+                throw new IllegalStateException("ماڈل کے probabilities کا مجموعہ درست نہیں");
+            }
             JSObject result = new JSObject();
             result.put("digit", best);
             result.put("confidence", probabilities[0][best]);
@@ -110,10 +126,12 @@ public class UrduDigitClassifierPlugin extends Plugin {
             result.put("inputWidth", source.getWidth());
             result.put("inputHeight", source.getHeight());
             call.resolve(result);
-            source.recycle();
-            resized.recycle();
         } catch (Exception error) {
             call.reject("اردو ہندسوں کا ماڈل چل نہیں سکا: " + error.getMessage(), error);
+        } finally {
+            if (resized != null && resized != source && !resized.isRecycled()) resized.recycle();
+            if (source != null && !source.isRecycled()) source.recycle();
         }
     }
+}
 }
