@@ -97,6 +97,8 @@ jobs:
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/NotoNastaliqUrdu.ttf'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/OFL.txt'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/app.js'
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/public/app.js | cmp --silent - www/app.js
+          unzip -p app/build/outputs/apk/debug/app-debug.apk assets/public/models/urdu_digit_cnn.tflite | cmp --silent - model-artifact/urdu_digit_cnn.tflite
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/models/urdu_digit_cnn.tflite'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'classes[0-9]*.dex'
           mkdir -p /tmp/wwp-apk-check
