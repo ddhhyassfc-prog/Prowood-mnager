@@ -46,9 +46,24 @@ public class UrduDigitClassifierPlugin extends Plugin {
         JSObject result = new JSObject();
         try {
             Interpreter model = getInterpreter();
+            float[][][][] smokeInput = new float[1][28][28][1];
+            float[][] smokeOutput = new float[1][10];
+            model.run(smokeInput, smokeOutput);
+            float probabilitySum = 0f;
+            for (float probability : smokeOutput[0]) {
+                if (!Float.isFinite(probability) || probability < 0f) {
+                    throw new IllegalStateException("ماڈل نے غیر درست probability دی");
+                }
+                probabilitySum += probability;
+            }
+            if (probabilitySum < 0.95f || probabilitySum > 1.05f) {
+                throw new IllegalStateException("ماڈل کا output probability مجموعہ درست نہیں");
+            }
             result.put("ready", true);
+            result.put("runtimeSmokeTest", true);
             result.put("inputShape", "1x28x28x1");
             result.put("classes", 10);
+            result.put("probabilitySum", probabilitySum);
             result.put("modelError", (String) null);
         } catch (Exception error) {
             result.put("ready", false);
