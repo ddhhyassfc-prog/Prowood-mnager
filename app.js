@@ -174,7 +174,7 @@ function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWid
  return width>0&&height>0?{width,height}:null;
 }
 function calculate(){
- if(sketchSelected&&!$('dimensionsConfirmed').checked){toast('خاکہ کی تمام پیمائش دیکھ کر تصدیق کریں');return;}
+ if($('dimensionMode').value==='sketch'&&!sketchSelected){toast('خاکے والا طریقہ منتخب ہے؛ تصویر لگائیں یا سائز خود درج کرنے والا طریقہ منتخب کریں');return;}if($('dimensionMode').value==='sketch'&&!$('dimensionsConfirmed').checked){toast('خاکہ کی تمام پیمائش دیکھ کر تصدیق کریں؛ یا سائز خود درج کرنے والا طریقہ منتخب کریں');return;}
  const projectType=$('projectType').value,type=$('cabinetType').value,mat=$('materialType').value,w=Number($('width').value),h=Number($('height').value),d=Number($('depth').value),s=projectType==='kitchen'?Number($('shelves').value):0,doors=projectType==='kitchen'?Number($('doors').value):0,drawers=projectType==='kitchen'?Number($('drawers').value):0,doorHeight=projectType==='kitchen'?Number($('doorHeight').value):0;
  if([w,h,d].some(v=>!Number.isFinite(v)||v<=0||v>240)){toast('ہر فرنیچر کی مجموعی چوڑائی، اونچائی اور گہرائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&(!Number.isFinite(doorHeight)||doorHeight<=0||doorHeight>240)){toast('دروازے کی اونچائی 1 سے 240 انچ کے درمیان درج کریں');return}if(projectType==='kitchen'&&[s,doors,drawers].some(v=>!Number.isSafeInteger(v)||v<0)){toast('شیلف، دروازوں اور درازوں کی تعداد صفر یا مثبت مکمل عدد میں درج کریں');return}
  if(!$('billNumber').value.trim())$('billNumber').value='WP-'+new Date().toISOString().slice(0,10).replace(/-/g,'')+'-'+String(Date.now()).slice(-4);
