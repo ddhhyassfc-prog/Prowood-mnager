@@ -21,6 +21,7 @@ let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(val
 let customerRows=[];
 let sketchSelected=false;
 let sketchObjectUrl=null;
+let sketchMarkState={active:false,step:'idle',top:null,bottom:null,shelves:[]};
 let customParts=readStored('ww_custom_parts',[],value=>Array.isArray(value)&&value.every(isValidCustomPart));
 let customPartsByType=readStored('ww_custom_parts_by_type',{},isValidCustomPartsByType);
 let activeProjectType=$('projectType')?.value||'kitchen';
@@ -126,7 +127,49 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen',shelfPositions
  const frontVerticalLabel=projectType==='bed'?'گہرائی':'اونچائی';
  $('drawingPreview').innerHTML='<div class="drawing-grid"><div class="drawing-card"><h4>'+frontTitle+'</h4><svg viewBox="0 0 560 340" role="img" aria-label="2D furniture reference view">'+front+'<text x="260" y="22" text-anchor="middle" font-size="15" fill="#183b32">'+w+' in</text><text x="72" y="160" text-anchor="middle" font-size="15" fill="#183b32">'+frontVerticalDimension+' in</text><text x="260" y="300" text-anchor="middle" font-size="14" fill="#183b32">'+frontLabel+' · '+frontVerticalLabel+'</text></svg></div><div class="drawing-card"><h4>'+sideTitle+'</h4><svg viewBox="0 0 300 340" role="img" aria-label="2D cabinet side elevation">'+side+'<text x="137" y="16" text-anchor="middle" font-size="14" fill="#183b32">'+d+' in</text><text x="50" y="160" text-anchor="middle" font-size="14" fill="#183b32">'+h+' in</text></svg></div><div class="drawing-card"><h4>3D بصری پری ویو</h4><svg viewBox="0 0 360 300" role="img" aria-label="Visual 3D cabinet preview"><polygon points="80,70 145,35 285,35 220,70" fill="#dce8df" stroke="#183b32" stroke-width="3"/><polygon points="220,70 285,35 285,225 220,265" fill="#b8cbbf" stroke="#183b32" stroke-width="3"/><rect x="80" y="70" width="140" height="195" fill="#edf3ee" stroke="#183b32" stroke-width="3"/><text x="150" y="285" text-anchor="middle" font-size="13" fill="#183b32">'+w+' × '+h+' × '+d+' in</text></svg><p class="hint">یہ صرف بصری حوالہ ہے؛ اصل پارٹس، جوڑ اور کٹنگ سائز خود درج کریں۔</p></div></div>';
 }
-function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){if($('sketchOcrText'))$('sketchOcrText').value='';if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';}sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';} $('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
+function resetSketchShelfMarks(message='خاکے کے نشان صاف ہوگئے'){
+ sketchMarkState={active:false,step:'idle',top:null,bottom:null,shelves:[]};
+ $('sketchPreview').classList.remove('marking');
+ $('sketchMarkStatus').textContent=message;
+}
+function startSketchShelfMarks(){
+ if(!sketchSelected||!$('sketchPreview').src){toast('پہلے خاکے کی تصویر منتخب کریں');return;}
+ if($('projectType').value!=='kitchen'){toast('خاکے سے شیلف نشان کرنے کا طریقہ فی الحال کچن کیبنٹ کے لیے ہے');return;}
+ const count=Number($('shelves').value),height=Number($('height').value);
+ if(!Number.isSafeInteger(count)||count<1||count>10||!Number.isFinite(height)||height<=0){toast('پہلے 1 سے 10 شیلف کی تعداد اور باڈی کی اونچائی درج کریں');return;}
+ sketchMarkState={active:true,step:'top',top:null,bottom:null,shelves:[],count,height};
+ $('sketchPreview').classList.add('marking');
+ $('sketchMarkStatus').textContent='مرحلہ 1/2: تصویر میں کیبنٹ/باڈی کا اوپر والا کنارہ منتخب کریں۔';
+}
+function handleSketchShelfMark(event){
+ if(!sketchMarkState.active)return;
+ const image=$('sketchPreview'),rect=image.getBoundingClientRect();
+ const y=Math.max(0,Math.min(1,(event.clientY-rect.top)/rect.height));
+ if(sketchMarkState.step==='top'){
+  sketchMarkState.top=y;sketchMarkState.step='bottom';
+  $('sketchMarkStatus').textContent='مرحلہ 2/2: اب باڈی کا نیچے والا کنارہ منتخب کریں۔';return;
+ }
+ if(sketchMarkState.step==='bottom'){
+  if(y<=sketchMarkState.top+0.02){toast('نیچے والا کنارہ اوپر والے کنارے سے نیچے منتخب کریں');return;}
+  sketchMarkState.bottom=y;sketchMarkState.step='shelves';
+  $('sketchMarkStatus').textContent='اب تصویر میں ہر شیلف کی افقی لائن منتخب کریں ('+sketchMarkState.count+' باقی)۔';return;
+ }
+ if(sketchMarkState.step==='shelves'){
+  const {top,bottom,height,count,shelves}=sketchMarkState;
+  if(y<=top||y>=bottom){toast('شیلف کی لائن باڈی کے اوپر اور نیچے والے کناروں کے درمیان منتخب کریں');return;}
+  const inches=(bottom-y)/(bottom-top)*height;
+  if(shelves.some(v=>Math.abs(v-inches)<0.25)){toast('یہ شیلف پہلے منتخب ہو چکی ہے');return;}
+  shelves.push(inches);
+  if(shelves.length<count){
+   $('sketchMarkStatus').textContent='شیلف '+shelves.length+'/'+count+' منتخب؛ مزید '+(count-shelves.length)+' لائنیں منتخب کریں۔';return;
+  }
+  const values=shelves.slice().sort((a,b)=>a-b).map(v=>Number(v.toFixed(1)));
+  $('shelfPositions').value=values.join(', ');
+  resetSketchShelfMarks('خاکے سے منتخب شیلف جگہیں نیچے درج ہوگئیں: '+values.join('، ')+' انچ۔ حساب سے پہلے تصدیق کریں۔');
+  toast('شیلف کی جگہیں سائز کے خانے میں درج ہوگئیں');
+ }
+}
+function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){resetSketchShelfMarks('خاکہ ہٹا دیا گیا؛ شیلف کے نشان بھی صاف ہوگئے۔');if($('sketchOcrText'))$('sketchOcrText').value='';if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';}sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';} $('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
 function normalizeNumeralDigits(value){
  return String(value??'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
 }
@@ -320,7 +363,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
 function updateProjectTypeUI(){const isKitchen=$('projectType').value==='kitchen';$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;document.querySelectorAll('.kitchen-only').forEach(label=>label.classList.toggle('hidden',!isKitchen));}
 $('projectType').addEventListener('change',()=>{switchProjectCustomParts();updateProjectTypeUI();});updateProjectTypeUI();
-$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>{previewSketch(e.target.files[0]);$('sketchOcrText').value='';});$('dimensionMode').addEventListener('change',()=>{$('sketchAssistPanel').classList.toggle('hidden',$('dimensionMode').value!=='sketch');$('dimensionsConfirmed').checked=false;});$('readSketchText').addEventListener('click',readSketchText);$('applySketchAssignments').addEventListener('click',applySketchNumberAssignments);$('removeSketch').addEventListener('click',()=>{$('sketchImage').value='';previewSketch(null);toast('خاکہ ہٹا دیا گیا');});$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('addBulkParts').addEventListener('click',addBulkCustomParts);$('clearCustomParts').addEventListener('click',clearCustomParts);
+$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>{previewSketch(e.target.files[0]);$('sketchOcrText').value='';});$('dimensionMode').addEventListener('change',()=>{$('sketchAssistPanel').classList.toggle('hidden',$('dimensionMode').value!=='sketch');$('dimensionsConfirmed').checked=false;});$('markSketchShelves').addEventListener('click',startSketchShelfMarks);$('resetSketchMarks').addEventListener('click',()=>{resetSketchShelfMarks();});$('sketchPreview').addEventListener('click',handleSketchShelfMark);$('readSketchText').addEventListener('click',readSketchText);$('applySketchAssignments').addEventListener('click',applySketchNumberAssignments);$('removeSketch').addEventListener('click',()=>{$('sketchImage').value='';previewSketch(null);toast('خاکہ ہٹا دیا گیا');});$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('addBulkParts').addEventListener('click',addBulkCustomParts);$('clearCustomParts').addEventListener('click',clearCustomParts);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-hw-del]');if(!b)return;hardwareCatalog.splice(Number(b.dataset.hwDel),1);saveHardwareCatalog();loadHardwareCatalog();recalculateIfVisible();});
 $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[data-part-del]');if(!b)return;customParts.splice(Number(b.dataset.partDel),1);saveProjectCustomParts();loadCustomParts();recalculateIfVisible();});
