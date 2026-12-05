@@ -190,9 +190,10 @@ test('shelf-door timber is included only from an explicitly entered length',()=>
  assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
 });
 
-test('door and drawer front panels enter cut list only from explicitly supplied dimensions',()=>{
+test('door cut sizes use selected hinge deductions while drawer fronts remain manual',()=>{
  for(const id of ['doorPanelWidth','drawerFrontWidth','drawerFrontHeight']) assert.ok(html.includes('id="'+id+'"'));
- assert.match(app,/if\(doorPanelWidth>0\)\{[\s\S]*?add\('دروازہ پینل',doorPanelWidth,doorHeight,doors\)/);
+ assert.match(app,/calculateDoorPanelCutSize\(\{hinge:\$\('hinge'\)\.value,overallWidth:w,doorCount:doors,enteredPanelWidth:doorPanelWidth,rawHeight:doorHeight\}\)/);
+ assert.match(app,/add\('دروازہ پینل',doorCut\.width,doorCut\.height,doors\)/);
  assert.match(app,/if\(drawerFrontWidth>0\)\{[\s\S]*?add\('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers\)/);
  assert.match(app,/دراز فرنٹ کی چوڑائی اور اونچائی دونوں درج کریں/);
  assert.match(app,/گیپ یا اوورلے خود سے فرض نہیں کیا گیا/);
@@ -847,18 +848,18 @@ test('on-device OCR extracts dimension numerals only and requires manual assignm
 test('product specification records number-only sketch reading, dimension-line cues and honest OCR limits',()=>{
  assert.match(spec,/reading Urdu words, labels, or sentences is not required/);
  assert.match(spec,/Target inputs include handwritten dimension numerals/);
- assert.match(spec,/Current implementation still relies on ML Kit Latin-script recognition/);
+ assert.match(spec,/Current implementation still relies on ML Kit Latin-script text recognition/);
  assert.match(spec,/dimension-line, extension-line, and arrowhead cues/);
  assert.match(spec,/not implemented yet/);
 });
 
 test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
  assert.match(app,/function extractSketchNumbers\(text\)/);
- assert.match(app,/replace\(\/[۰-۹٠-٩]\//);
+ assert.match(app,/replace\(\/\[۰-۹٠-٩\]\//);
  assert.match(app,/const numbers=extractSketchNumbers\(rawText\)/);
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.match(html,/خاکے سے ملنے والے ہندسے/);
- assert.match(html,/کون سا ہندسہ لمبائی، چوڑائی یا گہرائی ہے/);
+ assert.match(html,/لمبائی، چوڑائی یا گہرائی خود درج اور تصدیق کریں/);
 });
 test('Urdu, Arabic-Indic and Western dimension numerals normalize to plain numbers',()=>{
  const declaration=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/);
