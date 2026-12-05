@@ -125,3 +125,8 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - 3D hinge: subtract 0.25 inch (2 soter) from each per-door raw width and 0.25 inch (2 soter) from each door's raw height.
 - 2D hinge: no automatic width or height deduction.
 - Never combine Patti/lar and 3D deductions. Reject any result with a zero or negative final door dimension.
+
+
+## Shelf-position input and drawing
+- Kitchen users may optionally enter each shelf height in inches measured upward from the cabinet bottom, separated by commas. The number of positions must equal the shelf count; positions must be unique and strictly inside the cabinet height. The 2D front reference uses these heights when supplied; if left blank, it retains the evenly spaced illustrative layout.
+- This manual position control is a reliable fallback; current sketch OCR still extracts numerals only and does not infer shelf position, arrows, or dimension-line geometry.
