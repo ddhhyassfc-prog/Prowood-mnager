@@ -494,7 +494,7 @@ test('bulk custom cut-part entry validates every row before saving any parts',()
  assert.match(html,/id="bulkPartsInput"/);
  assert.match(html,/id="addBulkParts"/);
  assert.match(app,/function addBulkCustomParts\(\)/);
- assert.match(app,/raw\.split\(\/\\r\?\\n\//);
+ assert.match(app,/raw\.split\(\/\r\?\n\//);
  assert.ok(app.includes("entry.line.split(/[,،]/)"));
  assert.match(app,/if\(errors\.length\)\{toast\(/);
  assert.match(app,/customParts\.push\(\.\.\.parsed\);saveProjectCustomParts\(\)/);
@@ -621,7 +621,7 @@ test('optional workshop tax and registration details persist, restore, and appea
 
 test('workshop tax field markup uses a real line break, not visible backslash characters',()=>{
  assert.ok(html.includes('</label>\n<label>ٹیکس / رجسٹریشن نمبر'));
- assert.ok(!html.includes('\\n<label>ٹیکس / رجسٹریشن نمبر'));
+ assert.ok(!html.includes('\n<label>ٹیکس / رجسٹریشن نمبر'));
 });
 
 
@@ -768,7 +768,7 @@ test('customer PDF export escapes workshop, customer and material text before wr
  assert.ok(written.includes('&lt;b&gt;Workshop&lt;/b&gt;'));
  assert.ok(written.includes('&lt;img src=x onerror=alert(1)&gt;'));
  assert.ok(written.includes('&lt;svg onload=alert(1)&gt;'));
- assert.doesNotMatch(written,/<(?:img|svg|b)\\b/i);
+ assert.doesNotMatch(written,/<(?:img|svg|b)\b/i);
 });
 
 
@@ -917,14 +917,14 @@ test('kitchen shelf drawing uses owner-entered shelf heights when supplied and k
 
 
 test('sketch OCR normalizes Western, Urdu and Arabic-Indic digits into usable dimensions',()=>{
- const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
- const extract=app.match(/function extractSketchNumbers\\(text\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
+ const extract=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/)[0];
  const scope=runInNewContext('({normalize:'+normalize+',extract:'+extract+'})');
  assert.deepEqual(Array.from(scope.extract('123، ۱۲۳، ١٢٣، 16.5')),['123','123','123','16.5']);
 });
 test('manual shelf positions accept Urdu and Arabic-Indic numerals as well as Western digits',()=>{
- const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
- const declaration=app.match(/function parseShelfPositions\\(raw,count,height\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
+ const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\s\S]*?\n\}/)[0];
  const scope=runInNewContext('({normalize:'+normalize+',parse:'+declaration+'})');
  assert.deepEqual(Array.from(scope.parse('۸، ١٦، 24',3,30)),[8,16,24]);
 });
