@@ -120,6 +120,7 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
 
 test('manual dimensions remain available as a fallback when sketch recognition is unclear',()=>{
  assert.ok(html.includes('id="dimensionMode"'));
+ assert.ok(html.includes('id="sketchAssistPanel" class="hidden"'));
  assert.match(html,/value="manual">سائز خود درج کریں/);
  assert.match(html,/value="sketch">خاکے سے سمجھنے کی کوشش کریں/);
  assert.match(html,/اگر خاکہ واضح نہ ہو یا ہندسے درست نہ پڑھیں تو سائز خود درج کریں/);
@@ -127,6 +128,8 @@ test('manual dimensions remain available as a fallback when sketch recognition i
  assert.match(app,/dimensionMode'\)\.value==='sketch'&&!\$\('dimensionsConfirmed'\)\.checked/);
  assert.match(app,/\$\('width'\)\.value/);
  assert.match(app,/\$\('shelves'\)\.value/);
+ assert.match(app,/dimensionMode'\)\.addEventListener\('change'/);
+ assert.match(app,/sketchAssistPanel'\)\.classList\.toggle\('hidden'/);
 });
 test('sketch can be explicitly removed from the calculator and resets its confirmation',()=>{
  assert.match(html,/id="removeSketch"[^>]*class="secondary hidden"/);
