@@ -106,7 +106,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Example sheet/part planning: for 16-inch depth and 8-foot length with a center shelf, the owner expects three 16 × 96-inch pieces.
 - Example across a 5-foot width: the owner expects three 16 × 60-inch pieces and describes a 30 × 48-inch remaining piece. Preserve this as a workshop example, but verify the exact sheet orientation/cutting layout before encoding it as a general nesting rule; area estimates are not optimized cutting plans.
 - Door width with a lar/frame: divide the usable opening across the number of doors after subtracting a total 4-inch frame allowance. Example: 60-inch opening / 3 doors, after 4-inch allowance, gives about 18.67 inches each (approximately 18 inches only if the workshop deliberately rounds down).
-- Patti/lar doors: subtract 4 inches from total available width before dividing by the door count (equivalently, subtract 4/doorCount from each equal panel); subtract 3 inches from raw door height. 3D hinges: subtract 1/2 inch from each door panel's raw width and 1/2 inch from raw door height. 2D hinges: no automatic size deduction. Never stack Patti/lar and 3D deductions. A manually entered per-door width is pre-deduction.
+- Patti/lar doors: subtract 4 inches from total available width before dividing by the door count (equivalently, subtract 4/doorCount from each equal panel); subtract 3 inches from raw door height. 3D hinges: subtract 1/4 inch (2 soter) from each door panel's raw width and 1/4 inch (2 soter) from each door's raw height. 2D hinges: no automatic size deduction. Never stack Patti/lar and 3D deductions. A manually entered per-door width is pre-deduction.
 - These rules must be explicit inputs/conditions in the calculator and have unit tests before they affect customer cut lists.
 
 
@@ -119,6 +119,6 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 ## Confirmed door cut-size deductions
 - Door-height and optional per-door-width inputs are raw/pre-deduction measurements; the calculator applies the selected hinge rule once.
 - Patti/lar: subtract 4 inches from total width before dividing equally across doors, or subtract 4/doorCount from each manually supplied raw per-door width; subtract 3 inches from height.
-- 3D hinge: subtract 0.5 inch from each per-door raw width and 0.5 inch from height.
+- 3D hinge: subtract 0.25 inch (2 soter) from each per-door raw width and 0.25 inch (2 soter) from each door's raw height.
 - 2D hinge: no automatic width or height deduction.
 - Never combine Patti/lar and 3D deductions. Reject any result with a zero or negative final door dimension.
