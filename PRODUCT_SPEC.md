@@ -92,12 +92,16 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
 
 
-## Sketch photo confirmation and limited OCR
-- Allow the owner to upload and preview a photo of a hand-drawn paper sketch.
-- On supported Android builds, provide ML Kit text recognition for Latin-script labels and numerals when the native recognition service/model is available.
-- OCR output is text only: it does not interpret furniture parts, arrows, dimension lines, or Urdu handwriting.
-- The owner must manually inspect every OCR result, enter/correct the dimensions, and confirm them before calculating.
-- Do not describe this feature as automatic sketch-to-cut-list or handwriting recognition; web builds may not provide the native OCR service.
+## Sketch reading: required full workflow and current implementation gap
+- The owner can upload and preview a photo of a hand-drawn furniture sketch.
+- Required target: recognize Urdu handwritten labels/notes, English and Urdu numerals (including 123-style dimensions), and mixed Urdu/English writing from the sketch.
+- Required target: detect dimension lines, extension lines, arrows/arrowheads, and associate a written measurement with the correct line/part where the drawing is sufficiently clear.
+- Required target: present extracted text, detected measurements, and line/arrow associations as editable suggestions; never silently convert uncertain sketch interpretation into a material calculation.
+- The owner must review and confirm every suggested dimension and its associated part before calculating.
+- Current implementation is only ML Kit Latin-script text recognition on supported Android builds. It does not meet the Urdu handwriting or dimension-line interpretation requirements.
+- Treat Arabic-script OCR models such as PP-OCRv5 Arabic/Urdu as candidates for printed/mixed text evaluation, not proof of Urdu handwriting accuracy. A handwriting-capable Urdu model and representative real-sketch validation are required before claiming Urdu handwriting support.
+- Dimension-line and arrow interpretation is a separate geometry/diagram-understanding task; OCR text detection alone cannot satisfy it.
+- Web builds may not provide the native OCR service.
 
 
 ## Press/back sheet estimation and bill rows
