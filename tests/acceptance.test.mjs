@@ -123,6 +123,7 @@ test('sketch preview revokes replaced and cleared object URLs to avoid leaking i
  assert.match(app,/if\(sketchObjectUrl\)URL\.revokeObjectURL\(sketchObjectUrl\)/);
  assert.match(app,/URL\.revokeObjectURL\(sketchObjectUrl\);sketchObjectUrl=null/);
  assert.match(app,/img\.removeAttribute\('src'\)/);
+ assert.match(app,/img\.classList\.add\('hidden'\);\$\('dimensionsConfirmed'\)\.checked=false/);
 });
 
 test('sketch image preview requires manual dimension confirmation',()=>{
