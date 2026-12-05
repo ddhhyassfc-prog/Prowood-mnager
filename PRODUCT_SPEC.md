@@ -19,7 +19,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - PVC Gola profile: 8 ft stock.
 - Drawer runners: Soft Close, one pair per drawer unless user changes the rule.
 - Patti hinge stock: 6 ft and 7 ft. A 6 ft length serves three 2 ft doors; use 7 ft stock for doors taller than 2 ft. Preserve user-supplied workshop cutting rules and ask for confirmation where a rule is not defined.
-- Hinge options: Patti, 2D, 3D. For 2D/3D kitchen hinges, do not add Patti-hinge wood allowance.
+- Hinge options: Patti/lar frame, 2D, 3D. For 2D/3D kitchen hinges, do not add Patti-hinge wood allowance. Door cut sizes apply the selected hinge deductions described below.
 - Battan and steel nails/keel are included only when required by the selected design.
 - UV fronts do not receive extra press/lamination on the UV face.
 - Accessories are included only when selected/required.
@@ -99,14 +99,14 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Never infer which dimension a number belongs to from its value alone; never silently use an uncertain OCR result.
 - Current implementation still relies on ML Kit Latin-script recognition on supported Android builds. The app now normalizes Urdu/Arabic digit characters if they are returned by OCR, but this normalization does not make the OCR engine capable of recognizing handwritten Urdu numerals.
 - Handwritten numeral accuracy is not yet proven on representative workshop sketches. Do not claim it is complete until tested on real photos.
-- Dimension-line/arrow interpretation is not required for the initial number-only workflow; if later enabled, it must be separately validated.
+- The intended sketch workflow should also use dimension-line, extension-line, and arrowhead cues to suggest which nearby number belongs to length, width, depth, or a component. This geometry association is a separate computer-vision task and is not implemented yet; suggestions must remain editable and require owner confirmation.
 - Web builds may not provide the native OCR service.
 
 ## Owner-provided calculation examples requiring implementation/verification
 - Example sheet/part planning: for 16-inch depth and 8-foot length with a center shelf, the owner expects three 16 × 96-inch pieces.
 - Example across a 5-foot width: the owner expects three 16 × 60-inch pieces and describes a 30 × 48-inch remaining piece. Preserve this as a workshop example, but verify the exact sheet orientation/cutting layout before encoding it as a general nesting rule; area estimates are not optimized cutting plans.
 - Door width with a lar/frame: divide the usable opening across the number of doors after subtracting a total 4-inch frame allowance. Example: 60-inch opening / 3 doors, after 4-inch allowance, gives about 18.67 inches each (approximately 18 inches only if the workshop deliberately rounds down).
-- Door height allowance: subtract 3 inches when a lar/frame is fitted; for 3D hinges, subtract only 1/2 inch. Do not apply both allowances together.
+- Patti/lar doors: subtract 4 inches from total available width before dividing by the door count (equivalently, subtract 4/doorCount from each equal panel); subtract 3 inches from raw door height. 3D hinges: subtract 1/2 inch from each door panel's raw width and 1/2 inch from raw door height. 2D hinges: no automatic size deduction. Never stack Patti/lar and 3D deductions. A manually entered per-door width is pre-deduction.
 - These rules must be explicit inputs/conditions in the calculator and have unit tests before they affect customer cut lists.
 
 
@@ -114,3 +114,11 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Back/press sheet selection defaults to “not included”; it is added only when the owner explicitly selects 4 mm or 5 mm.
 - Estimate 4 mm and 5 mm press-sheet area separately and round each thickness to its own 48 × 96 inch stock sheet count with the configured waste allowance. Never combine unlike thicknesses into one sheet count.
 - Customer material exports list each used press-sheet thickness separately and use English material names when English bill language is selected.
+
+
+## Confirmed door cut-size deductions
+- Door-height and optional per-door-width inputs are raw/pre-deduction measurements; the calculator applies the selected hinge rule once.
+- Patti/lar: subtract 4 inches from total width before dividing equally across doors, or subtract 4/doorCount from each manually supplied raw per-door width; subtract 3 inches from height.
+- 3D hinge: subtract 0.5 inch from each per-door raw width and 0.5 inch from height.
+- 2D hinge: no automatic width or height deduction.
+- Never combine Patti/lar and 3D deductions. Reject any result with a zero or negative final door dimension.
