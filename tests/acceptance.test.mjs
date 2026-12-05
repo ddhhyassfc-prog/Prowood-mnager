@@ -489,7 +489,7 @@ test('overall dimensions stay visible for all projects while kitchen-specific in
  for(const id of ["cabinetType","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
  assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=/);
  assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)/);
- assert.match(app,/addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\);\$\('cabinetType'\)\.addEventListener\('change',updateProjectTypeUI\);\$\('woodFrameOnly'\)\.addEventListener\('change',updateProjectTypeUI\);updateProjectTypeUI\(\)/);
+ assert.match(app,/let lastAutoDepth=12;\$\('depth'\)\.addEventListener\('input',\(\)=>\{lastAutoDepth=null;\}\);\$\('projectType'\)\.addEventListener\('change',\(\)=>\{if\(lastAutoDepth!==null\)/);
 });
 
 test('custom cut parts can be cleared only after explicit confirmation and persisted empty',()=>{
@@ -503,7 +503,7 @@ test('custom cut parts are isolated by project type and survive switching',()=>{
  assert.match(app,/let customPartsByType=readStored\('ww_custom_parts_by_type',\{\},isValidCustomPartsByType\)/);
  assert.match(app,/function saveProjectCustomParts\(\)[\s\S]*?save\('ww_custom_parts_by_type',customPartsByType\)[\s\S]*?save\('ww_custom_parts',customParts\)/);
  assert.match(app,/function switchProjectCustomParts\(\)[\s\S]*?activeProjectType=next;customParts=Array\.isArray\(customPartsByType\[next\]\)\?customPartsByType\[next\]:\[\]/);
- assert.match(app,/\$\('projectType'\)\.addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\)/);
+ assert.match(app,/\$\('projectType'\)\.addEventListener\('change',\(\)=>\{if\(lastAutoDepth!==null\)[\s\S]*?switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\)/);
  assert.match(app,/customPartsByType,hardwareCatalog/);
  assert.match(app,/const nextPartsByType=d\.customPartsByType/);
 });
