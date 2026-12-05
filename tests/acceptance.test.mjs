@@ -121,6 +121,11 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
 test('manual dimensions remain available as a fallback when sketch recognition is unclear',()=>{
  assert.ok(html.includes('id="dimensionMode"'));
  assert.ok(html.includes('id="sketchAssistPanel" class="hidden"'));
+ assert.ok(html.includes('id="markSketchShelves"'));
+ assert.ok(html.includes('id="resetSketchMarks"'));
+ assert.match(app,/function startSketchShelfMarks\(\)/);
+ assert.match(app,/function handleSketchShelfMark\(event\)/);
+ assert.match(app,/\$\('shelfPositions'\)\.value=values\.join\(', '\)/);
  assert.match(html,/value="manual">سائز خود درج کریں/);
  assert.match(html,/value="sketch">خاکے سے سمجھنے کی کوشش کریں/);
  assert.match(html,/اگر خاکہ واضح نہ ہو یا ہندسے درست نہ پڑھیں تو سائز خود درج کریں/);
