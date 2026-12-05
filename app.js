@@ -176,7 +176,7 @@ function handleSketchShelfMark(event){
 }
 function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){resetSketchShelfMarks('خاکہ ہٹا دیا گیا؛ شیلف کے نشان بھی صاف ہوگئے۔');if($('sketchOcrText'))$('sketchOcrText').value='';if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';}sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';} $('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
 function normalizeNumeralDigits(value){
- return String(value??'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
+ return String(value??'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10)).replace(/٫/g,'.').replace(/٬/g,',');
 }
 function extractSketchNumbers(text){
  const normalized=normalizeNumeralDigits(text);
