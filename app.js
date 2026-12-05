@@ -343,17 +343,24 @@ function groupSketchProjectionSegments(projection,threshold,maxGap){
  return spans;
 }
 function groupSketchDigitPredictions(digits,bandHeight){
- if(!digits.length)return [];
- const candidates=[];let group=[digits[0]];
+ const ordered=(Array.isArray(digits)?digits:[]).filter(item=>{
+  const box=item&&item.box;
+  const digit=Number(item&&item.digit),confidence=Number(item&&item.confidence);
+  return Number.isInteger(digit)&&digit>=0&&digit<=9&&Number.isFinite(confidence)&&confidence>=0&&confidence<=1&&box&&
+   ['left','top','right','bottom'].every(key=>Number.isFinite(box[key]))&&box.right>box.left&&box.bottom>box.top;
+ }).map(item=>({...item,digit:String(item.digit)})).sort((a,b)=>a.box.left-b.box.left);
+ if(!ordered.length)return [];
+ const candidates=[];let group=[ordered[0]];
  const saveGroup=()=>{
   const confidence=Math.min(...group.map(item=>item.confidence));
   if(confidence>=0.55){
    candidates.push({value:group.map(item=>item.digit).join(''),confidence,box:{left:Math.min(...group.map(item=>item.box.left)),top:Math.min(...group.map(item=>item.box.top)),right:Math.max(...group.map(item=>item.box.right)),bottom:Math.max(...group.map(item=>item.box.bottom))}});
   }
  };
- for(let i=1;i<digits.length;i++){
-  const gap=digits[i].box.left-group[group.length-1].box.right;
-  if(gap>bandHeight*.62){saveGroup();group=[digits[i]];}else group.push(digits[i]);
+ const gapLimit=Math.max(0,Number(bandHeight)||0)*.62;
+ for(let i=1;i<ordered.length;i++){
+  const gap=ordered[i].box.left-group[group.length-1].box.right;
+  if(gap>gapLimit){saveGroup();group=[ordered[i]];}else group.push(ordered[i]);
  }
  saveGroup();
  return candidates;
