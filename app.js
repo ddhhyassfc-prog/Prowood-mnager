@@ -120,7 +120,8 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen',shelfPositions
  let front=frame,frontTitle='2D فرنٹ ویو',sideTitle='سائیڈ ویو',frontLabel='فرنٹ';
  if(projectType==='wardrobe'){front=frame+wardrobe;frontTitle='الماری — فرنٹ ریفرنس';frontLabel='الماری کے خانے';}
  else if(projectType==='bed'){front=bed;frontTitle='بیڈ — اوپر سے ریفرنس';frontLabel='چوڑائی × گہرائی';}
- else if(projectType==='door'){front=door;frontTitle='دروازہ — فرنٹ ریفرنس';frontLabel='دروازے کا پٹ';}\n else if(projectType==='ironingStand'){front=ironingStand;frontTitle='استری اسٹینڈ — بصری ریفرنس';frontLabel='اسٹینڈ کی چوڑائی';sideTitle='اسٹینڈ کی سائیڈ';}
+ else if(projectType==='door'){front=door;frontTitle='دروازہ — فرنٹ ریفرنس';frontLabel='دروازے کا پٹ';}
+ else if(projectType==='ironingStand'){front=ironingStand;frontTitle='استری اسٹینڈ — بصری ریفرنس';frontLabel='اسٹینڈ کی چوڑائی';sideTitle='اسٹینڈ کی سائیڈ';}
  else if(projectType==='custom'){front=custom;frontTitle='کسٹم فرنیچر ریفرنس';frontLabel='کسٹم شکل';}
  else {const doorLines=Array.from({length:doorCount-1},(_,i)=>{const x=100+frontW*(i+1)/doorCount;return '<line x1="'+x+'" y1="40" x2="'+x+'" y2="270" stroke="#6b8176" stroke-width="2"/>';}).join('');const shelfLines=Array.from({length:shelfCount},(_,i)=>{const y=Array.isArray(shelfPositions)&&shelfPositions.length===shelfCount?270-frontH*(shelfPositions[i]/h):40+frontH*(i+1)/(shelfCount+1);return '<line x1="100" y1="'+y+'" x2="420" y2="'+y+'" stroke="#9aab9f" stroke-width="2" stroke-dasharray="5 3"/>';}).join('');front+=doorLines+shelfLines;}
  const side='<rect x="75" y="40" width="125" height="230" fill="#eef3ef" stroke="#183b32" stroke-width="4"/><text x="137" y="300" text-anchor="middle" font-size="14" fill="#183b32">'+sideTitle+'</text>';
