@@ -199,7 +199,7 @@ function extractSketchNumberCandidates(result){
    let elementCandidates=0;const elementValues=[];
    for(const element of Array.isArray(line?.elements)?line.elements:[]){
     const elementText=normalizeNumeralDigits(element?.text||'');
-    const values=[...elementText.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)].map(match=>match[0]);
+    const values=[...elementText.matchAll(/\\d+(?:\\.\\d+)?/g)].map(match=>match[0]);
     elementValues.push(...values);
     elementCandidates+=appendNumbers(element?.text,element?.boundingBox||line?.boundingBox||block?.boundingBox||null);
    }
