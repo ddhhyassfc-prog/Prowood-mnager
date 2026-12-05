@@ -1044,3 +1044,5 @@ test('timber-only lower kitchen frame splits width into owner-selected equal bay
  assert.match(app,/const timberFrameInches=.*2\*w\+/);
  assert.match(app,/چوکھٹے کا حصہ /);
 });
+
+\ntest('ironing stand is a separate project type with its own Urdu/English bill label and visual reference',()=>{\n assert.ok(html.includes('<option value="ironingStand">استری اسٹینڈ</option>'));\n assert.match(app,/ironingStand:'استری اسٹینڈ — کسٹم کٹنگ کیلکولیٹر'/);\n assert.match(app,/ironingStand:\\{ur:'استری اسٹینڈ',en:'Ironing Stand'\\}/);\n assert.match(app,/projectType==='ironingStand'\\)\\{front=ironingStand/);\n assert.match(app,/const projectTypes=\\['kitchen','wardrobe','bed','door','ironingStand','custom'\\]/);\n});\n
