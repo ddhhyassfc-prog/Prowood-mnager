@@ -878,5 +878,5 @@ test('door cut-size helper applies only the selected hinge deduction',()=>{
  assert.equal(calculateDoor({hinge:'patti',overallWidth:4,doorCount:2,rawHeight:2}),null);
 });
 test('number-only sketch workflow and owner-provided dimension examples are documented without overstating OCR',()=>{
- for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','only 1/2 inch']) assert.ok(spec.includes(phrase),phrase);
+ for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','subtract 1/2 inch']) assert.ok(spec.includes(phrase),phrase);
 });
