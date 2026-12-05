@@ -418,15 +418,21 @@ async function readSketchText(){
  const file=$('sketchImage').files&&$('sketchImage').files[0];
  const output=$('sketchOcrText');
  if(!file){toast('پہلے خاکے کی تصویر منتخب کریں');return;}
- if(!window.WoodWorkTextRecognition||typeof window.WoodWorkTextRecognition.detectText!=='function'){toast('خاکے کی تحریر پڑھنے کے لیے Android ایپ درکار ہے');return;}
+ const hasTextOcr=!!(window.WoodWorkTextRecognition&&typeof window.WoodWorkTextRecognition.detectText==='function');
  const button=$('readSketchText');button.disabled=true;button.textContent='پڑھ رہا ہے...';output.value='';
  try{
   const originalData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
-  const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
-  let bestText=String(originalResult&&originalResult.text||'').trim();
-  let bestResult=originalResult;
-  let numbers=extractSketchNumbers(bestText);
-  let positioned=extractSketchNumberCandidates(bestResult);
+  let bestText='';
+  let bestResult=null;
+  let numbers=[];
+  let positioned=[];
+  if(hasTextOcr){
+   const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
+   bestText=String(originalResult&&originalResult.text||'').trim();
+   bestResult=originalResult;
+   numbers=extractSketchNumbers(bestText);
+   positioned=extractSketchNumberCandidates(bestResult);
+  }
   let usedUrduDigitModel=false;
   if(!numbers.length){
    try{
@@ -439,7 +445,7 @@ async function readSketchText(){
     }
    }catch(modelError){/* Keep manual entry available if segmentation or on-device inference fails. */}
   }
-  try{
+  if(hasTextOcr)try{
    const enhancedData=await makeEnhancedSketchOcrImage(file);
    const enhancedResult=await window.WoodWorkTextRecognition.detectText({base64Image:enhancedData});
    const enhancedText=String(enhancedResult&&enhancedResult.text||'').trim();
