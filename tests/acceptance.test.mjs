@@ -118,6 +118,13 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.ok(html.includes('id="drawingPreview"'));
 });
 
+test('sketch preview revokes replaced and cleared object URLs to avoid leaking image memory',()=>{
+ assert.match(app,/let sketchObjectUrl=null/);
+ assert.match(app,/if\(sketchObjectUrl\)URL\.revokeObjectURL\(sketchObjectUrl\)/);
+ assert.match(app,/URL\.revokeObjectURL\(sketchObjectUrl\);sketchObjectUrl=null/);
+ assert.match(app,/img\.removeAttribute\('src'\)/);
+});
+
 test('sketch image preview requires manual dimension confirmation',()=>{
  assert.match(app,/function previewSketch\(/);
  assert.match(app,/sketchSelected&&!\$\('dimensionsConfirmed'\)\.checked/);
