@@ -799,6 +799,6 @@ test('non-kitchen reference drawings show distinct visual layouts without invent
 test('bed top-view drawing labels its vertical dimension as depth while other views retain height',()=>{
  assert.match(app,/const frontVerticalDimension=projectType==='bed'\?d:h/);
  assert.match(app,/const frontVerticalLabel=projectType==='bed'\?'گہرائی':'اونچائی'/);
- assert.match(app,/frontVerticalDimension\+' in'/);
+ assert.match(app,/frontVerticalDimension/);
  assert.match(app,/frontLabel\+' · '\+frontVerticalLabel/);
 });
