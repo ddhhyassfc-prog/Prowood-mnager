@@ -883,7 +883,8 @@ test('product specification records number-only sketch reading, dimension-line c
  assert.match(spec,/reading Urdu words, labels, or sentences is not required/);
  assert.match(spec,/Target inputs include handwritten dimension numerals/);
  assert.match(spec,/Current implementation still relies on ML Kit Latin-script recognition/);
- assert.match(spec,/checks line endpoints for paired diagonal strokes that may resemble arrowheads/);\n  assert.match(spec,/Reliable component-level association remains unimplemented/);
+ assert.match(spec,/checks line endpoints for paired diagonal strokes that may resemble arrowheads/);
+  assert.match(spec,/Reliable component-level association remains unimplemented/);
  assert.match(spec,/heuristic hints require validation on real workshop sketches/);
 });
 
