@@ -448,7 +448,7 @@ test('hardware catalogue actually adds and renders more than 100 user-defined it
 });
 
 test('wardrobe, bed, door and custom furniture use only explicitly entered cut parts',()=>{
- assert.match(html,/id="projectType"><option value="kitchen">کچن<\/option><option value="wardrobe">الماری<\/option><option value="bed">بیڈ<\/option><option value="door">دروازہ<\/option><option value="custom">دیگر فرنیچر<\/option>/);
+ assert.match(html,/id="projectType"><option value="kitchen">کچن<\/option><option value="wardrobe">الماری<\/option><option value="bed">بیڈ<\/option><option value="door">دروازہ<\/option><option value="ironingStand">استری اسٹینڈ<\/option><option value="custom">دیگر فرنیچر<\/option>/);
  assert.match(app,/const projectType=\$\('projectType'\)\.value/);
  const start=app.indexOf("if(projectType==='kitchen'){");
  const end=app.indexOf("const sheetArea=",start);
