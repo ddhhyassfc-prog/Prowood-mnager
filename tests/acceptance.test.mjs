@@ -1018,3 +1018,12 @@ test('sketch dimension-line association uses the detected stroke span rather tha
  assert.match(app,/crossStart=line\.crossStart\/height,end:line\.crossEnd\/height/);
  assert.match(app,/const within=horizontal\?cx>=line\.start&&cx<=line\.end:cy>=line\.start&&cy<=line\.end/);
 });
+
+test('kitchen side-panel width validation uses selected material thickness before calculation',()=>{
+ const start=app.indexOf('function calculate(){');
+ const end=app.indexOf('const thick=mat===',start);
+ const head=app.slice(start,end);
+ assert.match(head,/panelThickness=mat==='lasani'\?Number\(settings\.lasaniThickness\):Number\(settings\.uvThickness\)/);
+ assert.match(head,/w<=2\*panelThickness\/25\.4/);
+ assert.doesNotMatch(head,/w<=2\*thick\/25\.4/);
+});
