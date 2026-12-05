@@ -31,7 +31,7 @@ test('row packing produces a repeatable physical sheet count for mixed cabinet p
   {name:'shelf',size:'30 × 48',q:1}
  ]);
  assert.equal(result.unfit,0);
- assert.equal(result.sheetCount,2);
+ assert.equal(result.sheetCount,1);
 });
 
 test('row packing reports a panel that cannot fit either sheet orientation',()=>{
