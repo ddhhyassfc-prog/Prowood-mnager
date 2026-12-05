@@ -202,7 +202,7 @@ test('customer bill canvas logo does not overlap the centered workshop title',()
 
 test('custom Lasani and UV parts are estimated and priced as separate sheet materials',()=>{
  assert.match(app,/const lasaniSheets=Math\.max\(lasaniAreaSheets,lasaniPack\.unfit\?0:lasaniPack\.sheetCount\)/);
- assert.match(app,/const uvSheets=uvArea>0\?Math\.ceil\(uvArea\/sheetArea\*1\.18\):0/);
+ assert.match(app,/const uvSheets=Math\.max\(uvAreaSheets,uvPack\.unfit\?0:uvPack\.sheetCount\)/);
  assert.match(app,/4×8 لسانی شیٹ/);
  assert.match(app,/4×8 UV شیٹ/);
 });
