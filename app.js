@@ -189,7 +189,7 @@ function extractSketchNumberCandidates(result){
  const appendNumbers=(text,box)=>{
   const normalized=normalizeNumeralDigits(text||'');
   let count=0;
-  for(const match of normalized.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)){
+  for(const match of normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)){
    if(Number.isFinite(Number(match[0]))){candidates.push({value:match[0],box});count++;}
   }
   return count;
