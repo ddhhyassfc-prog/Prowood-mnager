@@ -92,16 +92,22 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Render a simple 3D visual preview and clearly label it as visual-only, not a validated joinery or cutting drawing.
 
 
-## Sketch reading: required full workflow and current implementation gap
-- The owner can upload and preview a photo of a hand-drawn furniture sketch.
-- Required target: recognize Urdu handwritten labels/notes, English and Urdu numerals (including 123-style dimensions), and mixed Urdu/English writing from the sketch.
-- Required target: detect dimension lines, extension lines, arrows/arrowheads, and associate a written measurement with the correct line/part where the drawing is sufficiently clear.
-- Required target: present extracted text, detected measurements, and line/arrow associations as editable suggestions; never silently convert uncertain sketch interpretation into a material calculation.
-- The owner must review and confirm every suggested dimension and its associated part before calculating.
-- Current implementation is only ML Kit Latin-script text recognition on supported Android builds. It does not meet the Urdu handwriting or dimension-line interpretation requirements.
-- Treat Arabic-script OCR models such as PP-OCRv5 Arabic/Urdu as candidates for printed/mixed text evaluation, not proof of Urdu handwriting accuracy. A handwriting-capable Urdu model and representative real-sketch validation are required before claiming Urdu handwriting support.
-- Dimension-line and arrow interpretation is a separate geometry/diagram-understanding task; OCR text detection alone cannot satisfy it.
+## Sketch reading: number-only workflow and current implementation gap
+- The owner's clarified requirement is to read dimension numbers from a hand-drawn sketch; reading Urdu words, labels, or sentences is not required.
+- Target inputs include handwritten dimension numerals such as 123, and Urdu/Arabic-style numerals such as ۱۲۳ when the OCR engine can recognize them.
+- The first useful workflow is to extract and display candidate numbers only. The owner then assigns each number to length, width, depth, shelf, door, or another part and confirms it before calculation.
+- Never infer which dimension a number belongs to from its value alone; never silently use an uncertain OCR result.
+- Current implementation still relies on ML Kit Latin-script recognition on supported Android builds. The app now normalizes Urdu/Arabic digit characters if they are returned by OCR, but this normalization does not make the OCR engine capable of recognizing handwritten Urdu numerals.
+- Handwritten numeral accuracy is not yet proven on representative workshop sketches. Do not claim it is complete until tested on real photos.
+- Dimension-line/arrow interpretation is not required for the initial number-only workflow; if later enabled, it must be separately validated.
 - Web builds may not provide the native OCR service.
+
+## Owner-provided calculation examples requiring implementation/verification
+- Example sheet/part planning: for 16-inch depth and 8-foot length with a center shelf, the owner expects three 16 × 96-inch pieces.
+- Example across a 5-foot width: the owner expects three 16 × 60-inch pieces and describes a 30 × 48-inch remaining piece. Preserve this as a workshop example, but verify the exact sheet orientation/cutting layout before encoding it as a general nesting rule; area estimates are not optimized cutting plans.
+- Door width with a lar/frame: divide the usable opening across the number of doors after subtracting a total 4-inch frame allowance. Example: 60-inch opening / 3 doors, after 4-inch allowance, gives about 18.67 inches each (approximately 18 inches only if the workshop deliberately rounds down).
+- Door height allowance: subtract 3 inches when a lar/frame is fitted; for 3D hinges, subtract only 1/2 inch. Do not apply both allowances together.
+- These rules must be explicit inputs/conditions in the calculator and have unit tests before they affect customer cut lists.
 
 
 ## Press/back sheet estimation and bill rows
