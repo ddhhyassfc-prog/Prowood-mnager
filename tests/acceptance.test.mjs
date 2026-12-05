@@ -853,6 +853,12 @@ test('product specification records number-only sketch reading, dimension-line c
  assert.match(spec,/not implemented yet/);
 });
 
+test('sketch OCR retries with an enlarged grayscale high-contrast image when available',()=>{
+ assert.match(app,/async function makeEnhancedSketchOcrImage\(file\)/);
+ assert.match(app,/context\.filter='grayscale\(1\) contrast\(1\.7\)'/);
+ assert.match(app,/const enhancedResult=await window\.WoodWorkTextRecognition\.detectText\(\{base64Image:enhancedData\}\)/);
+ assert.match(app,/if\(enhancedNumbers\.length>numbers\.length\)/);
+});
 test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
  assert.match(app,/function extractSketchNumbers\(text\)/);
  assert.match(app,/replace\(\/\[۰-۹٠-٩\]\//);
