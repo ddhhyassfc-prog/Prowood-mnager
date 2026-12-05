@@ -157,3 +157,19 @@ test('sketch number assignment exposes model confidence without presenting it as
   assert.match(renderSource, /درستگی کی ضمانت نہیں/);
   assert.match(readSketchTextSource, /renderSketchNumberAssignments\(numbers,geometryHints,positioned\)/);
 });
+
+
+test('OCR confidence details stay paired with the number list selected from each OCR path', () => {
+  const cnnStart = readSketchTextSource.indexOf('const cnn=await recognizeUrduDigitsFromSketch(file)');
+  const cnnEnd = readSketchTextSource.indexOf('usedUrduDigitModel=true', cnnStart);
+  const cnnBranch = readSketchTextSource.slice(cnnStart, cnnEnd);
+  assert.ok(cnnBranch.indexOf('positioned=cnn.candidates') < cnnBranch.indexOf('numbers=cnn.candidates.map(item=>item.value)'));
+
+  const enhancedStart = readSketchTextSource.indexOf('if(enhancedNumbers.length>numbers.length)');
+  const enhancedEnd = readSketchTextSource.indexOf('usedUrduDigitModel=false', enhancedStart);
+  const enhancedBranch = readSketchTextSource.slice(enhancedStart, enhancedEnd);
+  assert.ok(enhancedBranch.indexOf('numbers=enhancedNumbers') < enhancedBranch.indexOf('positioned=extractSketchNumberCandidates(bestResult)'));
+
+  assert.match(readSketchTextSource, /renderSketchNumberAssignments\(numbers,geometryHints,positioned\)/);
+  assert.match(readSketchTextSource, /finally\{button\.disabled=false/);
+});
