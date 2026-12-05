@@ -129,3 +129,21 @@ test('digit sequence grouping joins close digits and rejects low-confidence crop
     { digit: '6', confidence: 0.9, box: { left: 30, top: 0, right: 30, bottom: 20 } }
   ], 20).map(item => item.value), ['4']);
 });
+
+test('sketch measurements always require owner confirmation before calculation', () => {
+  const calculateStart = app.indexOf('function calculate(){');
+  const calculateEnd = app.indexOf('\\nfunction ', calculateStart + 1);
+  const calculateSource = app.slice(calculateStart, calculateEnd);
+  assert.match(calculateSource, /dimensionMode'\)\.value==='sketch'&&!\$\('dimensionsConfirmed'\)\.checked/);
+  assert.match(calculateSource, /تمام پیمائش دیکھ کر تصدیق کریں/);
+
+  const assignmentStart = app.indexOf('function applySketchNumberAssignments(){');
+  const assignmentEnd = app.indexOf('\\nasync function makeEnhancedSketchOcrImage', assignmentStart);
+  const assignmentSource = app.slice(assignmentStart, assignmentEnd);
+  assert.match(assignmentSource, /\$\('dimensionsConfirmed'\)\.checked=false/);
+
+  const previewStart = app.indexOf('function previewSketch(file)');
+  const previewEnd = app.indexOf('\\nfunction normalizeNumeralDigits', previewStart);
+  const previewSource = app.slice(previewStart, previewEnd);
+  assert.match(previewSource, /dimensionsConfirmed'\)\.checked=false/);
+});
