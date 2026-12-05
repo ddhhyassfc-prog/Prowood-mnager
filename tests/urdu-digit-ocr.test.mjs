@@ -31,6 +31,7 @@ const normalizeNumeralDigits = new Function(`return (${extractFunction('normaliz
 const extractSketchNumbers = new Function('normalizeNumeralDigits', `return (${extractFunction('extractSketchNumbers')})`)(normalizeNumeralDigits);
 const parseWoodFrameBayWidths = new Function('normalizeNumeralDigits', `return (${extractFunction('parseWoodFrameBayWidths')})`)(normalizeNumeralDigits);
 const extractSketchNumberCandidates = new Function('normalizeNumeralDigits', 'extractSketchNumbers', `return (${extractFunction('extractSketchNumberCandidates')})`)(normalizeNumeralDigits, extractSketchNumbers);
+const groupSketchProjectionSegments = new Function(`return (${extractFunction('groupSketchProjectionSegments')})`)();
 
 test('Urdu Persian, Arabic and Western digits normalize to Western numerals', () => {
   assert.equal(normalizeNumeralDigits('۱۲۳'), '123');
@@ -77,4 +78,12 @@ test('OCR candidate extraction joins split digits and keeps separate measurement
   const grouped = extractSketchNumberCandidates(mixedSplit);
   assert.deepEqual(grouped.map(item => item.value), ['123', '48']);
   assert.deepEqual(grouped[0].box, { left: 0, top: 0, right: 26, bottom: 12 });
+});
+
+test('sketch projection segmentation groups nearby ink columns but separates number gaps', () => {
+  assert.deepEqual(
+    groupSketchProjectionSegments([0, 3, 4, 0, 0, 2, 5, 0, 0, 0, 4, 4, 0], 1, 1),
+    [{ start: 1, end: 2 }, { start: 5, end: 6 }, { start: 10, end: 11 }]
+  );
+  assert.deepEqual(groupSketchProjectionSegments([0, 1, 0, 1, 0], 1, 1), [{ start: 1, end: 3 }]);
 });
