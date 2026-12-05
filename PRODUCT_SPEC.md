@@ -102,7 +102,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - Never infer which dimension a number belongs to from its value alone; never silently use an uncertain OCR result.
 - Current implementation still relies on ML Kit Latin-script recognition on supported Android builds. The app now normalizes Urdu/Arabic digit characters if they are returned by OCR, but this normalization does not make the OCR engine capable of recognizing handwritten Urdu numerals.
 - Handwritten numeral accuracy is not yet proven on representative workshop sketches. Do not claim it is complete until tested on real photos.
-- Sketch OCR retains ML Kit line bounding boxes and checks the photo for nearby long horizontal/vertical strokes. It displays a non-binding hint (horizontal: possible width/depth; vertical: possible height/shelf) beside each recognized number. The hint never assigns a dimension; the owner must choose each field and confirm. Arrowhead/extension-line detection and reliable component-level association are still not implemented, and heuristic hints require validation on real workshop sketches.
+- Sketch OCR retains per-element number bounding boxes and checks the photo for nearby long horizontal/vertical strokes. It displays a non-binding hint (horizontal: possible width/depth; vertical: possible height/shelf) beside each recognized number. A heuristic also checks line endpoints for paired diagonal strokes that may resemble arrowheads; this is only a visual cue, not reliable arrowhead recognition or proof of a dimension line. The hint never assigns a dimension; the owner must choose each field and confirm. Reliable component-level association remains unimplemented, and all heuristic hints require validation on real workshop sketches.
 - Web builds may not provide the native OCR service.
 
 ## Owner-provided calculation examples requiring implementation/verification
@@ -129,7 +129,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 
 ## Shelf-position input and drawing
 - Kitchen users may optionally enter each shelf height in inches measured upward from the cabinet bottom, separated by commas. The number of positions must equal the shelf count; positions must be unique and strictly inside the cabinet height. The 2D front reference uses these heights when supplied; if left blank, it retains the evenly spaced illustrative layout.
-- This manual position control is a reliable fallback; current sketch OCR still extracts numerals only and does not infer shelf position, arrows, or dimension-line geometry.
+- This manual position control is the reliable way to specify shelf heights. Sketch OCR does not infer shelf positions or assign dimensions automatically; it only offers tentative nearby-line and possible-arrowhead cues that require owner confirmation.
 
 
 ## Timber-only lower kitchen frame (owner-selected mode)
