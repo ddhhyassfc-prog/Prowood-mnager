@@ -1012,3 +1012,9 @@ test('sketch geometry compares OCR boxes and detected lines in normalized image 
  assert.match(app,/return \{lines:\[\.\.\.horizontal,\.\.\.vertical\]\.slice\(0,60\),width:image\.naturalWidth,height:image\.naturalHeight\}/);
  assert.match(app,/suggestSketchDimensionAssociations\(positioned,detected\.lines,detected\.width,detected\.height\)/);
 });
+
+test('sketch dimension-line association uses the detected stroke span rather than the entire photo width',()=>{
+ assert.match(app,/crossStart=line\.crossStart\/width,end:line\.crossEnd\/width/);
+ assert.match(app,/crossStart=line\.crossStart\/height,end:line\.crossEnd\/height/);
+ assert.match(app,/const within=horizontal\?cx>=line\.start&&cx<=line\.end:cy>=line\.start&&cy<=line\.end/);
+});

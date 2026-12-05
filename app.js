@@ -219,16 +219,21 @@ async function detectSketchLineGeometry(file){
  const dark=(x,y)=>{const i=(y*width+x)*4;return (data[i]*.299+data[i+1]*.587+data[i+2]*.114)<145;};
  const segments=(limit,span,isHorizontal)=>{
   const found=[];let start=-1,last=-1;
+  const saveBand=()=>{
+   const bandSize=last-start+1;let crossStart=-1,crossEnd=-1;
+   for(let q=0;q<span;q++){let count=0;for(let p=start;p<=last;p++)if(isHorizontal?dark(q,p):dark(p,q))count++;if(count>=bandSize*.25){if(crossStart<0)crossStart=q;crossEnd=q;}}
+   if(crossEnd-crossStart+1>span*.14)found.push({position:(start+last)/2,crossStart,crossEnd});
+  };
   for(let p=0;p<limit;p++){
    let count=0;for(let q=0;q<span;q++)if(isHorizontal?dark(q,p):dark(p,q))count++;
    if(count>=span*.16){if(start<0)start=p;last=p;}
-   else if(start>=0&&p-last>3){if(last-start+1>Math.max(14,limit*.035))found.push({start,end:last,position:(start+last)/2});start=-1;}
+   else if(start>=0&&p-last>3){saveBand();start=-1;last=-1;}
   }
-  if(start>=0&&last-start+1>Math.max(14,limit*.035))found.push({start,end:last,position:(start+last)/2});
+  if(start>=0)saveBand();
   return found;
  };
- const horizontal=segments(height,width,true).map(line=>({orientation:'horizontal',position:line.position/height,start:0,end:1}));
- const vertical=segments(width,height,false).map(line=>({orientation:'vertical',position:line.position/width,start:0,end:1}));
+ const horizontal=segments(height,width,true).map(line=>({orientation:'horizontal',position:line.position/height,start:line.crossStart/width,end:line.crossEnd/width}));
+ const vertical=segments(width,height,false).map(line=>({orientation:'vertical',position:line.position/width,start:line.crossStart/height,end:line.crossEnd/height}));
  return {lines:[...horizontal,...vertical].slice(0,60),width:image.naturalWidth,height:image.naturalHeight};
 }
 
