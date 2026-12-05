@@ -1059,6 +1059,7 @@ test('timber-only lower kitchen frame supports automatic equal bays and owner-en
  assert.ok(html.includes('id="woodFrameOnly"'));
  assert.ok(html.includes('id="woodFrameSections"'));
  assert.ok(html.includes('id="woodFrameWidths"'));
+ assert.match(app,/\$\('woodFrameWidthsWrap'\)\.classList\.toggle\('hidden',!isLower\|\|!\$\('woodFrameOnly'\)\.checked\)/);
  assert.match(app,/const woodFrameOnly=\$\('cabinetType'\)\.value==='lower'&&\$\('woodFrameOnly'\)\.checked/);
  assert.match(app,/parseWoodFrameBayWidths\(\$\('woodFrameWidths'\)\.value,woodFrameSections,w\)/);
  assert.match(app,/add\('لکڑی چوکھٹا — اوپر\/نیچے',w,2,2,'لکڑی'\)/);
