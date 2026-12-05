@@ -205,7 +205,9 @@ function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHei
   }).filter(line=>line.within&&line.distance<=0.14).sort((a,b)=>a.distance-b.distance);
   if(!nearby.length)return {value:candidate.value,hint:'قریب پیمائشی لکیر نہیں ملی؛ خود منتخب کریں'};
   const line=nearby[0];
-  return {value:candidate.value,hint:line.orientation==='horizontal'?'افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی':'عمودی لکیر قریب: ممکنہ اونچائی یا شیلف'};
+  const arrowCount=(Array.isArray(line.arrowheads)?line.arrowheads:[]).length;
+  const arrowHint=arrowCount>=2?'؛ دونوں سروں پر ممکنہ تیر نما نشان ملے':'';
+  return {value:candidate.value,hint:(line.orientation==='horizontal'?'افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی':'عمودی لکیر قریب: ممکنہ اونچائی یا شیلف')+arrowHint};
  });
 }
 async function detectSketchLineGeometry(file){
@@ -234,7 +236,31 @@ async function detectSketchLineGeometry(file){
  };
  const horizontal=segments(height,width,true).map(line=>({orientation:'horizontal',position:line.position/height,start:line.crossStart/width,end:line.crossEnd/width}));
  const vertical=segments(width,height,false).map(line=>({orientation:'vertical',position:line.position/width,start:line.crossStart/height,end:line.crossEnd/height}));
- return {lines:[...horizontal,...vertical].slice(0,60),width:image.naturalWidth,height:image.naturalHeight};
+ const detectedLines=[...horizontal,...vertical].slice(0,60);
+ // Paired diagonal strokes at line endpoints are only a visual cue, not proof of an arrowhead.
+ const hasArrowArm=(x,y,dx,dy)=>{
+  for(let step=3;step<=14;step+=2){
+   let hits=0;
+   for(let offset=-2;offset<=2;offset++){
+    const px=Math.round(x+dx*step+offset),py=Math.round(y+dy*step+offset);
+    if(px>=0&&py>=0&&px<width&&py<height&&dark(px,py))hits++;
+   }
+   if(hits>=2)return true;
+  }
+  return false;
+ };
+ const arrowheads=[];
+ for(const line of detectedLines){
+  const isHorizontal=line.orientation==='horizontal';
+  for(const side of ['start','end']){
+   const along=side==='start'?1:-1;
+   const x=Math.round((isHorizontal?(side==='start'?line.start:line.end):line.position)*width);
+   const y=Math.round((isHorizontal?line.position:(side==='start'?line.start:line.end))*height);
+   const arms=isHorizontal?(hasArrowArm(x,y,along,-1)&&hasArrowArm(x,y,along,1)):(hasArrowArm(x,y,-1,along)&&hasArrowArm(x,y,1,along));
+   if(arms)arrowheads.push({orientation:line.orientation,side,x:x/width,y:y/height,line});
+  }
+ }
+ return {lines:detectedLines,arrowheads,width:image.naturalWidth,height:image.naturalHeight};
 }
 
 function renderSketchNumberAssignments(numbers,geometryHints=[]){
@@ -292,7 +318,7 @@ async function readSketchText(){
    const enhancedNumbers=extractSketchNumbers(enhancedText);
    if(enhancedNumbers.length>numbers.length){bestText=enhancedText;bestResult=enhancedResult;numbers=enhancedNumbers;}
   }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
-  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';const positioned=extractSketchNumberCandidates(bestResult);let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines,detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';const positioned=extractSketchNumberCandidates(bestResult);let geometryHints=[];try{const detected=await detectSketchLineGeometry(file);geometryHints=suggestSketchDimensionAssociations(positioned,detected.lines.map(line=>({...line,arrowheads:detected.arrowheads.filter(item=>item.orientation===line.orientation&&item.line.position===line.position&&item.line.start===line.start&&item.line.end===line.end)})),detected.width,detected.height);}catch(geometryError){/* Manual number assignment remains available. */}renderSketchNumberAssignments(numbers,geometryHints);
   if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
   else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}

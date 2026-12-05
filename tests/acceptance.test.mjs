@@ -1013,6 +1013,13 @@ test('sketch geometry compares OCR boxes and detected lines in normalized image 
  assert.match(app,/suggestSketchDimensionAssociations\(positioned,detected\.lines,detected\.width,detected\.height\)/);
 });
 
+test('sketch geometry checks both ends of detected dimension lines for paired diagonal arrowhead strokes',()=>{
+ assert.match(app,/const hasArrowArm=\(x,y,dx,dy\)=>/);
+ assert.match(app,/const arrowheads=\[\]/);
+ assert.match(app,/arms\)arrowheads\.push/);
+ assert.match(app,/دونوں سروں پر ممکنہ تیر نما نشان ملے/);
+ assert.match(app,/arrowheads:detected\.arrowheads\.filter/);
+});
 test('sketch dimension-line association uses the detected stroke span rather than the entire photo width',()=>{
  assert.match(app,/start:line\.crossStart\/width,end:line\.crossEnd\/width/);
  assert.match(app,/start:line\.crossStart\/height,end:line\.crossEnd\/height/);
