@@ -1053,3 +1053,9 @@ test('ironing stand is a separate project type with its own Urdu/English bill la
  assert.ok(app.includes("projectType==='ironingStand'"));
  assert.ok(app.includes("const projectTypes=['kitchen','wardrobe','bed','door','ironingStand','custom']"));
 });
+
+test('ironing stand preview is not shown as a cabinet and warns against inferred construction sizes',()=>{
+ assert.match(app,/if\(projectType==='ironingStand'\)side='<path/);
+ assert.match(app,/projectType==='ironingStand'\?'<polygon points="65,95/);
+ assert.ok(app.includes('فولڈنگ جوڑ، ٹانگوں کی لمبائی، لکڑی/پائپ'));
+});

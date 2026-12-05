@@ -9,7 +9,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 
 1. Create a project by entering dimensions manually.
 2. Upload a photo of a hand-drawn paper sketch. Show the image and provide a dimension-confirmation step; never guess unreadable measurements.
-3. Choose project type: kitchen, wardrobe, bed, door, or custom furniture.
+3. Choose project type: kitchen, wardrobe, bed, door, ironing stand, or custom furniture.
 4. Configure components, partitions, shelves, doors, drawers, back panels, hardware, and finish.
 5. Generate a parts/cutting list, sheet estimate, hardware list, stock-length estimate, and owner cost summary.
 6. Export a customer material list in Urdu or English as PDF/PNG/JPG. Customer exports must never include rates, costs, totals, or profit.
@@ -138,3 +138,7 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 - The initial front-frame stock estimate consists of two full-width horizontal members and (opening count + 1) full-height vertical members. It is a front-plane estimate only; depth connectors, back members, and door hardware are not inferred. Confirm those separately before treating the cut list as a complete frame.
 - Timber members are listed as wood, excluded from sheet-area estimates, and included in 10 ft timber stock estimation. The owner must confirm actual cut dimensions and joinery before cutting.
 \n\n## Ironing stand project workflow\n- Provide a distinct "استری اسٹینڈ" project type rather than treating it as kitchen or wardrobe.\n- Use the existing manual custom-part workflow for its actual timber/sheet cut sizes; do not infer frame lengths, folding hardware, hinges, or joinery from overall dimensions.\n- Show a clearly illustrative stand reference only, with a warning that the owner must enter and confirm every cut part.\n- Preserve its project-specific custom parts and hardware quantities independently from other project types, and label its customer bill in Urdu and English.\n
+
+## Ironing stand drawing limitations
+- The 2D/3D ironing-stand views are illustrative only, not engineering drawings or cutting plans.
+- Do not infer leg lengths, folding joints, metal tube/wood member sizes, or hardware from the illustration. The owner must enter and confirm each cut part and fitting.
