@@ -114,7 +114,7 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.match(app,/aria-label="2D cabinet front elevation"/);
  assert.match(app,/aria-label="2D cabinet side elevation"/);
  assert.match(app,/aria-label="Visual 3D cabinet preview"/);
- assert.match(app,/صرف بصری خاکہ/);
+ assert.match(app,/صرف بصری حوالہ/);
  assert.ok(html.includes('id="drawingPreview"'));
 });
 
@@ -780,7 +780,7 @@ test('Android PDF bill uses the native Capacitor print dialog with browser fallb
 
 test('all furniture types require overall dimensions and receive a labelled reference drawing while custom cut sizes stay manual',()=>{
  assert.ok(app.includes("if([w,h,d].some(v=>!Number.isFinite(v)||v<=0||v>240))"));
- assert.ok(app.includes("renderDrawings(w,h,d,projectType==='kitchen'?doors:0,projectType==='kitchen'?s:0)"));
+ assert.ok(app.includes("renderDrawings(w,h,d,projectType==='kitchen'?doors:0,projectType==='kitchen'?s:0,projectType)"));
  assert.ok(app.includes("صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں"));
  for(const id of ['width','height','depth']) assert.ok(html.includes('id="'+id+'"'));
  assert.ok(html.includes("مجموعی سائز سے پارٹس خودکار فرض نہیں کیے جائیں گے"));
