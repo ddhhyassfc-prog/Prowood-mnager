@@ -328,12 +328,21 @@ function calculate(){
  // Owner-entered custom parts are included in the cut list and area estimate.
  if(!Array.isArray(customParts)||customParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness)))){toast('کسٹم پارٹس کی محفوظ فہرست میں غلط سائز یا تعداد ہے؛ اسے درست کریں');return;}customParts.forEach(p=>add(p.name,Number(p.length),Number(p.width),Number(p.qty),p.thickness+'mm'));
  if(projectType==='kitchen'){
- // Side panels full height; top/bottom fit between sides.
- add('سائیڈ پینل',h,d,2);
- add('اوپر اور نیچے',Math.max(1,w-2*thick/25.4),d,2);
- if(s)add('شیلف',Math.max(1,w-2*thick/25.4),d,s);
-
- if(Number($('back').value)>0)add('بیک شیٹ',w,h,1,Number($('back').value)+'mm پریس');
+ const woodFrameOnly=$('cabinetType').value==='lower'&&$('woodFrameOnly').checked;
+ const woodFrameSections=Number($('woodFrameSections').value);
+ if(woodFrameOnly){
+  if(!Number.isSafeInteger(woodFrameSections)||woodFrameSections<1||woodFrameSections>20){toast('لکڑی کے چوکھٹے کے حصوں کی تعداد 1 سے 20 تک درج کریں');return;}
+  const nominalBayWidth=w/woodFrameSections;
+  add('لکڑی چوکھٹا — اوپر/نیچے',w,2,2,'لکڑی');
+  add('لکڑی چوکھٹا — سائیڈ/درمیانی کھڑے',h,2,woodFrameSections+1,'لکڑی');
+  for(let i=0;i<woodFrameSections;i++)parts.push({name:'چوکھٹے کا حصہ '+(i+1)+' (خالص تقسیم سے پہلے)',size:nominalBayWidth.toFixed(2)+' × '+h,q:1,t:'حوالہ'});
+ }else{
+  // Sheet carcass remains the default unless the owner selects the timber-only lower frame.
+  add('سائیڈ پینل',h,d,2);
+  add('اوپر اور نیچے',Math.max(1,w-2*thick/25.4),d,2);
+  if(s)add('شیلف',Math.max(1,w-2*thick/25.4),d,s);
+  if(Number($('back').value)>0)add('بیک شیٹ',w,h,1,Number($('back').value)+'mm پریس');
+ }
  const doorPanelWidth=Number($('doorPanelWidth').value||0);
  const drawerFrontWidth=Number($('drawerFrontWidth').value||0);
  const drawerFrontHeight=Number($('drawerFrontHeight').value||0);
@@ -388,7 +397,8 @@ function calculate(){
  const extraShelfWoodInches=projectType==='kitchen'?Number($('shelfDoorWoodInches').value||0):0;
  if(!Number.isFinite(extraShelfWoodInches)||extraShelfWoodInches<0||extraShelfWoodInches>10000){toast('دروازوں والی شیلف کے نیچے لکڑی کی کل لمبائی صفر یا مثبت درست انچ میں درج کریں');return;}
  const pattiWoodInches=$('hinge').value==='patti'&&doors>0?doors*2*doorHeight:0;
- const wood=Math.ceil((pattiWoodInches+extraShelfWoodInches)/((Number(settings.woodLength)||10)*12));
+ const timberFrameInches=projectType==='kitchen'&&$('cabinetType').value==='lower'&&$('woodFrameOnly').checked?(2*w+(Number($('woodFrameSections').value)+1)*h):0;
+ const wood=Math.ceil((pattiWoodInches+extraShelfWoodInches+timberFrameInches)/((Number(settings.woodLength)||10)*12));
  // Workshop-confirmed stock rule: one 6 ft length serves three 24 in doors; doors taller than 24 in use one 7 ft length each. Shorter doors need manual stock confirmation.
  const hinge6=$('hinge').value==='patti'&&doorHeight===24?Math.ceil(doors/3):0;
  const hinge7=$('hinge').value==='patti'&&doorHeight>24?doors:0;
@@ -400,7 +410,7 @@ function calculate(){
  $('sheetCount').textContent=sheetRounded+' شیٹ';$('pressCount').textContent=backSheets+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=formatWoodStockQuantity(wood);$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+escapeHtml(p.name)+'</td><td dir="ltr">'+escapeHtml(p.size)+'</td><td>'+escapeHtml(p.q)+'</td><td>'+escapeHtml(p.t)+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?(hingeRuleUnconfirmed?'پٹی ہنج: '+doors+' دروازے؛ 2 فٹ سے چھوٹے دروازوں کے لیے اسٹاک کٹنگ کا اصول درج نہیں، مقدار دستی طور پر طے کریں۔':doorHeight>24?'پٹی ہنج: '+hinge7+' عدد 7 فٹ اسٹاک (ہر 2 فٹ سے بڑے دروازے کے لیے ایک) ':hinge6+' عدد 6 فٹ اسٹاک (ہر 3 عدد 2 فٹ دروازوں کے لیے ایک)'):'2D/3D ہنج: '+otherHinges+' عدد کا ابتدائی تخمینہ';
- const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ پٹی ہنج والے دروازوں اور آپ کی درج کردہ دروازوں والی شیلف کی اضافی لکڑی کو ملا کر اسٹاک لمبائی کے مطابق ہے۔','دروازوں اور درازوں کے فرنٹ پینل صرف تب کٹنگ لسٹ میں شامل ہیں جب ان کی درست چوڑائی/اونچائی آپ نے خود درج کی ہو؛ گیپ یا اوورلے خود سے فرض نہیں کیا گیا۔'];
+ const notes=['باڈی: '+(mat==='lasani'?'لسانی 16mm':'UV 17mm')+'.',hingeText,'سافٹ کلوز رنر: '+runners+' جوڑے (فی دراز ایک جوڑا فرض کیا گیا).','گولا: '+($('gola').value==='yes'?'درج کردہ '+golaRunInches+' انچ کل لمبائی کے مطابق '+gola+' اسٹک کا تخمینہ۔':'شامل نہیں۔'),'لکڑی کا تخمینہ پٹی ہنج، اضافی شیلف لکڑی اور منتخب لکڑی کے چوکھٹے کی لمبائی کو ملا کر اسٹاک لمبائی کے مطابق ہے۔','دروازوں اور درازوں کے فرنٹ پینل صرف تب کٹنگ لسٹ میں شامل ہیں جب ان کی درست چوڑائی/اونچائی آپ نے خود درج کی ہو؛ گیپ یا اوورلے خود سے فرض نہیں کیا گیا۔'];
  if(drawerBoxWidth>0&&drawers>0)notes.push('دراز باکس کے پارٹس صرف آپ کے درج کردہ اندرونی سائز سے بنائے گئے ہیں؛ جوڑ، رنر کلیئرنس یا کٹنگ الاؤنس خود سے منہا/شامل نہیں کیا گیا۔');
  if(type==='tall')notes.push('ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا، ضرورت ہو تو کسٹم پارٹ میں شامل کریں۔');
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();

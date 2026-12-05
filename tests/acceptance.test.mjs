@@ -1027,3 +1027,13 @@ test('kitchen side-panel width validation uses selected material thickness befor
  assert.match(head,/w<=2\*panelThickness\/25\.4/);
  assert.doesNotMatch(head,/w<=2\*thick\/25\.4/);
 });
+
+test('timber-only lower kitchen frame splits width into owner-selected equal bays and excludes sheet carcass parts',()=>{
+ assert.ok(html.includes('id="woodFrameOnly"'));
+ assert.ok(html.includes('id="woodFrameSections"'));
+ assert.match(app,/const woodFrameOnly=\$\('cabinetType'\)\.value==='lower'&&\$\('woodFrameOnly'\)\.checked/);
+ assert.match(app,/const nominalBayWidth=w\/woodFrameSections/);
+ assert.match(app,/add\('لکڑی چوکھٹا — اوپر\/نیچے',w,2,2,'لکڑی'\)/);
+ assert.match(app,/const timberFrameInches=.*2\*w\+/);
+ assert.match(app,/چوکھٹے کا حصہ /);
+});

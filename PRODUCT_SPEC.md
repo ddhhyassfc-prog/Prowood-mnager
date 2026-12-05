@@ -130,3 +130,10 @@ Build a polished, Urdu-first Android woodworking estimator for real workshop use
 ## Shelf-position input and drawing
 - Kitchen users may optionally enter each shelf height in inches measured upward from the cabinet bottom, separated by commas. The number of positions must equal the shelf count; positions must be unique and strictly inside the cabinet height. The 2D front reference uses these heights when supplied; if left blank, it retains the evenly spaced illustrative layout.
 - This manual position control is a reliable fallback; current sketch OCR still extracts numerals only and does not infer shelf position, arrows, or dimension-line geometry.
+
+
+## Timber-only lower kitchen frame (owner-selected mode)
+- For a lower kitchen cabinet, the owner may select a timber-only front frame instead of the sheet carcass. Upper/tall cabinets retain the sheet workflow.
+- The owner enters the number of equal front openings (1–20). The calculator displays nominal opening widths as overall width divided by opening count; no timber-thickness, joint, or clearance deduction is silently applied.
+- The initial front-frame stock estimate consists of two full-width horizontal members and (opening count + 1) full-height vertical members. It is a front-plane estimate only; depth connectors, back members, and door hardware are not inferred. Confirm those separately before treating the cut list as a complete frame.
+- Timber members are listed as wood, excluded from sheet-area estimates, and included in 10 ft timber stock estimation. The owner must confirm actual cut dimensions and joinery before cutting.
