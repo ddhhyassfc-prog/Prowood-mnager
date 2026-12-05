@@ -994,7 +994,7 @@ test('kitchen width must exceed both side panel thicknesses before top and botto
 test('sketch OCR uses each ML Kit text element box and safely falls back to the line box',()=>{
  assert.ok(app.includes('function extractSketchNumberCandidates(result)'));
  assert.ok(app.includes('element?.boundingBox||line?.boundingBox||block?.boundingBox'));
- assert.ok(app.includes('if(!elementCandidates)appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null)'));
+ assert.ok(app.includes("lineValues.length===1&&elementValues.length>1&&elementValues.join('')===lineValues[0]"));
  assert.ok(app.includes('function suggestSketchDimensionAssociations(candidates,lines,imageWidth,imageHeight)'));
  const normalizeStart=app.indexOf('function normalizeNumeralDigits');
  const normalizeEnd=app.indexOf('function extractSketchNumbers',normalizeStart);
@@ -1011,6 +1011,11 @@ test('sketch OCR uses each ML Kit text element box and safely falls back to the 
   {value:'18',box:{left:60,top:2,right:75,bottom:18}},
   {value:'30',box:{left:4,top:40,right:20,bottom:60}}
  ]));
+ const splitDigits=sandbox.extract({blocks:[{lines:[{
+  text:'۱۲۳',boundingBox:{left:8,top:80,right:44,bottom:100},
+  elements:[{text:'۱',boundingBox:{left:8,top:80,right:18,bottom:100}},{text:'۲',boundingBox:{left:20,top:80,right:30,bottom:100}},{text:'۳',boundingBox:{left:32,top:80,right:44,bottom:100}}]
+ }]}]});
+ assert.equal(JSON.stringify(splitDigits),JSON.stringify([{value:'123',box:{left:8,top:80,right:44,bottom:100}}]));
 });
 test('sketch geometry only suggests nearby horizontal or vertical dimension meaning and never assigns it',()=>{
  assert.match(app,/افقی لکیر قریب: ممکنہ چوڑائی یا گہرائی/);

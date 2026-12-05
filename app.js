@@ -196,12 +196,20 @@ function extractSketchNumberCandidates(result){
  };
  for(const block of blocks){
   for(const line of Array.isArray(block?.lines)?block.lines:[]){
-   let elementCandidates=0;
+   let elementCandidates=0;const elementValues=[];
    for(const element of Array.isArray(line?.elements)?line.elements:[]){
+    const elementText=normalizeNumeralDigits(element?.text||'');
+    const values=[...elementText.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)].map(match=>match[0]);
+    elementValues.push(...values);
     elementCandidates+=appendNumbers(element?.text,element?.boundingBox||line?.boundingBox||block?.boundingBox||null);
    }
-   // Prefer ML Kit's per-element boxes; use the line box only if no numeric element exists.
-   if(!elementCandidates)appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
+   const lineValues=extractSketchNumbers(line?.text||'');
+   // If ML Kit splits one continuous number (for example 123) into adjacent digit elements,
+   // use the complete line token and its shared box instead of treating 1, 2, 3 as dimensions.
+   if(lineValues.length===1&&elementValues.length>1&&elementValues.join('')===lineValues[0]){
+    candidates.splice(candidates.length-elementCandidates,elementCandidates);
+    appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
+   }else if(!elementCandidates)appendNumbers(line?.text,line?.boundingBox||block?.boundingBox||null);
   }
  }
  return candidates;
