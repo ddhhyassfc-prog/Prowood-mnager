@@ -777,3 +777,5 @@ test('Android PDF bill uses the native Capacitor print dialog with browser fallb
  assert.match(entry,/import \{ Printer \} from '@capgo\/capacitor-printer'/);
  assert.match(entry,/window\.WoodWorkPrinter = Printer/);
 });
+
+test('all furniture types require overall dimensions and receive a labelled reference drawing while custom cut sizes stay manual',()=>{\n assert.match(app,/if\\(\\[w,h,d\\]\\.some\\(v=>!Number\\.isFinite\\(v\\)\\|\\|v<=0\\|\\|v>240\\)\\)/);\n assert.match(app,/renderDrawings\\(w,h,d,projectType==='kitchen'\\?doors:0,projectType==='kitchen'\\?s:0\\)/);\n assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);\n for(const id of ['width','height','depth']) assert.match(html,new RegExp('id="'+id+'"'));\n assert.match(html,/مجموعی سائز سے پارٹس خودکار فرض نہیں کیے جائیں گے/);\n});\n
