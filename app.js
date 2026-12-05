@@ -131,6 +131,16 @@ function extractSketchNumbers(text){
  const normalized=String(text||'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
  return [...normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)].map(match=>match[0]);
 }
+async function makeEnhancedSketchOcrImage(file){
+ const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
+ const image=await new Promise((resolve,reject)=>{const item=new Image();item.onload=()=>resolve(item);item.onerror=()=>reject(new Error('تصویر نہیں کھل سکی'));item.src=dataUrl;});
+ const scale=Math.max(1,Math.min(1.8,2800/Math.max(image.naturalWidth,image.naturalHeight)));
+ const canvas=document.createElement('canvas');canvas.width=Math.round(image.naturalWidth*scale);canvas.height=Math.round(image.naturalHeight*scale);
+ const context=canvas.getContext('2d');if(!context)throw new Error('تصویر بہتر نہیں بن سکی');
+ context.fillStyle='#fff';context.fillRect(0,0,canvas.width,canvas.height);
+ context.filter='grayscale(1) contrast(1.7)';context.drawImage(image,0,0,canvas.width,canvas.height);
+ return canvas.toDataURL('image/jpeg',0.92).split(',')[1];
+}
 async function readSketchText(){
  const file=$('sketchImage').files&&$('sketchImage').files[0];
  const output=$('sketchOcrText');
@@ -138,13 +148,20 @@ async function readSketchText(){
  if(!window.WoodWorkTextRecognition||typeof window.WoodWorkTextRecognition.detectText!=='function'){toast('خاکے کی تحریر پڑھنے کے لیے Android ایپ درکار ہے');return;}
  const button=$('readSketchText');button.disabled=true;button.textContent='پڑھ رہا ہے...';output.value='';
  try{
-  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
-  const result=await window.WoodWorkTextRecognition.detectText({base64Image:dataUrl.split(',')[1]});
-  const rawText=String(result&&result.text||'').trim();
-  const numbers=extractSketchNumbers(rawText);
+  const originalData=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]);reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
+  const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
+  let bestText=String(originalResult&&originalResult.text||'').trim();
+  let numbers=extractSketchNumbers(bestText);
+  try{
+   const enhancedData=await makeEnhancedSketchOcrImage(file);
+   const enhancedResult=await window.WoodWorkTextRecognition.detectText({base64Image:enhancedData});
+   const enhancedText=String(enhancedResult&&enhancedResult.text||'').trim();
+   const enhancedNumbers=extractSketchNumbers(enhancedText);
+   if(enhancedNumbers.length>numbers.length){bestText=enhancedText;numbers=enhancedNumbers;}
+  }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
   output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';
   if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
-  else toast('ہندسے مل گئے؛ لمبائی، چوڑائی اور گہرائی خود ملا کر تصدیق کریں');
+  else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
  finally{button.disabled=false;button.textContent='خاکے پر لکھی پیمائش پڑھیں';}
 }
