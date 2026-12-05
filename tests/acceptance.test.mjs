@@ -917,12 +917,16 @@ test('kitchen shelf drawing uses owner-entered shelf heights when supplied and k
 
 
 test('sketch OCR normalizes Western, Urdu and Arabic-Indic digits into usable dimensions',()=>{
- const extract=runInNewContext('('+app.match(/function extractSketchNumbers\(text\)\{[\\s\\S]*?\\n\}/)[0]+')');
- assert.deepEqual(Array.from(extract('123، ۱۲۳، ١٢٣، 16.5')),['123','123','123','16.5']);
+ const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const extract=app.match(/function extractSketchNumbers\\(text\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const scope=runInNewContext('({normalize:'+normalize+',extract:'+extract+'})');
+ assert.deepEqual(Array.from(scope.extract('123، ۱۲۳، ١٢٣، 16.5')),['123','123','123','16.5']);
 });
 test('manual shelf positions accept Urdu and Arabic-Indic numerals as well as Western digits',()=>{
- const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\\s\\S]*?\\n\}/);
- assert.ok(declaration);
- const parse=runInNewContext('('+declaration[0]+')',{normalizeNumeralDigits:value=>String(value??'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10))});
+ const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const declaration=app.match(/function parseShelfPositions\\(raw,count,height\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const scope=runInNewContext('({normalize:'+normalize+',parse:'+declaration+'})');
+ assert.deepEqual(Array.from(scope.parse('۸، ١٦، 24',3,30)),[8,16,24]);
+});
  assert.deepEqual(Array.from(parse('۸، ١٦، 24',3,30)),[8,16,24]);
 });
