@@ -103,4 +103,15 @@ test('digit sequence grouping joins close digits and rejects low-confidence crop
   assert.deepEqual(groupSketchDigitPredictions([
     { digit: '7', confidence: 0.49, box: { left: 0, top: 0, right: 8, bottom: 20 } }
   ], 20), []);
+  assert.deepEqual(groupSketchDigitPredictions([
+    { digit: '3', confidence: 0.86, box: { left: 31, top: 2, right: 39, bottom: 22 } },
+    { digit: '1', confidence: 0.91, box: { left: 10, top: 2, right: 17, bottom: 22 } },
+    { digit: '2', confidence: 0.88, box: { left: 20, top: 2, right: 28, bottom: 22 } }
+  ], 20).map(item => item.value), ['123']);
+  assert.deepEqual(groupSketchDigitPredictions([
+    { digit: '12', confidence: 0.99, box: { left: 0, top: 0, right: 8, bottom: 20 } },
+    { digit: '4', confidence: 0.99, box: { left: 10, top: 0, right: 18, bottom: 20 } },
+    { digit: '5', confidence: 1.2, box: { left: 20, top: 0, right: 28, bottom: 20 } },
+    { digit: '6', confidence: 0.9, box: { left: 30, top: 0, right: 30, bottom: 20 } }
+  ], 20), []);
 });
