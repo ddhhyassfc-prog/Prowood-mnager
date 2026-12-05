@@ -869,7 +869,11 @@ test('on-device OCR extracts dimension numerals only and requires manual assignm
  assert.match(app,/async function readSketchText\(\)/);
  assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:originalData\}\)/);
  assert.match(app,/const originalResult=await window\.WoodWorkTextRecognition\.detectText/);
- assert.match(app,/let numbers=extractSketchNumbers\(bestText\)/);
+ assert.match(app,/const hasTextOcr=!!\(window\.WoodWorkTextRecognition&&typeof window\.WoodWorkTextRecognition\.detectText==='function'\)/);
+ assert.match(app,/let numbers=\[\]/);
+ assert.match(app,/if\(hasTextOcr\)\{/);
+ assert.match(app,/if\(hasTextOcr\)try\{/);
+ assert.match(app,/recognizeUrduDigitsFromSketch\(file\)/);
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.ok(html.includes('id="readSketchText"'));
  assert.ok(html.includes('id="sketchOcrText"'));
@@ -897,7 +901,11 @@ test('sketch OCR retries with an enlarged grayscale high-contrast image when ava
 test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
  assert.match(app,/function extractSketchNumbers\(text\)/);
  assert.match(app,/replace\(\/\[۰-۹٠-٩\]\//);
- assert.match(app,/let numbers=extractSketchNumbers\(bestText\)/);
+ assert.match(app,/const hasTextOcr=!!\(window\.WoodWorkTextRecognition&&typeof window\.WoodWorkTextRecognition\.detectText==='function'\)/);
+ assert.match(app,/let numbers=\[\]/);
+ assert.match(app,/if\(hasTextOcr\)\{/);
+ assert.match(app,/if\(hasTextOcr\)try\{/);
+ assert.match(app,/recognizeUrduDigitsFromSketch\(file\)/);
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.match(html,/خاکے سے ملنے والے ہندسے/);
  assert.match(html,/لمبائی، چوڑائی یا گہرائی خود درج اور تصدیق کریں/);
