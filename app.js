@@ -427,11 +427,13 @@ async function readSketchText(){
   let numbers=[];
   let positioned=[];
   if(hasTextOcr){
-   const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
-   bestText=String(originalResult&&originalResult.text||'').trim();
-   bestResult=originalResult;
-   numbers=extractSketchNumbers(bestText);
-   positioned=extractSketchNumberCandidates(bestResult);
+   try{
+    const originalResult=await window.WoodWorkTextRecognition.detectText({base64Image:originalData});
+    bestText=String(originalResult&&originalResult.text||'').trim();
+    bestResult=originalResult;
+    numbers=extractSketchNumbers(bestText);
+    positioned=extractSketchNumberCandidates(bestResult);
+   }catch(textOcrError){/* Fall through to the standalone Urdu digit model when text OCR fails. */}
   }
   let usedUrduDigitModel=false;
   if(!numbers.length){
