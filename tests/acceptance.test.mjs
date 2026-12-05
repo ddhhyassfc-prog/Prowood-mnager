@@ -981,3 +981,11 @@ test('wood stock summary uses Lar and bundle quantities instead of generic stick
   '1 بنڈل + 2 لر (120 فٹ)','1 bundle + 2 Lar (120 ft)'
  ]);
 });
+
+
+test('kitchen width must exceed both side panel thicknesses before top and bottom cuts',()=>{
+ const start=app.indexOf("if(projectType==='kitchen'&&w<=2*thick/25.4)");
+ assert.ok(start>=0,'reject impossible kitchen top and bottom panel width');
+ assert.ok(app.slice(start,start+260).includes('return}'),'stop calculation when width cannot fit between side panels');
+ assert.ok(app.includes("Math.max(1,w-2*thick/25.4)"),'valid top and bottom cuts retain the confirmed between-side deduction');
+});
