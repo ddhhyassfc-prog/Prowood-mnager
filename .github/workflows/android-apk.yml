@@ -35,6 +35,16 @@ jobs:
         run: |
           java -version
           javac -version
+      - name: Download latest validated Urdu digit model
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/${GITHUB_REPOSITORY}/actions/workflows/train-urdu-digits.yml/runs?branch=rebuild%2Fprowood-pro-ui&status=success&per_page=1" --jq '.workflow_runs[0].id')
+          test -n "$run_id" && test "$run_id" != "null"
+          gh run download "$run_id" --name uhat-urdu-digit-model --dir model-artifact
+          test -s model-artifact/urdu_digit_cnn.tflite
+          test -s model-artifact/metrics.json
+          python -c "import json; d=json.load(open('model-artifact/metrics.json')); assert d['tflite_parity_samples'] >= 64 and d['tflite_parity_mismatches'] == 0; print('Urdu digit model:', d['test_accuracy'], 'test accuracy;', d['tflite_parity_samples'], 'TFLite parity samples')"
       - name: Install Capacitor
         run: npm install
       - name: Remediate dependency vulnerabilities
@@ -52,6 +62,9 @@ jobs:
           mkdir -p www
           cp index.html styles.css app.js manifest.webmanifest sw.js icon.svg www/
           cp -R fonts www/fonts
+          mkdir -p www/models
+          cp model-artifact/urdu_digit_cnn.tflite www/models/
+          cp model-artifact/metrics.json www/models/urdu_digit_metrics.json
           npx esbuild native-printer-entry.js --bundle --format=iife --outfile=www/native-printer.js
       - name: Generate Android project
         run: |
@@ -64,6 +77,7 @@ jobs:
           ./gradlew assembleDebug
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/NotoNastaliqUrdu.ttf'
           unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/fonts/OFL.txt'
+          unzip -l app/build/outputs/apk/debug/app-debug.apk | grep -q 'assets/public/models/urdu_digit_cnn.tflite'
       - uses: actions/upload-artifact@v4
         with:
           name: Wood-Work-Pro-Android-APK
