@@ -499,7 +499,7 @@ function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
  return {sheets,unfit:0,sheetCount:sheets.length};
 }
 function calculateSharedSheetPlan(projects,sheetWidth=48,sheetLength=96){
- const thicknesses=[...new Set(projects.flatMap(project=>(project.parts||[]).map(part=>String(part.t))))].filter(t=>/^\\d+(?:\\.\\d+)?mm$/.test(t));
+ const thicknesses=[...new Set(projects.flatMap(project=>(project.parts||[]).map(part=>String(part.t))))].filter(t=>/^\d+(?:\.\d+)?mm$/.test(t));
  const materials=thicknesses.map(thickness=>{
   const parts=projects.flatMap(project=>(project.parts||[]).filter(part=>String(part.t)===thickness).map(part=>({...part,name:String(project.name||'پروجیکٹ')+' — '+String(part.name||'پارٹ')})));
   const packed=packCutPartsOnSheets(parts,sheetWidth,sheetLength);
