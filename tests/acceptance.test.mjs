@@ -901,7 +901,7 @@ test('number-only sketch workflow and owner-provided dimension examples are docu
 test('manual shelf positions are validated in inches from the cabinet bottom and support Urdu separators',()=>{
  const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\s\S]*?\n\}/);
  assert.ok(declaration,'shelf position parser must exist');
- const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
  const parse=runInNewContext('(()=>{'+normalize+';return '+declaration[0]+'})()');
  assert.deepEqual(Array.from(parse('8، 24، 16',3,30)),[8,16,24]);
  assert.deepEqual(Array.from(parse('',3,30)),[]);
