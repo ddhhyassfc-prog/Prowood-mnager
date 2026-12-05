@@ -147,3 +147,13 @@ test('sketch measurements always require owner confirmation before calculation',
   const previewSource = app.slice(previewStart, previewEnd);
   assert.match(previewSource, /dimensionsConfirmed'\)\.checked=false/);
 });
+
+test('sketch number assignment exposes model confidence without presenting it as accuracy', () => {
+  const renderStart = app.indexOf('function renderSketchNumberAssignments(');
+  const renderEnd = app.indexOf('\\nfunction applySketchNumberAssignments(', renderStart);
+  const renderSource = app.slice(renderStart, renderEnd);
+  assert.match(renderSource, /candidateDetails=\[\]/);
+  assert.match(renderSource, /ماڈل confidence/);
+  assert.match(renderSource, /درستگی کی ضمانت نہیں/);
+  assert.match(readSketchTextSource, /renderSketchNumberAssignments\(numbers,geometryHints,positioned\)/);
+});
