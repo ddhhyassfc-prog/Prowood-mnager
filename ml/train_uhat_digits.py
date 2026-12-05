@@ -137,13 +137,21 @@ interpreter = tf.lite.Interpreter(model_path=str(OUT / "urdu_digit_cnn.tflite"))
 interpreter.allocate_tensors()
 input_detail = interpreter.get_input_details()[0]
 output_detail = interpreter.get_output_details()[0]
-sample = x_test[:1].astype(input_detail["dtype"])
-interpreter.set_tensor(input_detail["index"], sample)
-interpreter.invoke()
+# Compare a spread of held-out samples, not just the first image.
+parity_indices = np.unique(np.linspace(0, len(x_test) - 1, min(64, len(x_test)), dtype=int))
+parity_mismatches = []
+for sample_index in parity_indices:
+    sample = x_test[sample_index:sample_index + 1].astype(input_detail["dtype"])
+    interpreter.set_tensor(input_detail["index"], sample)
+    interpreter.invoke()
+    tflite_prediction = int(interpreter.get_tensor(output_detail["index"]).argmax(axis=1)[0])
+    keras_prediction = int(predictions[sample_index])
+    if tflite_prediction != keras_prediction:
+        parity_mismatches.append({"index": int(sample_index), "keras": keras_prediction, "tflite": tflite_prediction})
+if parity_mismatches:
+    raise SystemExit(f"TFLite parity check failed on {len(parity_mismatches)}/{len(parity_indices)} samples: {parity_mismatches[:8]}")
 tflite_prediction = int(interpreter.get_tensor(output_detail["index"]).argmax(axis=1)[0])
-keras_prediction = int(predictions[0])
-if tflite_prediction != keras_prediction:
-    raise SystemExit(f"TFLite parity check failed: keras={keras_prediction}, tflite={tflite_prediction}")
+keras_prediction = int(predictions[parity_indices[-1]])
 
 metrics = {
     "dataset": "UHaT Urdu Handwritten Text Dataset, digit subsets only",
@@ -165,7 +173,9 @@ metrics = {
     "confusion_matrix": confusion.tolist(),
     "epochs_run": len(history.history["loss"]),
     "keras_prediction_first_test_sample": keras_prediction,
-    "tflite_prediction_first_test_sample": tflite_prediction,
+    "tflite_prediction_last_parity_sample": tflite_prediction,
+    "tflite_parity_samples": int(len(parity_indices)),
+    "tflite_parity_mismatches": int(len(parity_mismatches)),
     "tflite_bytes": len(tflite_model),
     "model_note": "Single cropped numeral classifier only; not a full-page OCR or dimension detector."
 }
