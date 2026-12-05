@@ -126,6 +126,9 @@ test('manual dimensions remain available as a fallback when sketch recognition i
  assert.match(app,/function startSketchShelfMarks\(\)/);
  assert.match(app,/function handleSketchShelfMark\(event\)/);
  assert.match(app,/\$\('shelfPositions'\)\.value=values\.join\(', '\)/);
+ assert.match(app,/const inches=\(bottom-y\)\/\(bottom-top\)\*height/);
+ assert.match(app,/if\(y<=top\|\|y>=bottom\)/);
+ assert.match(css,/\.sketch-preview\.marking\{cursor:crosshair/);
  assert.match(html,/value="manual">سائز خود درج کریں/);
  assert.match(html,/value="sketch">خاکے سے سمجھنے کی کوشش کریں/);
  assert.match(html,/اگر خاکہ واضح نہ ہو یا ہندسے درست نہ پڑھیں تو سائز خود درج کریں/);
