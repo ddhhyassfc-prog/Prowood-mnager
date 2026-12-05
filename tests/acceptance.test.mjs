@@ -928,5 +928,3 @@ test('manual shelf positions accept Urdu and Arabic-Indic numerals as well as We
  const scope=runInNewContext('({normalize:'+normalize+',parse:'+declaration+'})');
  assert.deepEqual(Array.from(scope.parse('۸، ١٦، 24',3,30)),[8,16,24]);
 });
- assert.deepEqual(Array.from(parse('۸، ١٦، 24',3,30)),[8,16,24]);
-});
