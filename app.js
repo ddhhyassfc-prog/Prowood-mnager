@@ -152,6 +152,8 @@ function calculate(){
  if(!Number.isFinite(golaRunInches)||golaRunInches<0){toast('گولا کی لمبائی صفر یا مثبت درست عدد درج کریں');return;}
  if($('gola').value==='yes'&&golaRunInches<=0){toast('گولا شامل ہے تو اس کی کل لمبائی انچ میں درج کریں');return;}
  const add=(name,a,b,q,t=thickLabel)=>parts.push({name,size:a+' × '+b,q,t});
+ // Keep optional drawer-box dimensions in calculate() scope for the notes rendered after project-specific parts.
+ let drawerBoxWidth=0,drawerBoxDepth=0,drawerBoxHeight=0;
  // Owner-entered custom parts are included in the cut list and area estimate.
  if(!Array.isArray(customParts)||customParts.some(p=>!p||typeof p.name!=='string'||!p.name.trim()||![p.length,p.width].every(v=>Number.isFinite(Number(v))&&Number(v)>0&&Number(v)<=240)||!Number.isSafeInteger(Number(p.qty))||Number(p.qty)<1||!['16','17','4','5'].includes(String(p.thickness)))){toast('کسٹم پارٹس کی محفوظ فہرست میں غلط سائز یا تعداد ہے؛ اسے درست کریں');return;}customParts.forEach(p=>add(p.name,Number(p.length),Number(p.width),Number(p.qty),p.thickness+'mm'));
  if(projectType==='kitchen'){
@@ -170,7 +172,7 @@ function calculate(){
  if(drawerFrontWidth>0){if(drawerFrontWidth>240||drawerFrontHeight>240){toast('دراز فرنٹ کے سائز درست درج کریں');return;}if(drawers>0)add('دراز فرنٹ پینل',drawerFrontWidth,drawerFrontHeight,drawers);}
  const drawerBoxRaw=['drawerBoxWidth','drawerBoxDepth','drawerBoxHeight'].map(id=>$(id).value.trim());
  const drawerBoxDims=drawerBoxRaw.map(v=>v===''?0:Number(v));
- const [drawerBoxWidth,drawerBoxDepth,drawerBoxHeight]=drawerBoxDims;
+ [drawerBoxWidth,drawerBoxDepth,drawerBoxHeight]=drawerBoxDims;
  // Blank means not supplied; nonblank text must parse as a finite positive cut size.
  if(drawerBoxDims.some((v,i)=>drawerBoxRaw[i]!==''&&(!Number.isFinite(v)||v<=0))){toast('دراز باکس کے ہر درج کردہ سائز کو صفر سے بڑا درست عدد بنائیں');return;}
  // Drawer-box dimensions are workshop-entered cut sizes; no hidden clearance or joinery deductions.
