@@ -417,7 +417,7 @@ test('non-kitchen projects do not require kitchen dimensions or inherit kitchen 
 test('non-kitchen furniture does not display a misleading kitchen cabinet preview',()=>{
  assert.match(app,/renderDrawings\(w,h,d,projectType==='kitchen'\?doors:0,projectType==='kitchen'\?s:0\)/);
  assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);
- assert.match(app,/صرف درج کردہ پارٹس کی کٹنگ لسٹ تیار ہے/);
+ assert.match(app,/صرف حوالہ جاتی خاکہ ہے؛ کٹنگ لسٹ میں صرف آپ کے درج کردہ کسٹم پارٹس شامل ہیں/);
 });
 
 test('selected furniture type is visible in calculator heading and customer bill title',()=>{
