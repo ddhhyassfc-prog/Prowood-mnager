@@ -126,13 +126,38 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen',shelfPositions
  const frontVerticalLabel=projectType==='bed'?'گہرائی':'اونچائی';
  $('drawingPreview').innerHTML='<div class="drawing-grid"><div class="drawing-card"><h4>'+frontTitle+'</h4><svg viewBox="0 0 560 340" role="img" aria-label="2D furniture reference view">'+front+'<text x="260" y="22" text-anchor="middle" font-size="15" fill="#183b32">'+w+' in</text><text x="72" y="160" text-anchor="middle" font-size="15" fill="#183b32">'+frontVerticalDimension+' in</text><text x="260" y="300" text-anchor="middle" font-size="14" fill="#183b32">'+frontLabel+' · '+frontVerticalLabel+'</text></svg></div><div class="drawing-card"><h4>'+sideTitle+'</h4><svg viewBox="0 0 300 340" role="img" aria-label="2D cabinet side elevation">'+side+'<text x="137" y="16" text-anchor="middle" font-size="14" fill="#183b32">'+d+' in</text><text x="50" y="160" text-anchor="middle" font-size="14" fill="#183b32">'+h+' in</text></svg></div><div class="drawing-card"><h4>3D بصری پری ویو</h4><svg viewBox="0 0 360 300" role="img" aria-label="Visual 3D cabinet preview"><polygon points="80,70 145,35 285,35 220,70" fill="#dce8df" stroke="#183b32" stroke-width="3"/><polygon points="220,70 285,35 285,225 220,265" fill="#b8cbbf" stroke="#183b32" stroke-width="3"/><rect x="80" y="70" width="140" height="195" fill="#edf3ee" stroke="#183b32" stroke-width="3"/><text x="150" y="285" text-anchor="middle" font-size="13" fill="#183b32">'+w+' × '+h+' × '+d+' in</text></svg><p class="hint">یہ صرف بصری حوالہ ہے؛ اصل پارٹس، جوڑ اور کٹنگ سائز خود درج کریں۔</p></div></div>';
 }
-function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){if($('sketchOcrText'))$('sketchOcrText').value='';sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;$('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
+function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){if($('sketchOcrText'))$('sketchOcrText').value='';if($('sketchNumberAssignments')){$('sketchNumberAssignments').classList.add('hidden');$('sketchNumberAssignments').dataset.numbers='[]';}sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;$('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
 function normalizeNumeralDigits(value){
  return String(value??'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
 }
 function extractSketchNumbers(text){
  const normalized=normalizeNumeralDigits(text);
  return [...normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)].map(match=>match[0]);
+}
+function renderSketchNumberAssignments(numbers){
+ const panel=$('sketchNumberAssignments'),shelfList=$('sketchShelfCandidates');
+ if(!panel||!shelfList)return;
+ const unique=[...new Set(numbers.map(value=>String(value)))];
+ if(!unique.length){panel.classList.add('hidden');shelfList.innerHTML='';return;}
+ const options='<option value="">منتخب کریں</option>'+unique.map((value,index)=>'<option value="'+index+'">'+value+' انچ</option>').join('');
+ for(const id of ['sketchAssignWidth','sketchAssignHeight','sketchAssignDepth'])$(id).innerHTML=options;
+ shelfList.innerHTML=unique.map((value,index)=>'<label class="confirm-row"><input type="checkbox" data-sketch-shelf="'+index+'"> شیلف '+value+' انچ پر</label>').join('');
+ panel.dataset.numbers=JSON.stringify(unique);panel.classList.remove('hidden');
+}
+function applySketchNumberAssignments(){
+ const panel=$('sketchNumberAssignments');
+ let numbers=[];try{numbers=JSON.parse(panel.dataset.numbers||'[]');}catch(error){numbers=[];}
+ if(!numbers.length){toast('پہلے خاکے کے ہندسے پڑھیں');return;}
+ const assignments=[['sketchAssignWidth','width','چوڑائی'],['sketchAssignHeight','height','اونچائی'],['sketchAssignDepth','depth','گہرائی']];
+ for(const [selectId,inputId,label] of assignments){
+  const selected=$(selectId).value;
+  if(selected===''){toast(label+' کے لیے خاکے کا ہندسہ منتخب کریں');return;}
+  $(inputId).value=numbers[Number(selected)];
+ }
+ const shelfValues=[...$('sketchShelfCandidates').querySelectorAll('[data-sketch-shelf]:checked')].map(input=>numbers[Number(input.dataset.sketchShelf)]);
+ if(shelfValues.length){$('shelves').value=shelfValues.length;$('shelfPositions').value=shelfValues.join('، ');}
+ $('dimensionsConfirmed').checked=false;
+ toast('منتخب پیمائشیں درج ہوگئیں؛ خاکے سے ملا کر تصدیق کا خانہ ضرور منتخب کریں');
 }
 async function makeEnhancedSketchOcrImage(file){
  const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(new Error('تصویر نہیں پڑھی جا سکی'));reader.readAsDataURL(file);});
@@ -162,7 +187,7 @@ async function readSketchText(){
    const enhancedNumbers=extractSketchNumbers(enhancedText);
    if(enhancedNumbers.length>numbers.length){bestText=enhancedText;numbers=enhancedNumbers;}
   }catch(enhanceError){/* Keep the original OCR result if image enhancement is unavailable. */}
-  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';
+  output.value=numbers.length?numbers.join(' ، '):'کوئی واضح ہندسہ نہیں ملا؛ پیمائش خود درج کریں';renderSketchNumberAssignments(numbers);
   if(!numbers.length)toast('واضح ہندسے نہیں ملے؛ تصویر صاف کرکے دوبارہ کوشش کریں');
   else toast('ہندسے مل گئے؛ خاکے سے ملا کر لمبائی، چوڑائی اور گہرائی کی تصدیق کریں');
  }catch(error){output.value='';toast('OCR ناکام ہوا؛ پیمائش خود درج کریں');}
@@ -294,7 +319,7 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
 function updateProjectTypeUI(){const isKitchen=$('projectType').value==='kitchen';$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;document.querySelectorAll('.kitchen-only').forEach(label=>label.classList.toggle('hidden',!isKitchen));}
 $('projectType').addEventListener('change',()=>{switchProjectCustomParts();updateProjectTypeUI();});updateProjectTypeUI();
-$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>{previewSketch(e.target.files[0]);$('sketchOcrText').value='';});$('readSketchText').addEventListener('click',readSketchText);$('removeSketch').addEventListener('click',()=>{$('sketchImage').value='';previewSketch(null);toast('خاکہ ہٹا دیا گیا');});$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('addBulkParts').addEventListener('click',addBulkCustomParts);$('clearCustomParts').addEventListener('click',clearCustomParts);
+$('saveWorkshop').addEventListener('click',saveWorkshop);$('workshopLogo').addEventListener('change',e=>readWorkshopLogo(e.target.files[0]));$('calculate').addEventListener('click',calculate);$('sketchImage').addEventListener('change',e=>{previewSketch(e.target.files[0]);$('sketchOcrText').value='';});$('readSketchText').addEventListener('click',readSketchText);$('applySketchAssignments').addEventListener('click',applySketchNumberAssignments);$('removeSketch').addEventListener('click',()=>{$('sketchImage').value='';previewSketch(null);toast('خاکہ ہٹا دیا گیا');});$('billPdf').addEventListener('click',()=>exportCustomerBill('pdf'));$('billPng').addEventListener('click',()=>exportCustomerBill('png'));$('billJpg').addEventListener('click',()=>exportCustomerBill('jpg'));$('saveSettings').addEventListener('click',saveSettings);$('saveRates').addEventListener('click',saveRates);$('addCustom').addEventListener('click',addCustom);$('addHardware').addEventListener('click',addHardware);$('addCustomPart').addEventListener('click',addCustomPart);$('addBulkParts').addEventListener('click',addBulkCustomParts);$('clearCustomParts').addEventListener('click',clearCustomParts);
 $('customList').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;custom.splice(Number(b.dataset.del),1);save('ww_custom',custom);loadCustom();});
 $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[data-hw-del]');if(!b)return;hardwareCatalog.splice(Number(b.dataset.hwDel),1);saveHardwareCatalog();loadHardwareCatalog();recalculateIfVisible();});
 $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[data-part-del]');if(!b)return;customParts.splice(Number(b.dataset.partDel),1);saveProjectCustomParts();loadCustomParts();recalculateIfVisible();});
