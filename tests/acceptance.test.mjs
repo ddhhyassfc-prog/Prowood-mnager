@@ -146,7 +146,7 @@ test('sketch preview revokes replaced and cleared object URLs to avoid leaking i
 
 test('sketch image preview requires manual dimension confirmation',()=>{
  assert.match(app,/function previewSketch\(/);
- assert.match(app,/sketchSelected&&!\$\('dimensionsConfirmed'\)\.checked/);
+ assert.match(app,/dimensionMode'\)\.value==='sketch'&&!\$\('dimensionsConfirmed'\)\.checked/);
  assert.ok(html.includes('id="sketchImage"'));
  assert.ok(html.includes('id="sketchPreview"'));
  assert.ok(html.includes('id="dimensionsConfirmed"'));
@@ -872,7 +872,7 @@ test('sketch OCR retries with an enlarged grayscale high-contrast image when ava
 test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
  assert.match(app,/function extractSketchNumbers\(text\)/);
  assert.match(app,/replace\(\/\[۰-۹٠-٩\]\//);
- assert.match(app,/const numbers=extractSketchNumbers\(rawText\)/);
+ assert.match(app,/let numbers=extractSketchNumbers\(bestText\)/);
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.match(html,/خاکے سے ملنے والے ہندسے/);
  assert.match(html,/لمبائی، چوڑائی یا گہرائی خود درج اور تصدیق کریں/);
