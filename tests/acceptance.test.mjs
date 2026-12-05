@@ -818,3 +818,17 @@ test('bed top-view drawing labels its vertical dimension as depth while other vi
  assert.match(app,/frontVerticalDimension/);
  assert.match(app,/frontLabel\+' · '\+frontVerticalLabel/);
 });
+
+ 
+test('on-device OCR reads sketch text only and requires the user to review dimensions manually',()=>{
+ assert.match(app,/async function readSketchText\(\)/);
+ assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:dataUrl\.split\(','\)\[1\]\}\)/);
+ assert.match(app,/output\.value=String\(result&&result\.text\|\|''\)\.trim\(\)/);
+ assert.match(app,/ہر پیمائش خود چیک کریں/);
+ assert.ok(html.includes('id="readSketchText"'));
+ assert.ok(html.includes('id="sketchOcrText"'));
+ assert.match(workflow,/npm install/);
+ const entry=readFileSync(new URL('../native-printer-entry.js',import.meta.url),'utf8');
+ assert.match(entry,/import \{ CapacitorPluginMlKitTextRecognition \} from '@pantrist\/capacitor-plugin-ml-kit-text-recognition'/);
+ assert.match(entry,/window\.WoodWorkTextRecognition = CapacitorPluginMlKitTextRecognition/);
+});
