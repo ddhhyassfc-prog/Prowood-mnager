@@ -118,6 +118,16 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.ok(html.includes('id="drawingPreview"'));
 });
 
+test('manual dimensions remain available as a fallback when sketch recognition is unclear',()=>{
+ assert.ok(html.includes('id="dimensionMode"'));
+ assert.match(html,/value="manual">سائز خود درج کریں/);
+ assert.match(html,/value="sketch">خاکے سے سمجھنے کی کوشش کریں/);
+ assert.match(html,/اگر خاکہ واضح نہ ہو یا ہندسے درست نہ پڑھیں تو سائز خود درج کریں/);
+ assert.match(app,/dimensionMode'\)\.value==='sketch'&&!sketchSelected/);
+ assert.match(app,/dimensionMode'\)\.value==='sketch'&&!\$\('dimensionsConfirmed'\)\.checked/);
+ assert.match(app,/\$\('width'\)\.value/);
+ assert.match(app,/\$\('shelves'\)\.value/);
+});
 test('sketch can be explicitly removed from the calculator and resets its confirmation',()=>{
  assert.match(html,/id="removeSketch"[^>]*class="secondary hidden"/);
  assert.match(app,/\$\('removeSketch'\)\.addEventListener\('click'/);
