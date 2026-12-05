@@ -151,8 +151,8 @@ async function readSketchText(){
 function calculateDoorPanelCutSize({hinge,overallWidth,doorCount,enteredPanelWidth=0,rawHeight}){
  if(!Number.isFinite(overallWidth)||overallWidth<=0||!Number.isSafeInteger(doorCount)||doorCount<=0||!Number.isFinite(rawHeight)||rawHeight<=0)return null;
  const perDoorRaw=enteredPanelWidth>0?enteredPanelWidth:overallWidth/doorCount;
- const widthDeduction=hinge==='patti'?4/doorCount:hinge==='3d'?0.5:0;
- const heightDeduction=hinge==='patti'?3:hinge==='3d'?0.5:0;
+ const widthDeduction=hinge==='patti'?4/doorCount:hinge==='3d'?0.25:0;
+ const heightDeduction=hinge==='patti'?3:hinge==='3d'?0.25:0;
  const width=perDoorRaw-widthDeduction,height=rawHeight-heightDeduction;
  return width>0&&height>0?{width,height}:null;
 }
