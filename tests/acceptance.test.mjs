@@ -812,6 +812,16 @@ test('non-kitchen reference drawings show distinct visual layouts without invent
 });
 
 
+test('drawer box dimensions remain available to the calculation notes outside the kitchen-only block',()=>{
+ const calculateStart=app.indexOf('function calculate(){');
+ const calculateEnd=app.indexOf("document.querySelectorAll('.tab')",calculateStart);
+ const source=app.slice(calculateStart,calculateEnd);
+ assert.match(source,/let drawerBoxWidth=0,drawerBoxDepth=0,drawerBoxHeight=0;/);
+ assert.match(source,/\[drawerBoxWidth,drawerBoxDepth,drawerBoxHeight\]=drawerBoxDims;/);
+ assert.ok(source.indexOf('let drawerBoxWidth=0')<source.indexOf("if(projectType==='kitchen')"));
+ assert.ok(source.indexOf('if(drawerBoxWidth>0&&drawers>0)')>source.indexOf("if(projectType==='kitchen')"));
+});
+
 test('bed top-view drawing labels its vertical dimension as depth while other views retain height',()=>{
  assert.match(app,/const frontVerticalDimension=projectType==='bed'\?d:h/);
  assert.match(app,/const frontVerticalLabel=projectType==='bed'\?'گہرائی':'اونچائی'/);
