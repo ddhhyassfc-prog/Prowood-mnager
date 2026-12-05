@@ -494,7 +494,7 @@ test('bulk custom cut-part entry validates every row before saving any parts',()
  assert.match(html,/id="bulkPartsInput"/);
  assert.match(html,/id="addBulkParts"/);
  assert.match(app,/function addBulkCustomParts\(\)/);
- assert.match(app,/raw\.split\(\/\r\?\n\//);
+ assert.ok(app.includes('raw.split(/\\r?\\n/)'));
  assert.ok(app.includes("entry.line.split(/[,،]/)"));
  assert.match(app,/if\(errors\.length\)\{toast\(/);
  assert.match(app,/customParts\.push\(\.\.\.parsed\);saveProjectCustomParts\(\)/);
@@ -621,7 +621,7 @@ test('optional workshop tax and registration details persist, restore, and appea
 
 test('workshop tax field markup uses a real line break, not visible backslash characters',()=>{
  assert.ok(html.includes('</label>\n<label>ٹیکس / رجسٹریشن نمبر'));
- assert.ok(!html.includes('\n<label>ٹیکس / رجسٹریشن نمبر'));
+ assert.ok(!html.includes('\\n<label>ٹیکس / رجسٹریشن نمبر'));
 });
 
 
@@ -880,7 +880,7 @@ test('sketch OCR presents extracted dimension numbers only and normalizes Urdu n
 test('Urdu, Arabic-Indic and Western dimension numerals normalize to plain numbers',()=>{
  const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
  const declaration=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/)[0];
- const scope=runInNewContext('({normalize:'+normalize+',extract:'+declaration+'})');
+ const scope=runInNewContext('(()=>{'+normalize+';return {extract:'+declaration+'}})()');
  assert.deepEqual(Array.from(scope.extract('سائز ۱۲۳، ٤٥، 67.5 انچ')),['123','45','67.5']);
 });
 test('door cut-size helper applies only the selected hinge deduction',()=>{
@@ -901,7 +901,8 @@ test('number-only sketch workflow and owner-provided dimension examples are docu
 test('manual shelf positions are validated in inches from the cabinet bottom and support Urdu separators',()=>{
  const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\s\S]*?\n\}/);
  assert.ok(declaration,'shelf position parser must exist');
- const parse=runInNewContext('('+declaration[0]+')');
+ const normalize=app.match(/function normalizeNumeralDigits\\(value\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const parse=runInNewContext('(()=>{'+normalize+';return '+declaration[0]+'})()');
  assert.deepEqual(Array.from(parse('8، 24، 16',3,30)),[8,16,24]);
  assert.deepEqual(Array.from(parse('',3,30)),[]);
  assert.equal(parse('8، 16',3,30),null);
@@ -919,12 +920,12 @@ test('kitchen shelf drawing uses owner-entered shelf heights when supplied and k
 test('sketch OCR normalizes Western, Urdu and Arabic-Indic digits into usable dimensions',()=>{
  const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
  const extract=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/)[0];
- const scope=runInNewContext('({normalize:'+normalize+',extract:'+extract+'})');
+ const scope=runInNewContext('(()=>{'+normalize+';return {extract:'+extract+'}})()');
  assert.deepEqual(Array.from(scope.extract('123، ۱۲۳، ١٢٣، 16.5')),['123','123','123','16.5']);
 });
 test('manual shelf positions accept Urdu and Arabic-Indic numerals as well as Western digits',()=>{
  const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
  const declaration=app.match(/function parseShelfPositions\(raw,count,height\)\{[\s\S]*?\n\}/)[0];
- const scope=runInNewContext('({normalize:'+normalize+',parse:'+declaration+'})');
+ const scope=runInNewContext('(()=>{'+normalize+';return {parse:'+declaration+'}})()');
  assert.deepEqual(Array.from(scope.parse('۸، ١٦، 24',3,30)),[8,16,24]);
 });
