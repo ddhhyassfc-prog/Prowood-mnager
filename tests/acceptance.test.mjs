@@ -953,3 +953,10 @@ test('manual shelf positions accept Urdu and Arabic-Indic numerals as well as We
  const scope=runInNewContext('(()=>{'+normalize+';return {parse:'+declaration+'}})()');
  assert.deepEqual(Array.from(scope.parse('۸، ١٦، 24',3,30)),[8,16,24]);
 });
+
+
+test('changing cabinet height or shelf count cancels an in-progress sketch marking session',()=>{
+ assert.match(app,/const cancelSketchMarkOnDimensionChange=\(\)=>\{if\(sketchMarkState\.active\)resetSketchShelfMarks\(/);
+ assert.match(app,/\$\('height'\)\.addEventListener\('input',cancelSketchMarkOnDimensionChange\)/);
+ assert.match(app,/\$\('shelves'\)\.addEventListener\('input',cancelSketchMarkOnDimensionChange\)/);
+});
