@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+
+const app = readFileSync(new URL('../app.js', import.meta.url), 'utf8');
+
+function extractFunction(name) {
+  const marker = `function ${name}(`;
+  const start = app.indexOf(marker);
+  assert.notEqual(start, -1, `missing app function: ${name}`);
+  const brace = app.indexOf('{', start);
+  let depth = 0;
+  let quote = null;
+  let escaped = false;
+  for (let i = brace; i < app.length; i++) {
+    const ch = app[i];
+    if (quote) {
+      if (escaped) escaped = false;
+      else if (ch === '\\\\') escaped = true;
+      else if (ch === quote) quote = null;
+      continue;
+    }
+    if (ch === "'" || ch === '"' || ch === '`') { quote = ch; continue; }
+    if (ch === '{') depth++;
+    if (ch === '}' && --depth === 0) return app.slice(start, i + 1);
+  }
+  throw new Error(`unterminated function: ${name}`);
+}
+
+const normalizeNumeralDigits = new Function(`return (${extractFunction('normalizeNumeralDigits')})`)();
+const extractSketchNumbers = new Function('normalizeNumeralDigits', `return (${extractFunction('extractSketchNumbers')})`)(normalizeNumeralDigits);
+const parseWoodFrameBayWidths = new Function('normalizeNumeralDigits', `return (${extractFunction('parseWoodFrameBayWidths')})`)(normalizeNumeralDigits);
+
+test('Urdu Persian, Arabic and Western digits normalize to Western numerals', () => {
+  assert.equal(normalizeNumeralDigits('۱۲۳'), '123');
+  assert.equal(normalizeNumeralDigits('١٢٣'), '123');
+  assert.equal(normalizeNumeralDigits('123'), '123');
+  assert.equal(normalizeNumeralDigits('۱۶، ١٨، 15'), '16، 18، 15');
+});
+
+test('sketch OCR number extraction preserves multi-digit measurements', () => {
+  assert.deepEqual(extractSketchNumbers('۱۲۳ × ۴۸'), ['123', '48']);
+  assert.deepEqual(extractSketchNumbers('16،18،15'), ['16', '18', '15']);
+  assert.deepEqual(extractSketchNumbers('١٦ / ۱۸ / 15'), ['16', '18', '15']);
+  assert.deepEqual(extractSketchNumbers('۶۷٫۵'), ['67']);
+});
+
+test('wooden chowkhat bay widths accept measured sections that add to total width', () => {
+  assert.deepEqual(parseWoodFrameBayWidths('۱۶، ۱۸، ۱۵', 3, 49), [16, 18, 15]);
+  assert.deepEqual(parseWoodFrameBayWidths('16 18 15', 3, 49), [16, 18, 15]);
+  assert.equal(parseWoodFrameBayWidths('16،18،14', 3, 49), null);
+  assert.equal(parseWoodFrameBayWidths('16،18', 3, 49), null);
+});
