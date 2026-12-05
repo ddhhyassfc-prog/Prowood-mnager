@@ -670,7 +670,8 @@ function calculate(){
  if(drawerBoxWidth>0&&drawers>0)notes.push('دراز باکس کے پارٹس صرف آپ کے درج کردہ اندرونی سائز سے بنائے گئے ہیں؛ جوڑ، رنر کلیئرنس یا کٹنگ الاؤنس خود سے منہا/شامل نہیں کیا گیا۔');
  if(type==='tall')notes.push('ٹال کیبنٹ کی درمیانی سپورٹ ڈیزائن کے مطابق ہوتی ہے؛ اسے خودکار فرض نہیں کیا گیا، ضرورت ہو تو کسٹم پارٹ میں شامل کریں۔');
  $('hardware').innerHTML=notes.map(x=>'<li>'+x+'</li>').join();
- lastCalculatedParts=parts.map(p=>({...p}));\n customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
+ lastCalculatedParts=parts.map(p=>({...p}));
+ customerRows=parts.map(p=>({name:p.name,size:p.size+' in / '+p.t,qty:p.q}));
  hardwareCatalog.forEach(item=>{const qty=Math.max(0,hardwareProjectQty(item));if(qty>0)customerRows.push({name:item.name,size:[item.spec,item.category,item.unit].filter(Boolean).join(' · '),qty:qty+' '+item.unit,rate:Number(item.rate)||0});});
 
  if(lasaniSheets)customerRows.push({name:'4×8 لسانی شیٹ',size:'48 × 96 in · '+settings.lasaniThickness+'mm',qty:lasaniSheets,rate:settings.rateLasani});
