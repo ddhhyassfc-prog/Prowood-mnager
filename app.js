@@ -129,7 +129,7 @@ function renderDrawings(w,h,d,doors,shelves,projectType='kitchen'){
 function previewSketch(file){const img=$('sketchPreview'),remove=$('removeSketch');if(!file){if($('sketchOcrText'))$('sketchOcrText').value='';sketchSelected=false;if(sketchObjectUrl){URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=null;}img.removeAttribute('src');img.classList.add('hidden');remove.classList.add('hidden');$('dimensionsConfirmed').checked=false;return;}if(!file.type.startsWith('image/')){toast('صرف تصویر منتخب کریں');$('sketchImage').value='';return;}if(file.size>8*1024*1024){toast('خاکہ کی تصویر 8MB سے کم رکھیں');$('sketchImage').value='';return;}const nextUrl=URL.createObjectURL(file);if(sketchObjectUrl)URL.revokeObjectURL(sketchObjectUrl);sketchObjectUrl=nextUrl;img.src=sketchObjectUrl;img.classList.remove('hidden');remove.classList.remove('hidden');sketchSelected=true;$('dimensionsConfirmed').checked=false;toast('خاکہ نظر آگیا؛ پیمائش خود درج کرکے تصدیق کریں');}
 function extractSketchNumbers(text){
  const normalized=String(text||'').replace(/[۰-۹٠-٩]/g,ch=>String('۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩'.indexOf(ch)%10));
- return [...normalized.matchAll(/(?<![\\w])\\d+(?:\\.\\d+)?(?![\\w])/g)].map(match=>match[0]);
+ return [...normalized.matchAll(/(?<![\w])\d+(?:\.\d+)?(?![\w])/g)].map(match=>match[0]);
 }
 async function readSketchText(){
  const file=$('sketchImage').files&&$('sketchImage').files[0];
