@@ -140,7 +140,7 @@ test('sketch image preview requires manual dimension confirmation',()=>{
  assert.ok(html.includes('id="sketchImage"'));
  assert.ok(html.includes('id="sketchPreview"'));
  assert.ok(html.includes('id="dimensionsConfirmed"'));
- assert.match(html,/یہ OCR بنیادی طور پر انگریزی ہندسوں اور لاطینی تحریر کے لیے ہے/);
+ assert.match(html,/ہاتھ سے لکھے اعداد کی درستگی ہر تصویر پر ثابت نہیں/);
 });
 
 test('all literal app DOM references exist in the HTML',()=>{
@@ -830,27 +830,26 @@ test('bed top-view drawing labels its vertical dimension as depth while other vi
 });
 
  
-test('on-device OCR reads sketch text only and requires the user to review dimensions manually',()=>{
+test('on-device OCR extracts dimension numerals only and requires manual assignment and confirmation',()=>{
  assert.match(app,/async function readSketchText\(\)/);
  assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:dataUrl\.split\(','\)\[1\]\}\)/);
- assert.match(app,/output\.value=String\(result&&result\.text\|\|''\)\.trim\(\)/);
- assert.match(app,/ہر پیمائش خود چیک کریں/);
+ assert.match(app,/const rawText=String\(result&&result\.text\|\|''\)\.trim\(\)/);
+ assert.match(app,/const numbers=extractSketchNumbers\(rawText\)/);
+ assert.match(app,/numbers\.join\(' ، '\)/);
  assert.ok(html.includes('id="readSketchText"'));
  assert.ok(html.includes('id="sketchOcrText"'));
- assert.match(html,/انگریزی ہندسوں اور لاطینی تحریر/);
- assert.match(workflow,/npm install/);
+ assert.match(html,/ہر عدد کو خاکے سے ملا کر لمبائی، چوڑائی یا گہرائی خود درج اور تصدیق کریں/);
  const entry=readFileSync(new URL('../native-printer-entry.js',import.meta.url),'utf8');
  assert.match(entry,/import \{ CapacitorPluginMlKitTextRecognition \} from '@pantrist\/capacitor-plugin-ml-kit-text-recognition'/);
  assert.match(entry,/window\.WoodWorkTextRecognition = CapacitorPluginMlKitTextRecognition/);
 });
 
-test('product specification records Urdu sketch-reading requirements and the honest implementation gap',()=>{
- assert.match(spec,/recognize Urdu handwritten labels\/notes, English and Urdu numerals/);
- assert.match(spec,/detect dimension lines, extension lines, arrows\/arrowheads/);
- assert.match(spec,/editable suggestions/);
- assert.match(spec,/Current implementation is only ML Kit Latin-script text recognition/);
- assert.match(spec,/A handwriting-capable Urdu model and representative real-sketch validation are required/);
- assert.match(spec,/separate geometry\/diagram-understanding task/);
+test('product specification records number-only sketch reading, dimension-line cues and honest OCR limits',()=>{
+ assert.match(spec,/reading Urdu words, labels, or sentences is not required/);
+ assert.match(spec,/Target inputs include handwritten dimension numerals/);
+ assert.match(spec,/Current implementation still relies on ML Kit Latin-script recognition/);
+ assert.match(spec,/dimension-line, extension-line, and arrowhead cues/);
+ assert.match(spec,/not implemented yet/);
 });
 
 test('sketch OCR presents extracted dimension numbers only and normalizes Urdu numerals',()=>{
@@ -860,6 +859,22 @@ test('sketch OCR presents extracted dimension numbers only and normalizes Urdu n
  assert.match(app,/numbers\.join\(' ، '\)/);
  assert.match(html,/خاکے سے ملنے والے ہندسے/);
  assert.match(html,/کون سا ہندسہ لمبائی، چوڑائی یا گہرائی ہے/);
+});
+test('Urdu, Arabic-Indic and Western dimension numerals normalize to plain numbers',()=>{
+ const declaration=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/);
+ assert.ok(declaration,'number extractor must exist');
+ const extract=runInNewContext('('+declaration[0]+')');
+ assert.deepEqual(Array.from(extract('سائز ۱۲۳، ٤٥، 67.5 انچ')),['123','45','67.5']);
+});
+test('door cut-size helper applies only the selected hinge deduction',()=>{
+ const declaration=app.match(/function calculateDoorPanelCutSize\([\s\S]*?\n\}/);
+ assert.ok(declaration,'door size helper must exist');
+ const calculateDoor=runInNewContext('('+declaration[0]+')');
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'patti',overallWidth:60,doorCount:3,rawHeight:72}))),{width:56/3,height:69});
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:19.5,height:71.5});
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'3d',overallWidth:60,doorCount:3,enteredPanelWidth:20,rawHeight:72}))),{width:19.5,height:71.5});
+ assert.deepEqual(JSON.parse(JSON.stringify(calculateDoor({hinge:'2d',overallWidth:60,doorCount:3,rawHeight:72}))),{width:20,height:72});
+ assert.equal(calculateDoor({hinge:'patti',overallWidth:4,doorCount:2,rawHeight:2}),null);
 });
 test('number-only sketch workflow and owner-provided dimension examples are documented without overstating OCR',()=>{
  for(const phrase of ['reading Urdu words, labels, or sentences is not required','Handwritten numeral accuracy is not yet proven','three 16 × 96-inch pieces','three 16 × 60-inch pieces','total 4-inch frame allowance','subtract 3 inches','only 1/2 inch']) assert.ok(spec.includes(phrase),phrase);
