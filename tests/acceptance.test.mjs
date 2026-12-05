@@ -878,10 +878,10 @@ test('sketch OCR presents extracted dimension numbers only and normalizes Urdu n
  assert.match(html,/لمبائی، چوڑائی یا گہرائی خود درج اور تصدیق کریں/);
 });
 test('Urdu, Arabic-Indic and Western dimension numerals normalize to plain numbers',()=>{
- const declaration=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/);
- assert.ok(declaration,'number extractor must exist');
- const extract=runInNewContext('('+declaration[0]+')');
- assert.deepEqual(Array.from(extract('سائز ۱۲۳، ٤٥، 67.5 انچ')),['123','45','67.5']);
+ const normalize=app.match(/function normalizeNumeralDigits\(value\)\{[\s\S]*?\n\}/)[0];
+ const declaration=app.match(/function extractSketchNumbers\(text\)\{[\s\S]*?\n\}/)[0];
+ const scope=runInNewContext('({normalize:'+normalize+',extract:'+declaration+'})');
+ assert.deepEqual(Array.from(scope.extract('سائز ۱۲۳، ٤٥، 67.5 انچ')),['123','45','67.5']);
 });
 test('door cut-size helper applies only the selected hinge deduction',()=>{
  const declaration=app.match(/function calculateDoorPanelCutSize\([\s\S]*?\n\}/);
