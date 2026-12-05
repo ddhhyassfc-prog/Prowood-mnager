@@ -969,12 +969,12 @@ test('sketch shelf marking uses pointer input and suppresses touch scrolling onl
 
 
 test('wood stock summary uses Lar and bundle quantities instead of generic sticks',()=>{
- assert.match(app,/\\$\\('woodCount'\\)\\.textContent=formatWoodStockQuantity\\(wood\\)/);
+ assert.ok(app.includes("$('woodCount').textContent=formatWoodStockQuantity(wood)"));
  const start=app.indexOf('function formatWoodStockQuantity');
  const end=app.indexOf('async function exportCustomerBill',start);
  assert.ok(start>=0&&end>start,'wood stock quantity formatter must exist');
- const result=runInNewContext(app.slice(start,end)+
-  '\\n[formatWoodStockQuantity(1,"ur"),formatWoodStockQuantity(9,"ur"),formatWoodStockQuantity(10,"ur"),formatWoodStockQuantity(12,"ur"),formatWoodStockQuantity(12,"en")]',
+ const result=runInNewContext(app.slice(start,end)+String.fromCharCode(10)+
+  '[formatWoodStockQuantity(1,"ur"),formatWoodStockQuantity(9,"ur"),formatWoodStockQuantity(10,"ur"),formatWoodStockQuantity(12,"ur"),formatWoodStockQuantity(12,"en")]',
   {settings:{woodLength:10},Number,Math});
  assert.deepEqual(Array.from(result),[
   '1 لر (10 فٹ)','9 لر (90 فٹ)','1 بنڈل (10 لر / 100 فٹ)',
