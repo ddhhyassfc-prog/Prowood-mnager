@@ -483,7 +483,7 @@ test('overall dimensions stay visible for all projects while kitchen-specific in
  for(const id of ["cabinetType","shelves","doors","doorHeight","drawers","doorPanelWidth","drawerFrontWidth","drawerFrontHeight","drawerBoxWidth","drawerBoxDepth","drawerBoxHeight","drawerBottomThickness","back"]) assert.match(html,new RegExp('<label class="kitchen-only">[^]*?id="'+id+'"'));
  assert.match(app,/function updateProjectTypeUI\(\)\{const isKitchen=/);
  assert.match(app,/document\.querySelectorAll\('\.kitchen-only'\)/);
- assert.match(app,/addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\);updateProjectTypeUI\(\)/);
+ assert.match(app,/addEventListener\('change',\(\)=>\{switchProjectCustomParts\(\);updateProjectTypeUI\(\);\}\);\$\('cabinetType'\)\.addEventListener\('change',updateProjectTypeUI\);\$\('woodFrameOnly'\)\.addEventListener\('change',updateProjectTypeUI\);updateProjectTypeUI\(\)/);
 });
 
 test('custom cut parts can be cleared only after explicit confirmation and persisted empty',()=>{
@@ -667,7 +667,7 @@ test('wood stock combines Patti-hinge allowance with manually entered shelf-door
  assert.ok(html.includes('id="shelfDoorWoodInches"'));
  assert.match(app,/const extraShelfWoodInches=projectType==='kitchen'\?Number\(\$\('shelfDoorWoodInches'\)\.value\|\|0\):0/);
  assert.match(app,/const pattiWoodInches=\$\('hinge'\)\.value==='patti'&&doors>0&&!timberFrameOnly\?doors\*2\*doorHeight:0/);
- assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
+ assert.match(app,/const wood=Math\.ceil\(\(pattiWoodInches\+extraShelfWoodInches\+timberFrameInches\)\/\(\(Number\(settings\.woodLength\)\|\|10\)\*12\)\)/);
  assert.match(app,/extraShelfWoodInches<0\|\|extraShelfWoodInches>10000/);
 });
 
