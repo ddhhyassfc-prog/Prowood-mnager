@@ -1146,5 +1146,5 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
  assert.equal(plan.sheetLength,96);
  assert.equal(plan.materials[0].layout[0].rows[0].usedWidth,48);
  assert.equal(plan.materials[0].layout[0].rows[0].remainingWidth,0);
- assert.match(app,/row\.usedWidth\+'\/'+plan\.sheetWidth/);
+ assert.match(app,/row\.usedWidth\+'\/'\+plan\.sheetWidth/);
 });
