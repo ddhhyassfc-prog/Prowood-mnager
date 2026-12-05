@@ -113,7 +113,7 @@ test('dimension-labelled 2D drawings and a clearly labelled visual 3D preview re
  assert.match(app,/function renderDrawings\(/);
  assert.match(app,/aria-label="2D furniture reference view"/);
  assert.match(app,/aria-label="2D cabinet side elevation"/);
- assert.match(app,/aria-label="Visual 3D cabinet preview"/);
+ assert.match(app,/aria-label="Visual 3D furniture reference"/);
  assert.match(app,/صرف بصری حوالہ/);
  assert.ok(html.includes('id="drawingPreview"'));
 });
