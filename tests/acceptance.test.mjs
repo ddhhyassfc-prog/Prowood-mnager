@@ -1511,3 +1511,75 @@ test('backup export clicks the download anchor and revokes its temporary object 
  assert.equal(h.anchor.href,'blob:backup-test');
  assert.equal(h.revokeUrl,'blob:backup-test');
 });
+
+
+test('backup export assigns the expected JSON filename before downloading',()=>{
+ const h=makeBackupExportHarness();
+ assert.equal(h.anchor.download,'wood-work-pro-backup.json');
+});
+test('backup restore ignores an empty file selection without parsing or mutating state',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/const f=e\.target\.files\[0\];if\(!f\)return/);
+ assert.ok(restore.indexOf('if(!f)return')<restore.indexOf('JSON.parse'));
+});
+test('backup restore parses file text as JSON inside the guarded error path',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/try\{\s*const d=JSON\.parse\(await f\.text\(\)\)/);
+ assert.match(restore,/catch\{toast\(/);
+});
+test('backup restore rejects arrays and primitive JSON roots',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/!d\|\|typeof d!=='object'\|\|Array\.isArray\(d\)/);
+});
+test('backup restore retains current custom materials when importing a legacy backup without them',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/d\.custom===undefined\?custom:d\.custom/);
+});
+test('backup restore retains current hardware catalogue when importing a legacy backup without it',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);
+});
+test('backup restore retains existing workshop details when legacy backup omits workshop',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/d\.workshop===undefined\?workshop:d\.workshop/);
+});
+test('backup restore validates the entire payload before changing in-memory application state',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ const firstMutation=restore.indexOf('settings=nextSettings;');
+ for(const validation of ['invalid settings','invalid custom materials','invalid project custom parts','invalid custom parts','invalid hardware','invalid shared sheet projects','invalid workshop','invalid logo']) {
+  assert.ok(restore.indexOf(validation)>=0,validation+' validation exists');
+  assert.ok(restore.indexOf(validation)<firstMutation,validation+' runs before mutation');
+ }
+});
+test('backup restore removes a previous workshop logo when the backup contains an empty logo string',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/if\(workshopLogoData\)localStorage\.setItem\('ww_workshop_logo',workshopLogoData\);else localStorage\.removeItem\('ww_workshop_logo'\)/);
+});
+test('backup restore reloads all visible settings and catalogues after successful persistence',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.match(restore,/loadSettings\(\);loadCustom\(\);loadCustomParts\(\);loadHardwareCatalog\(\);loadWorkshop\(\);renderSharedSheetProjects\(\);toast\('بیک اپ بحال ہوگیا'\)/);
+});
+test('backup restore reports success only after all storage writes and rerender operations',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ const restore=app.slice(i,j);
+ assert.ok(restore.indexOf("save('ww_shared_sheet_projects',sharedSheetProjects)")<restore.indexOf("toast('بیک اپ بحال ہوگیا')"));
+});
+test('backup restore always clears the file input after handled success or failure',()=>{
+ const i=app.indexOf("$('restore').addEventListener");
+ const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
+ assert.match(app.slice(i,j),/\}e\.target\.value='';\}\);/);
+});
