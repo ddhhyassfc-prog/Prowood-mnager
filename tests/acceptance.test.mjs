@@ -1161,6 +1161,17 @@ test('shared sheet plan reuses 18-inch wardrobe strips with the remaining 12-inc
  assert.equal(run.unfit,false);
 });
 
+test('shared sheet plan fits three 16×60 pieces plus a rotated 30×48 remainder on one 48×96 sheet',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\(projects,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
+ const plan=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"Wardrobe",parts:[{name:"side A",size:"16 × 60",q:3,t:"16mm"},{name:"remainder",size:"30 × 48",q:1,t:"16mm"}]}])})()');
+ assert.equal(plan.totalSheets,1);
+ assert.equal(plan.unfit,false);
+ assert.equal(plan.materials[0].partCount,4);
+ assert.deepEqual(Array.from(plan.materials[0].layout[0].rows,row=>row.length),[60,30]);
+ assert.deepEqual(Array.from(plan.materials[0].layout[0].rows,row=>row.usedWidth),[48,48]);
+});
+ 
 test('shared sheet plan never mixes different material thicknesses',()=>{
  const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
  const shared=app.match(/function calculateSharedSheetPlan\(projects,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
