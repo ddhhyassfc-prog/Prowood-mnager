@@ -122,6 +122,11 @@ jobs:
             adb shell am start -n pk.woodwork.pro/.MainActivity
             sleep 8
             adb shell pidof pk.woodwork.pro
+            app_pid=$(adb shell pidof pk.woodwork.pro | tr -d '\r')
+            test -n "$app_pid"
+            adb forward tcp:9222 localabstract:webview_devtools_remote_$app_pid
+            node scripts/android-webview-smoke.mjs
+            adb forward --remove tcp:9222
             if adb logcat -d -t 500 | grep -E 'Process: pk\\.woodwork\\.pro|Unable to start activity ComponentInfo\\{pk\\.woodwork\\.pro'; then echo "Android app startup error detected"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
