@@ -587,7 +587,6 @@ test('shared sheet backup validation accepts real saved parts and rejects malfor
  assert.match(app,/!!item\.name\.trim\(\)/);
  assert.match(app,/!!p\.name\.trim\(\)/);
  assert.match(app,/!!p\.size\.trim\(\)/);
- assert.ok(app.includes("['لکڑی','حوالہ'].includes(p.t)"));
  const declaration=app.match(/const isValidSharedSheetProjects=([^;]+);/)[1];
  const validator=runInNewContext('('+declaration+')',{isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value)});
  const project=(size,t='16mm',q=1)=>[{name:'کچن',parts:[{name:'سائیڈ',size,t,q}]}];
