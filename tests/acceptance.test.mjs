@@ -1152,7 +1152,7 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
 
 
 test('shared sheet project removal rejects invalid indexes and preserves the other projects',()=>{
- const declaration=app.match(/function removeSharedSheetProject\\(index\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const declaration=app.match(/function removeSharedSheetProject\(index\)\{[\s\S]*?\n\}/)[0];
  const harness=runInNewContext('(()=>{let sharedSheetProjects=[{name:"Wardrobe"},{name:"Kitchen"},{name:"Bed"}];let saved=null,rendered=0,notices=0;const save=(key,value)=>{saved={key,value:[...value]}};const renderSharedSheetProjects=()=>rendered++;const toast=()=>notices++;'+declaration+';return {removeSharedSheetProject,getProjects:()=>sharedSheetProjects,getSaved:()=>saved,getRendered:()=>rendered,getNotices:()=>notices}})()');
  assert.equal(harness.removeSharedSheetProject(-1),false);
  assert.equal(harness.removeSharedSheetProject(3),false);
@@ -1171,6 +1171,6 @@ test('shared sheet project removal rejects invalid indexes and preserves the oth
 });
 test('shared sheet projects expose a delegated per-project removal action in the rendered rows',()=>{
  assert.match(app,/data-shared-del=/);
- assert.match(app,/event\\.target\\.closest\\('\\[data-shared-del\\]'\\)/);
- assert.match(app,/removeSharedSheetProject\\(Number\\(button\\.dataset\\.sharedDel\\)\\)/);
+ assert.match(app,/event\.target\.closest\('\[data-shared-del\]'\)/);
+ assert.match(app,/removeSharedSheetProject\(Number\(button\.dataset\.sharedDel\)\)/);
 });
