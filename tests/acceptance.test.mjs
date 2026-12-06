@@ -1246,7 +1246,8 @@ function makeCustomerBillExportHarness({rowCount=1,contextAvailable=true,dataUrl
  };
  const env={
   $:id=>({value:values[id]??'',focus(){}}),
-  maxCustomerBillImagePixels:16_777_216,\n  customerRows:Array.from({length:rowCount},(_,i)=>({name:'Material '+i,size:'16 × 60 in',qty:1})),
+  maxCustomerBillImagePixels:16_777_216,
+  customerRows:Array.from({length:rowCount},(_,i)=>({name:'Material '+i,size:'16 × 60 in',qty:1})),
   workshop:{workshopName:'Test Workshop',workshopPhone:'03000000000',showOwner:false,showPhone:true,showEmail:false,showAddress:false},
   workshopLogoData:'',
   document,
