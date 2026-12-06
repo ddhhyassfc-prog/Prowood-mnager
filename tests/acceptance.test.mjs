@@ -1226,3 +1226,65 @@ test('shared sheet projects expose a delegated per-project removal action in the
  assert.match(app,/event\.target\.closest\('\[data-shared-del\]'\)/);
  assert.match(app,/removeSharedSheetProject\(Number\(button\.dataset\.sharedDel\)\)/);
 });
+
+
+function makeCustomerBillExportHarness({rowCount=1,contextAvailable=true,dataUrl='data:image/png;base64,AAAA'}={}){
+ const values={billLanguage:'en',projectType:'kitchen',billNumber:'TEST-001',customerName:'Test Customer'};
+ let canvasCreations=0,anchorClicks=0,dataUrlCalls=0;
+ const messages=[];
+ const ctx={scale(){},fillRect(){},fillText(){}};
+ const document={
+  fonts:{load:async()=>{}},
+  createElement(tag){
+   if(tag==='canvas'){
+    canvasCreations++;
+    return {width:0,height:0,getContext:()=>contextAvailable?ctx:null,toDataURL:()=>{dataUrlCalls++;return dataUrl;}};
+   }
+   if(tag==='a')return {click(){anchorClicks++;}};
+   throw new Error('Unexpected element: '+tag);
+  }
+ };
+ const env={
+  $:id=>({value:values[id]??'',focus(){}}),
+  customerRows:Array.from({length:rowCount},(_,i)=>({name:'Material '+i,size:'16 × 60 in',qty:1})),
+  workshop:{workshopName:'Test Workshop',workshopPhone:'03000000000',showOwner:false,showPhone:true,showEmail:false,showAddress:false},
+  workshopLogoData:'',
+  document,
+  window:{confirm:()=>true},
+  toast:message=>messages.push(message),
+  escapeHtml:value=>String(value),
+  location:{href:'https://example.invalid/'},
+  URL
+ };
+ const start=app.indexOf('async function exportCustomerBill');
+ const end=app.indexOf('// Build marker',start);
+ assert.ok(start>=0&&end>start,'customer bill export function must exist');
+ const exportCustomerBill=runInNewContext('('+app.slice(start,end).trim().replace(/;\\s*$/,'')+')',env);
+ return {exportCustomerBill,messages,get canvasCreations(){return canvasCreations;},get anchorClicks(){return anchorClicks;},get dataUrlCalls(){return dataUrlCalls;}};
+}
+
+test('customer bill image export stops oversized bills before allocating a canvas',async()=>{
+ const harness=makeCustomerBillExportHarness({rowCount:200});
+ await harness.exportCustomerBill('png');
+ assert.equal(harness.canvasCreations,0);
+ assert.equal(harness.anchorClicks,0);
+ assert.ok(harness.messages.some(message=>message.includes('safe canvas size')));
+});
+
+test('customer bill image export reports a missing 2D canvas context without downloading',async()=>{
+ const harness=makeCustomerBillExportHarness({contextAvailable:false});
+ await harness.exportCustomerBill('jpg');
+ assert.equal(harness.canvasCreations,1);
+ assert.equal(harness.dataUrlCalls,0);
+ assert.equal(harness.anchorClicks,0);
+ assert.ok(harness.messages.some(message=>message.includes('could not be prepared')));
+});
+
+test('customer bill image export rejects an empty canvas data URI before clicking download',async()=>{
+ const harness=makeCustomerBillExportHarness({dataUrl:'data:,'});
+ await harness.exportCustomerBill('png');
+ assert.equal(harness.canvasCreations,1);
+ assert.equal(harness.dataUrlCalls,1);
+ assert.equal(harness.anchorClicks,0);
+ assert.ok(harness.messages.some(message=>message.includes('Image export failed')));
+});
