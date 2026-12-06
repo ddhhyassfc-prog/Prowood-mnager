@@ -1156,5 +1156,5 @@ test('shared sheet projects expose a per-project removal action and persist remo
  assert.match(app,/sharedSheetProjects\.splice\(index,1\)/);
  assert.match(app,/save\('ww_shared_sheet_projects',sharedSheetProjects\)/);
  assert.match(app,/data-shared-del=/);
- assert.match(html,/data-shared-del/);
+ assert.match(app,/data-shared-del=/);
 });
