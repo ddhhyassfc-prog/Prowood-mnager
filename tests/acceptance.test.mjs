@@ -562,13 +562,15 @@ test('customer bill PDF PNG and JPG controls invoke their matching exports',()=>
  assert.match(app, /if\(format==='pdf'\)/);
 });
 
-test('long PNG/JPG customer bills stop before exceeding browser canvas limits and direct users to PDF',()=>{
+test('PNG/JPG customer bills enforce safe canvas dimensions and pixel area before allocation',()=>{
  const i=app.indexOf('function exportCustomerBill');
  const j=app.indexOf('// Build marker',i);
  const bill=app.slice(i,j);
- assert.match(bill,/if\(h\*scale>32767\)/);
- assert.match(bill,/use PDF for the complete bill/);
- assert.ok(bill.indexOf('if(h*scale>32767)')<bill.indexOf("document.createElement('canvas')"));
+ assert.match(bill,/pixelHeight>32767\|\|pixelWidth\*pixelHeight>16_777_216/);
+ assert.match(bill,/Image bill exceeds the safe canvas size; use PDF for the complete bill/);
+ assert.ok(bill.indexOf('pixelWidth*pixelHeight>16_777_216')<bill.indexOf("document.createElement('canvas')"));
+ assert.match(bill,/if\(!ctx\)\{toast/);
+ assert.match(bill,/imageData==='data:,'/);
 });
 
 test('customer bill shows only material name, size and quantity in PDF and image exports',()=>{
