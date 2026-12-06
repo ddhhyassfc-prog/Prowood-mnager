@@ -37,7 +37,7 @@ test('selected custom hardware contributes to internal cost and customer list',(
  assert.match(app,/\[activeProjectType\]:q/);
 });
 test('backup and restore include hardware catalogue',()=>{
- assert.match(app,/hardwareCatalog,workshop/);
+ assert.match(app,/hardwareCatalog,sharedSheetProjects,workshop/);
  assert.match(app,/const rawHardware=d\.hardwareCatalog===undefined\?hardwareCatalog:d\.hardwareCatalog/);
  assert.match(app,/const nextHardware=rawHardware\.map\(x=>\(\{\.\.\.x,projectQtyByType:x\.projectQtyByType\|\|/);
  assert.match(app,/invalid hardware/);
