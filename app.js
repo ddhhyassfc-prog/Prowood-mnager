@@ -8,7 +8,7 @@ const money=n=>'Rs. '+Math.round(n).toLocaleString('en-PK');
 function toast(s){const t=$('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2400)}
 function loadSettings(){Object.keys(settings).forEach(k=>{if($(k))$(k).value=settings[k]});}
 function saveSettings(){Object.keys(defaults).forEach(k=>{if($(k))settings[k]=$(k).type==='number'?Number($(k).value):$(k).value});save('ww_settings',settings);toast('Settings saved');}
-function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">حذف</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
+function loadCustom(){ $('customList').innerHTML=custom.length?custom.map((x,i)=>'<div class="custom-item"><span>'+escapeHtml(x.name)+' — '+money(x.rate)+'</span><button data-del="'+i+'">Remove</button></div>').join():'<p class="hint">ابھی کوئی اضافی میٹریل نہیں۔</p>'; }
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function saveRates(){['rateLasani','rateUv','ratePress','rateGola','rateWood','rateHinge6','rateHinge7','rateHingeOther','rateRunner'].forEach(k=>settings[k]=Math.max(0,Number($(k).value)||0));save('ww_settings',settings);toast('Material rates saved');}
 function addCustom(){let name=$('customName').value.trim(),rate=Number($('customRate').value);if(!name||!Number.isFinite(rate)||rate<0){toast('Enter a material name and a valid rate');return}custom.push({name,rate});save('ww_custom',custom);$('customName').value='';$('customRate').value='';loadCustom();toast('Material added')}
@@ -22,7 +22,7 @@ function calculate(){
  add('Top and bottom panels',Math.max(1,w-2*thick/25.4),d,2);
  if(s)add('Shelf',Math.max(1,w-2*thick/25.4),d,s);
  if(type==='tall')add('Center support',Math.max(1,w-2*thick/25.4),d,1);
- if(Number($('back').value)>0)add('Back panel',w,h,1,Number($('back').value)+'mm پریس');
+ if(Number($('back').value)>0)add('Back panel',w,h,1,Number($('back').value)+'mm press');
  const area=parts.reduce((sum,p)=>{const [a,b]=p.size.split(' × ').map(Number);return sum+a*b*p.q},0);
  const sheetArea=Number(settings.sheetWidth)*Number(settings.sheetLength),sheetCount=Math.ceil(area/sheetArea*1.18*10)/10;
  const sheetRounded=Math.ceil(sheetCount);
@@ -37,7 +37,7 @@ function calculate(){
  const otherHinges=$('hinge').value==='patti'?0:doors*2;
  const runners=drawers;
  let total=sheetRounded*sheetRate+(backSheets?backSheets*settings.ratePress:0)+gola*settings.rateGola+wood*settings.rateWood+hinge6*settings.rateHinge6+hinge7*settings.rateHinge7+otherHinges*settings.rateHingeOther+runners*settings.rateRunner;
- $('sheetCount').textContent=sheetRounded+' شیٹ';$('golaCount').textContent=gola+' اسٹک';$('woodCount').textContent=wood+' اسٹک';$('totalCost').textContent=money(total);
+ $('sheetCount').textContent=sheetRounded+' sheets';$('golaCount').textContent=gola+' lengths';$('woodCount').textContent=wood+' lengths';$('totalCost').textContent=money(total);
  $('cutList').innerHTML=parts.map(p=>'<tr><td>'+p.name+'</td><td dir="ltr">'+p.size+'</td><td>'+p.q+'</td><td>'+p.t+'</td></tr>').join('');
  const hingeText=$('hinge').value==='patti'?'Patti hinge: '+hinge6+' × 6 ft stock (rough allowance: one per 3 doors)':'2D/3D hinges: '+otherHinges+' estimated pieces';
  const notes=['Board: '+(mat==='lasani'?'Lasani 16 mm':'UV 17 mm')+'.',hingeText,'Soft-close runners: '+runners+' pairs (one pair per drawer).','Gola: '+($('gola').value==='yes'?'Estimated '+gola+' stock lengths (rough estimate).':'Not included.'),'Timber is a rough allowance for patti hinges only; excluded for 2D/3D hinges.','Door and drawer-front panel sizes are not included; final design gaps are required.'];
@@ -49,9 +49,9 @@ function calculate(){
  if(hinge6)customerRows.push({name:'Patti hinge · 6 ft',size:'6 ft',qty:hinge6});
  if(hinge7)customerRows.push({name:'Patti hinge · 7 ft',size:'7 ft',qty:hinge7});
  if(otherHinges)customerRows.push({name:'2D/3D hinges',size:'',qty:otherHinges});
- if(runners)customerRows.push({name:'Soft-close runners',size:'ایک جوڑا فی دراز',qty:runners});
- if(backOn)customerRows.push({name:'Press back panel',size:Number($('back').value)+'mm',qty:backSheets+' شیٹ'});
- $('calculationNote').textContent='شیٹ مقدار رقبے پر 18% اضافی ویسٹ کے ساتھ تخمینہ ہے، نیسٹنگ کٹنگ پلان نہیں۔ بیک شیٹ، گولا اور ہارڈویئر کی اصل مقدار ڈیزائن کے مطابق بدل سکتی ہے۔ لاگت میں اضافی میٹریل اور مزدوری شامل نہیں۔';
+ if(runners)customerRows.push({name:'Soft-close runners',size:'One pair per drawer',qty:runners});
+ if(backOn)customerRows.push({name:'Press back panel',size:Number($('back').value)+'mm',qty:backSheets+' sheets'});
+ $('calculationNote').textContent='Sheet quantity is an area-based estimate with 18% waste, not a nesting cut plan. Back panels, gola and hardware quantities may vary with the final design. Labour and miscellaneous materials are excluded.';
  $('results').classList.remove('hidden');$('results').scrollIntoView({behavior:'smooth',block:'start'});
 }
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(p=>p.classList.toggle('hidden',p.id!==b.dataset.tab));}));
@@ -65,7 +65,7 @@ loadSettings();loadCustom();
 function exportCustomerBill(format){
  if(!customerRows.length){toast('Calculate materials first');return}
  const lang=$('billLanguage').value;
- const enNames={'Side panel':'Side Panel','Top and bottom panels':'Top and Bottom','Shelf':'Shelf','Center support':'Middle Support','Back panel':'Back Sheet','4×8 sheet':'4×8 Sheet','PVC gola profile':'PVC Gola Profile','Timber 1×2.5 in':'Wood 1×2.5 inch','Patti hinge · 6 ft':'Patti Hinge 6 ft','Patti hinge · 7 ft':'Patti Hinge 7 ft','2D/3D hinges':'2D/3D Hinges','Soft-close runners':'Soft Close Runners','Press back panel':'Press Back Sheet'};
+ const urNames={'Side panel':'سائیڈ پینل','Top and bottom panels':'اوپر اور نیچے','Shelf':'شیلف','Center support':'درمیانی سپورٹ','Back panel':'بیک شیٹ','4×8 sheet':'4×8 شیٹ','PVC gola profile':'PVC گولا پروفائل','Timber 1×2.5 in':'لکڑی 1×2.5 انچ','Patti hinge · 6 ft':'پٹی ہنج 6 فٹ','Patti hinge · 7 ft':'پٹی ہنج 7 فٹ','2D/3D hinges':'2D/3D ہنج','Soft-close runners':'سافٹ کلوز رنر','Press back panel':'پریس بیک شیٹ'};
  const title=lang==='ur'?'ووڈ ورک پرو — سامان کا بل':'Wood Work Pro — Customer Material List';
  const labels=lang==='ur'?['سامان','سائز / پیمائش','تعداد']:['Material','Size / Measurement','Quantity'];
  const rows=customerRows.map(r=>({name:lang==='ur'?(urNames[r.name]||r.name):r.name,size:r.size.replace('شیٹ','sheet').replace('اسٹاک','stock'),qty:r.qty}));
