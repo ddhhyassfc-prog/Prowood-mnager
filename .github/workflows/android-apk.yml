@@ -104,6 +104,11 @@ jobs:
           mkdir -p /tmp/wwp-apk-check
           unzip -q app/build/outputs/apk/debug/app-debug.apk 'classes*.dex' -d /tmp/wwp-apk-check
           python -c "from pathlib import Path; dex=list(Path('/tmp/wwp-apk-check').glob('classes*.dex')); assert dex and any(b'UrduDigitClassifierPlugin' in item.read_bytes() for item in dex), 'UrduDigitClassifierPlugin missing from APK DEX'"
+      - name: Enable KVM for Android emulator
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
       - name: Install and launch APK on Android emulator
         uses: reactivecircus/android-emulator-runner@v2
         with:
