@@ -569,8 +569,11 @@ test('PNG/JPG customer bills enforce safe canvas dimensions and pixel area befor
  assert.match(app,/const maxCustomerBillImagePixels=16_777_216/);
  assert.match(bill,/pixelHeight>32767\|\|pixelWidth\*pixelHeight>maxCustomerBillImagePixels/);
  assert.match(bill,/Image bill exceeds the safe canvas size; use PDF for the complete bill/);
- assert.ok(bill.indexOf('pixelWidth*pixelHeight>16_777_216')<bill.indexOf("document.createElement('canvas')"));
+ assert.ok(bill.indexOf('pixelWidth*pixelHeight>maxCustomerBillImagePixels')<bill.indexOf("document.createElement('canvas')"));
+ assert.ok(bill.indexOf("if(format==='pdf')")<bill.indexOf('pixelHeight>32767'));
+ assert.ok(bill.indexOf('canvas.width=pixelWidth;canvas.height=pixelHeight')<bill.indexOf('canvas.getContext'));
  assert.match(bill,/if\(!ctx\)\{toast/);
+ assert.ok(bill.indexOf("if(!imageData||imageData==='data:,')")<bill.indexOf("link.click()"));
  assert.match(bill,/imageData==='data:,'/);
 });
 
