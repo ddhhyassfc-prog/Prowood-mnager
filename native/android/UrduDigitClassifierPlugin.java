@@ -51,7 +51,7 @@ public class UrduDigitClassifierPlugin extends Plugin {
             model.run(smokeInput, smokeOutput);
             float probabilitySum = 0f;
             for (float probability : smokeOutput[0]) {
-                if (!Float.isFinite(probability) || probability < 0f) {
+                if (!Float.isFinite(probability) || probability < 0f || probability > 1f) {
                     throw new IllegalStateException("ماڈل نے غیر درست probability دی");
                 }
                 probabilitySum += probability;
@@ -79,10 +79,30 @@ public class UrduDigitClassifierPlugin extends Plugin {
             call.reject("ایک ہندسے کی crop تصویر درکار ہے");
             return;
         }
+        // The web recognizer sends a small, tightly bounded digit crop. Reject oversized
+        // payloads before Base64 decoding to avoid unnecessary memory pressure.
+        if (encoded.length() > 2_800_000) {
+            call.reject("ہندسے کی تصویر مقررہ حد سے بڑی ہے");
+            return;
+        }
         Bitmap source = null;
         Bitmap resized = null;
         try {
             byte[] bytes = Base64.decode(encoded, Base64.DEFAULT);
+            if (bytes.length > 2 * 1024 * 1024) {
+                call.reject("ہندسے کی تصویر مقررہ حد سے بڑی ہے");
+                return;
+            }
+            BitmapFactory.Options bounds = new BitmapFactory.Options();
+            bounds.inJustDecodeBounds = true;
+            BitmapFactory.decodeByteArray(bytes, 0, bytes.length, bounds);
+            long pixelCount = (long) bounds.outWidth * (long) bounds.outHeight;
+            if (bounds.outWidth < 1 || bounds.outHeight < 1
+                    || bounds.outWidth > 2048 || bounds.outHeight > 2048
+                    || pixelCount > 4_194_304L) {
+                call.reject("ہندسے کی تصویر کا سائز درست نہیں");
+                return;
+            }
             source = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
             if (source == null) {
                 call.reject("تصویر نہیں پڑھی جا سکی");
