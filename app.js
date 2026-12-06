@@ -20,7 +20,8 @@ const isValidHardwareItem=item=>isRecord(item)&&typeof item.name==='string'&&!!i
 let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(value)&&value.every(isValidHardwareItem));
 let customerRows=[];
 let lastCalculatedParts=[];
-let sharedSheetProjects=readStored('ww_shared_sheet_projects',[],value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&typeof p.size==='string'&&typeof p.t==='string'&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0)));
+const isValidSharedSheetProjects=value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&typeof p.size==='string'&&typeof p.t==='string'&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0));
+let sharedSheetProjects=readStored('ww_shared_sheet_projects',[],isValidSharedSheetProjects);
 let sketchSelected=false;
 let sketchObjectUrl=null;
 let sketchMarkState={active:false,step:'idle',top:null,bottom:null,shelves:[]};
@@ -732,7 +733,7 @@ $('hardwareCatalog').addEventListener('click',e=>{const b=e.target.closest('[dat
 $('customPartsList').addEventListener('click',e=>{const b=e.target.closest('[data-part-del]');if(!b)return;customParts.splice(Number(b.dataset.partDel),1);saveProjectCustomParts();loadCustomParts();recalculateIfVisible();});
 $('hardwareCatalog').addEventListener('change',e=>{const qtyInput=e.target.closest('[data-hw-qty]');if(qtyInput){const i=Number(qtyInput.dataset.hwQty),q=Number(qtyInput.value);if(!hardwareCatalog[i]||!Number.isFinite(q)||q<0){qtyInput.value=hardwareProjectQty(hardwareCatalog[i]);toast('ہارڈویئر کی مقدار صفر یا مثبت درست عدد درج کریں');return;}hardwareCatalog[i].projectQty=q;hardwareCatalog[i].projectQtyByType={...(hardwareCatalog[i].projectQtyByType||{}),[activeProjectType]:q};qtyInput.value=q;saveHardwareCatalog();recalculateIfVisible();return;}const field=e.target.closest('[data-hw-field]');if(field){const i=Number(field.dataset.hwIdx),key=field.dataset.hwField;if(!hardwareCatalog[i])return;let value=field.value;if(key==='name'&&!value.trim()){field.value=hardwareCatalog[i].name;toast('سامان کا نام خالی نہیں ہوسکتا');return;}if(key==='rate'){value=Number(value);if(!Number.isFinite(value)||value<0){field.value=Number(hardwareCatalog[i].rate||0);toast('ریٹ صفر یا مثبت درست عدد درج کریں');return;}field.value=value;}hardwareCatalog[i][key]=value;saveHardwareCatalog();toast('ہارڈویئر کی تبدیلی محفوظ ہوگئی');recalculateIfVisible();}});
 
-$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom,customParts,customPartsByType,hardwareCatalog,workshop,workshopLogo:workshopLogoData},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
+$('backup').addEventListener('click',()=>{const blob=new Blob([JSON.stringify({settings,custom,customParts,customPartsByType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogo:workshopLogoData},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='wood-work-pro-backup.json';a.click();URL.revokeObjectURL(a.href);});
 $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{
  const d=JSON.parse(await f.text());
  if(!d||typeof d!=='object'||Array.isArray(d))throw new Error('invalid backup');
@@ -749,26 +750,28 @@ $('restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
  const rawHardware=d.hardwareCatalog===undefined?hardwareCatalog:d.hardwareCatalog;
  if(!Array.isArray(rawHardware)||rawHardware.some(x=>!x||typeof x.name!=='string'||!x.name.trim()||typeof (x.spec||'')!=='string'||typeof (x.unit||'')!=='string'||!Number.isFinite(Number(x.rate))||Number(x.rate)<0||!Number.isFinite(Number(x.projectQty??0))||Number(x.projectQty??0)<0||(x.projectQtyByType!==undefined&&(!x.projectQtyByType||typeof x.projectQtyByType!=='object'||Array.isArray(x.projectQtyByType)||Object.entries(x.projectQtyByType).some(([type,q])=>!['kitchen','wardrobe','bed','door','ironingStand','custom'].includes(type)||!Number.isFinite(Number(q))||Number(q)<0)))))throw new Error('invalid hardware');
  const nextHardware=rawHardware.map(x=>({...x,projectQtyByType:x.projectQtyByType||{[$('projectType').value]:Number(x.projectQty||0)}}));
+ const nextSharedSheetProjects=d.sharedSheetProjects===undefined?sharedSheetProjects:d.sharedSheetProjects;
+ if(!isValidSharedSheetProjects(nextSharedSheetProjects))throw new Error('invalid shared sheet projects');
  const nextWorkshop=d.workshop===undefined?workshop:d.workshop;
  if(!nextWorkshop||typeof nextWorkshop!=='object'||Array.isArray(nextWorkshop))throw new Error('invalid workshop');
  for(const k of ['workshopName','ownerName','workshopPhone','workshopEmail','workshopAddress','taxRegistration'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='string')throw new Error('invalid workshop field');
  for(const k of ['showOwner','showPhone','showEmail','showAddress'])if(nextWorkshop[k]!==undefined&&typeof nextWorkshop[k]!=='boolean')throw new Error('invalid workshop visibility');
  if(d.workshopLogo!==undefined&&!isValidWorkshopLogo(d.workshopLogo))throw new Error('invalid logo');
- const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData};
- const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
+ const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogoData};
+ const storageKeys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog','ww_shared_sheet_projects'];
  const storageBefore=Object.fromEntries(storageKeys.map(key=>[key,localStorage.getItem(key)]));
  var restoreRollbackFailed=false;
  try{
-  settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;workshop=nextWorkshop;
+  settings=nextSettings;custom=nextCustom;customPartsByType=nextPartsByType;activeProjectType=$('projectType').value;customParts=Array.isArray(customPartsByType[activeProjectType])?customPartsByType[activeProjectType]:nextParts;customPartsByType[activeProjectType]=customParts;hardwareCatalog=nextHardware;sharedSheetProjects=nextSharedSheetProjects;workshop=nextWorkshop;
   localStorage.setItem('ww_workshop',JSON.stringify(workshop));
   if(typeof d.workshopLogo==='string'){workshopLogoData=d.workshopLogo;if(workshopLogoData)localStorage.setItem('ww_workshop_logo',workshopLogoData);else localStorage.removeItem('ww_workshop_logo');}
-  save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();
+  save('ww_settings',settings);save('ww_custom',custom);saveProjectCustomParts();saveHardwareCatalog();save('ww_shared_sheet_projects',sharedSheetProjects);
  }catch(storageError){
-  ({settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData}=previous);
+  ({settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogoData}=previous);
   for(const key of storageKeys){try{const value=storageBefore[key];if(value===null)localStorage.removeItem(key);else localStorage.setItem(key,value);}catch(rollbackError){restoreRollbackFailed=true;}}
   throw storageError;
  }
- loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();toast('بیک اپ بحال ہوگیا');
+ loadSettings();loadCustom();loadCustomParts();loadHardwareCatalog();loadWorkshop();renderSharedSheetProjects();toast('بیک اپ بحال ہوگیا');
  }catch{toast(restoreRollbackFailed?'بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں':'بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی')}e.target.value='';});
 loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();
 
