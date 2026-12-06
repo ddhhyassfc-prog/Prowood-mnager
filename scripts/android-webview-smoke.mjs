@@ -28,6 +28,16 @@ await new Promise((resolve, reject) => {
   socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
   socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Could not connect to Android WebView DevTools')); }, { once: true });
 });
+function command(method) {
+  const id = ++nextId;
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => {
+      if (pending.delete(id)) reject(new Error(`Timed out enabling ${method}`));
+    }, 10000);
+    pending.set(id, { resolve: () => resolve(), reject, timer });
+    socket.send(JSON.stringify({ id, method }));
+  });
+}
 function evaluate(expression) {
   const id = ++nextId;
   return new Promise((resolve, reject) => {
@@ -39,8 +49,8 @@ function evaluate(expression) {
   });
 }
 try {
-  await evaluate(`Runtime.enable`);
-  await evaluate(`Log.enable`);
+  await command('Runtime.enable');
+  await command('Log.enable');
   await new Promise(resolve => setTimeout(resolve, 1500));
   const page = await evaluate(`({title:document.title,ready:document.readyState,url:location.href,calculate:!!document.querySelector('#calculate'),width:document.querySelector('#width')?.value,body:(document.body?.innerText||'').slice(0,1200),scripts:[...document.scripts].map(s=>s.src||'inline')})`);
   if (page?.title !== 'Wood Work Pro' || !page.calculate || page.ready !== 'complete') throw new Error('Wood Work Pro WebView did not finish loading its calculator UI: ' + JSON.stringify({page,targets:targets.map(t=>({type:t.type,title:t.title,url:t.url})),runtimeErrors}));
