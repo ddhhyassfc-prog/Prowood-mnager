@@ -20,7 +20,7 @@ const isValidHardwareItem=item=>isRecord(item)&&typeof item.name==='string'&&!!i
 let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(value)&&value.every(isValidHardwareItem));
 let customerRows=[];
 let lastCalculatedParts=[];
-const isValidSharedSheetProjects=value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&!!p.name.trim()&&typeof p.size==='string'&&/^\\s*\\d+(?:\\.\\d+)?\\s*×\\s*\\d+(?:\\.\\d+)?\\s*$/.test(p.size)&&typeof p.t==='string'&&(/^[0-9]+(?:\\.[0-9]+)?mm(?: پریس)?$/.test(p.t)||['لکڑی','حوالہ'].includes(p.t))&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0));
+const isValidSharedSheetProjects=value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&!!p.name.trim()&&typeof p.size==='string'&&!!p.size.trim()&&/^\\s*\\d+(?:\\.\\d+)?\\s*×\\s*\\d+(?:\\.\\d+)?\\s*$/.test(p.size)&&typeof p.t==='string'&&(/^[0-9]+(?:\\.[0-9]+)?mm(?: پریس)?$/.test(p.t)||['لکڑی','حوالہ'].includes(p.t))&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0));
 let sharedSheetProjects=readStored('ww_shared_sheet_projects',[],isValidSharedSheetProjects);
 let sketchSelected=false;
 let sketchObjectUrl=null;
