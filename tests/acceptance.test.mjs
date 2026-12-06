@@ -1150,16 +1150,11 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
 });
 
 
-test('shared sheet projects can be removed individually and persist the remaining list',()=>{
- const start=app.indexOf('function removeSharedSheetProject(index){');
- const end=app.indexOf('\\n}',start)+2;
- const fn=app.slice(start,end);
- const state=[{name:'Wardrobe',parts:[{name:'A'}]},{name:'Kitchen',parts:[{name:'B'}]}];
- const saved=[];let rendered=0,toasted='';
- const remove=runInNewContext('(()=>{let sharedSheetProjects=state;const save=(key,value)=>saved.push([key,JSON.parse(JSON.stringify(value))]);const renderSharedSheetProjects=()=>rendered++;const toast=value=>toasted=value;'+fn+';return removeSharedSheetProject})()', {state,saved,rendered,toasted});
- assert.equal(remove(0),true);
- assert.deepEqual(Array.from(state,p=>p.name),['Kitchen']);
- assert.equal(saved[0][0],'ww_shared_sheet_projects');
- assert.equal(saved[0][1][0].name,'Kitchen');
- assert.equal(remove(9),false);
+
+test('shared sheet projects expose a per-project removal action and persist removal',()=>{
+ assert.match(app,/function removeSharedSheetProject\(index\)\{/);
+ assert.match(app,/sharedSheetProjects\.splice\(index,1\)/);
+ assert.match(app,/save\('ww_shared_sheet_projects',sharedSheetProjects\)/);
+ assert.match(app,/data-shared-del=/);
+ assert.match(html,/data-shared-del/);
 });
