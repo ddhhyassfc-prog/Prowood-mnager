@@ -15,6 +15,7 @@ const css=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
 const sw=readFileSync(new URL('../sw.js',import.meta.url),'utf8');
 const workflow=readFileSync(new URL('../.github/workflows/android-apk.yml',import.meta.url),'utf8');
 const font=readFileSync(new URL('../fonts/NotoNastaliqUrdu.ttf',import.meta.url));
+const nativeOcr=readFileSync(new URL('../native/android/UrduDigitClassifierPlugin.java',import.meta.url),'utf8');
 test('hardware catalogue has no fixed item cap and supports add/remove',()=>{
  assert.match(app,/hardwareCatalog\.push\(/);
  assert.match(app,/data-hw-del/);
@@ -896,6 +897,15 @@ test('bed top-view drawing labels its vertical dimension as depth while other vi
 });
 
  
+test('native Urdu OCR rejects oversized crops and invalid probability outputs before inference',()=>{
+ assert.match(nativeOcr,/encoded\.length\s*>\s*2_800_000/);
+ assert.match(nativeOcr,/bytes\.length\s*>\s*2\s*\*\s*1024\s*\*\s*1024/);
+ assert.match(nativeOcr,/bounds\.inJustDecodeBounds\s*=\s*true/);
+ assert.match(nativeOcr,/bounds\.outWidth\s*>\s*2048/);
+ assert.match(nativeOcr,/bounds\.outHeight\s*>\s*2048/);
+ assert.match(nativeOcr,/pixelCount\s*>\s*4_194_304L/);
+ assert.match(nativeOcr,/!Float\.isFinite\(probability\)\s*\|\|\s*probability\s*<\s*0f\s*\|\|\s*probability\s*>\s*1f/);
+});
 test('on-device OCR extracts dimension numerals only and requires manual assignment and confirmation',()=>{
  assert.match(app,/async function readSketchText\(\)/);
  assert.match(app,/window\.WoodWorkTextRecognition\.detectText\(\{base64Image:originalData\}\)/);
