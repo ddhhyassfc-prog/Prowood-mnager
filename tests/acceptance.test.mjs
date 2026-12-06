@@ -1592,7 +1592,7 @@ function makeReadStoredHarness(rawValue,{getError=null,validator=value=>true}={}
  const end=app.indexOf('\nlet settings=',start);
  assert.ok(start>=0&&end>start,'readStored implementation must exist');
  const fn=runInNewContext('('+app.slice(start,end).trim()+')',{localStorage:storage});
- return {read:(key,fallback)=>fn(key,fallback,validator),calls};
+ return {read:(key,fallback,customValidator=validator)=>fn(key,fallback,customValidator),calls};
 }
 test('readStored returns the exact fallback when a storage key is absent',()=>{
  const fallback={safe:true};const h=makeReadStoredHarness(null);
@@ -1600,10 +1600,10 @@ test('readStored returns the exact fallback when a storage key is absent',()=>{
 });
 test('readStored parses and returns valid stored JSON objects',()=>{
  const value={rateLasani:6500,sheetWidth:48};const h=makeReadStoredHarness(JSON.stringify(value));
- assert.deepEqual(h.read('settings',{},v=>v.sheetWidth===48),value);
+ assert.equal(JSON.stringify(h.read('settings',{},v=>v.sheetWidth===48)),JSON.stringify(value));
 });
 test('readStored returns fallback when parsed JSON fails validation',()=>{
- const fallback=[];const h=makeReadStoredHarness('{"wrong":true}');
+ const fallback=[];const h=makeReadStoredHarness('{"wrong":true}',{validator:Array.isArray});
  assert.equal(h.read('custom',fallback,Array.isArray),fallback);
 });
 test('readStored returns fallback for malformed JSON without throwing',()=>{
@@ -1632,6 +1632,6 @@ test('readStored reads only the requested key and does not mutate storage',()=>{
  assert.deepEqual(h.calls,['ww_custom']);
 });
 test('readStored rejects JSON null when validator requires a record',()=>{
- const h=makeReadStoredHarness('null');
- const fallback={};assert.equal(h.read('workshop',fallback,value=>value!==null&&typeof value==='object'&&!Array.isArray(value)),fallback);
+ const h=makeReadStoredHarness('null',{validator:value=>value!==null&&typeof value==='object'&&!Array.isArray(value)});
+ const fallback={};assert.equal(h.read('workshop',fallback),fallback);
 });
