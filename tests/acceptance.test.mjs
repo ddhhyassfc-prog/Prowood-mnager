@@ -1753,3 +1753,50 @@ test('custom material validator accepts trimmed non-empty labels with numeric ze
  const validate=evaluateAppValidator('isValidCustomMaterial');
  assert.equal(validate({name:'  PVC gola  ',rate:'0'}),true);
 });
+
+
+test('sheet packer parses multiplication signs with optional surrounding whitespace',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"16×96",q:1},{size:" 16.5  ×  96 ",q:1}])})()');
+ assert.equal(run.unfit,0);assert.equal(run.sheetCount,2);
+});
+test('sheet packer rejects zero and negative dimensions instead of allocating sheets',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"0 × 96",q:1},{size:"-2 × 48",q:1}])})()');
+ assert.equal(run.unfit,2);assert.equal(run.sheetCount,0);
+});
+test('sheet packer reports pieces larger than the sheet as unfit',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"49 × 97",q:1}])})()');
+ assert.equal(run.unfit,1);assert.equal(run.sheetCount,0);
+});
+test('sheet packer expands each valid quantity into separately placed pieces',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"48 × 96",q:3}])})()');
+ assert.equal(run.unfit,0);assert.equal(run.sheetCount,3);
+});
+test('sheet packer rejects fractional and unsafe quantities',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ for(const q of [0,1.5,Number.MAX_SAFE_INTEGER+1]){
+  const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"16 × 96",q:'+q+'}])})()');
+  assert.equal(run.unfit,1);assert.equal(run.sheetCount,0);
+ }
+});
+test('shared sheet planner keeps different board thicknesses in separate sheet groups',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\\(projects,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const plan=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"A",parts:[{name:"P",size:"18 × 96",q:1,t:"16mm"}]},{name:"B",parts:[{name:"P",size:"18 × 96",q:1,t:"17mm"}]}])})()');
+ assert.deepEqual(Array.from(plan.materials,x=>x.thickness),['16mm','17mm']);assert.equal(plan.totalSheets,2);
+});
+test('shared sheet planner reports unfit parts without claiming a valid sheet count',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\\(projects,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const plan=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"Oversize",parts:[{name:"P",size:"50 × 100",q:1,t:"16mm"}]}])})()');
+ assert.equal(plan.unfit,true);assert.equal(plan.materials[0].sheetCount,null);
+});
+test('shared sheet planner excludes non-board reference materials from sheet estimates',()=>{
+ const pack=app.match(/function packCutPartsOnSheets\\(parts,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const shared=app.match(/function calculateSharedSheetPlan\\(projects,sheetWidth=48,sheetLength=96\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const plan=runInNewContext('(()=>{'+pack+';'+shared+';return calculateSharedSheetPlan([{name:"A",parts:[{name:"Timber",size:"16 × 96",q:2,t:"لکڑی"},{name:"Panel",size:"16 × 96",q:1,t:"16mm"}]}])})()');
+ assert.equal(plan.materials.length,1);assert.equal(plan.materials[0].partCount,1);
+});
