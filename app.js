@@ -694,8 +694,21 @@ document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{doc
 const projectTitleLabels={kitchen:'کچن کیبنٹ کیلکولیٹر',wardrobe:'الماری — کسٹم کٹنگ کیلکولیٹر',bed:'بیڈ — کسٹم کٹنگ کیلکولیٹر',door:'دروازہ — کسٹم کٹنگ کیلکولیٹر',ironingStand:'استری اسٹینڈ — کسٹم کٹنگ کیلکولیٹر',custom:'دیگر فرنیچر — کسٹم کٹنگ کیلکولیٹر'};
 function updateProjectTypeUI(){const isKitchen=$('projectType').value==='kitchen';$('calculatorTitle').textContent=projectTitleLabels[$('projectType').value]||projectTitleLabels.custom;document.querySelectorAll('.kitchen-only').forEach(label=>label.classList.toggle('hidden',!isKitchen));const isLower=isKitchen&&$('cabinetType').value==='lower';$('woodFrameOnly').closest('label').classList.toggle('hidden',!isLower);$('woodFrameSectionsWrap').classList.toggle('hidden',!isLower||!$('woodFrameOnly').checked);$('woodFrameWidthsWrap').classList.toggle('hidden',!isLower||!$('woodFrameOnly').checked);}
 let lastAutoDepth=12;$('depth').addEventListener('input',()=>{lastAutoDepth=null;});$('projectType').addEventListener('change',()=>{if(lastAutoDepth!==null){const nextDepth=$('projectType').value==='kitchen'?12:$('projectType').value==='wardrobe'?18:null;if(nextDepth!==null){$('depth').value=String(nextDepth);lastAutoDepth=nextDepth;}}switchProjectCustomParts();updateProjectTypeUI();});$('cabinetType').addEventListener('change',updateProjectTypeUI);$('woodFrameOnly').addEventListener('change',updateProjectTypeUI);updateProjectTypeUI();
+function removeSharedSheetProject(index){
+ if(!Number.isInteger(index)||index<0||index>=sharedSheetProjects.length)return false;
+ sharedSheetProjects.splice(index,1);
+ save('ww_shared_sheet_projects',sharedSheetProjects);
+ renderSharedSheetProjects();
+ toast('منتخب پروجیکٹ مشترکہ کٹنگ سے ہٹا دیا گیا');
+ return true;
+}
+$('sharedSheetRows').addEventListener('click',event=>{
+ const button=event.target.closest('[data-shared-del]');
+ if(!button)return;
+ removeSharedSheetProject(Number(button.dataset.sharedDel));
+});
 function renderSharedSheetProjects(){
- const rows=sharedSheetProjects.flatMap(project=>project.parts.map(part=>'<tr><td>'+escapeHtml(project.name)+'</td><td>'+escapeHtml(part.name)+'</td><td dir="ltr">'+escapeHtml(part.size)+'</td><td>'+escapeHtml(part.q)+'</td><td>'+escapeHtml(part.t)+'</td></tr>'));
+ const rows=sharedSheetProjects.flatMap((project,index)=>project.parts.map(part=>'<tr><td>'+escapeHtml(project.name)+'</td><td>'+escapeHtml(part.name)+'</td><td dir="ltr">'+escapeHtml(part.size)+'</td><td>'+escapeHtml(part.q)+'</td><td>'+escapeHtml(part.t)+'</td><td><button type="button" class="secondary" data-shared-del="'+index+'">اس پروجیکٹ کو ہٹائیں</button></td></tr>'));
  $('sharedSheetRows').innerHTML=rows.join('');
  const plan=calculateSharedSheetPlan(sharedSheetProjects);
  const detail=plan.materials.map(item=>item.thickness+': '+(item.unfit?'ایسے پارٹس جو شیٹ میں نہیں سما رہے':item.sheetCount+' شیٹ')+' ('+item.partCount+' پارٹس)'+(item.layout.length?' — '+item.layout.map(sheet=>'شیٹ '+sheet.sheet+': '+sheet.rows.map(row=>row.length+' انچ لمبی قطار میں '+row.usedWidth+'/'+plan.sheetWidth+' انچ چوڑائی استعمال، '+row.remainingWidth+' انچ باقی').join('، ')).join('؛ '):'')).join('؛ ');
