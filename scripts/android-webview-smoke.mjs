@@ -58,6 +58,38 @@ try {
   if (!calculation?.resultsVisible || calculation.cutRows < 1 || !Number.isInteger(Number.parseInt(calculation.sheets, 10)) || Number.parseInt(calculation.sheets, 10) < 1 || !calculation.cost.startsWith('Rs.')) throw new Error('Kitchen calculation did not render valid sheet and cutting results: ' + JSON.stringify(calculation));
   const depths = await evaluate(`(()=>{const p=document.querySelector('#projectType'),d=document.querySelector('#depth');p.value='wardrobe';p.dispatchEvent(new Event('change',{bubbles:true}));const wardrobe=d.value;p.value='kitchen';p.dispatchEvent(new Event('change',{bubbles:true}));return {wardrobe,kitchen:d.value}})()`);
   if (depths.wardrobe !== '18' || depths.kitchen !== '12') throw new Error('Automatic project depth defaults failed: ' + JSON.stringify(depths));
+  const exports = await evaluate(`(async()=>{
+    const $=id=>document.getElementById(id);
+    $('billNumber').value='SMOKE-560';
+    $('customerName').value='CI Customer';
+    window.confirm=()=>true;
+    const downloads=[];
+    const originalClick=HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click=function(){downloads.push({name:this.download,href:this.href});};
+    const originalToDataURL=HTMLCanvasElement.prototype.toDataURL;
+    const imageCalls=[];
+    HTMLCanvasElement.prototype.toDataURL=function(type){imageCalls.push({type,width:this.width,height:this.height});return 'data:'+type+';base64,dGVzdA==';};
+    let pdfHtml='';
+    window.WoodWorkPrinter={printHtml:async payload=>{pdfHtml=payload.html;}};
+    try {
+      $('billPng').click();
+      $('billJpg').click();
+      $('billPdf').click();
+      await new Promise(resolve=>setTimeout(resolve,250));
+    } finally {
+      HTMLAnchorElement.prototype.click=originalClick;
+      HTMLCanvasElement.prototype.toDataURL=originalToDataURL;
+    }
+    return {
+      imageCalls,
+      downloads:downloads.map(d=>d.name),
+      pdfCaptured:pdfHtml.length>0,
+      pdfHasColumns:['سامان','سائز / پیمائش','تعداد'].every(v=>pdfHtml.includes(v)),
+      pdfHasFinancials:/Rs\\.|Total Cost|کل لاگت/.test(pdfHtml)
+    };
+  })()`);
+  if (exports.imageCalls.length !== 2 || exports.imageCalls[0].type !== 'image/png' || exports.imageCalls[1].type !== 'image/jpeg' || !exports.downloads.includes('wood-work-pro-customer-bill.png') || !exports.downloads.includes('wood-work-pro-customer-bill.jpg')) throw new Error('PNG/JPG bill export runtime checks failed: ' + JSON.stringify(exports));
+  if (!exports.pdfCaptured || !exports.pdfHasColumns || exports.pdfHasFinancials) throw new Error('PDF customer bill runtime checks failed: ' + JSON.stringify(exports));
   console.log('Android WebView smoke test passed:', JSON.stringify({title:page.title,calculation,depths}));
 } finally {
   socket.close();
