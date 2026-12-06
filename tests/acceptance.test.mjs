@@ -583,15 +583,22 @@ test('customer bill shows only material name, size and quantity in PDF and image
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
 
-test('shared sheet backup validation rejects unusable thicknesses and blank part fields',()=>{
+test('shared sheet backup validation accepts real saved parts and rejects malformed dimensions, thicknesses and quantities',()=>{
  assert.match(app,/!!item\.name\.trim\(\)/);
  assert.match(app,/!!p\.name\.trim\(\)/);
  assert.match(app,/!!p\.size\.trim\(\)/);
- assert.ok(app.includes("/^[0-9]+(?:\\.[0-9]+)?mm(?: پریس)?$/"));
+ assert.ok(app.includes("/^[0-9]+(?:\\\\.[0-9]+)?mm(?: پریس)?$/"));
  assert.ok(app.includes("['لکڑی','حوالہ'].includes(p.t)"));
- assert.ok(app.includes("typeof p.size==='string'&&!!p.size.trim()&&/^"));
+ const declaration=app.match(/const isValidSharedSheetProjects=([^;]+);/)[1];
+ const validator=runInNewContext('('+declaration+')',{isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value)});
+ const project=(size,t='16mm',q=1)=>[{name:'کچن',parts:[{name:'سائیڈ',size,t,q}]}];
+ for(const [size,t] of [['12 × 48','16mm'],['18 × 96','17mm'],['12.5 × 48.25','4mm پریس'],['12 × 48','5mm پریس'],['12 × 48','لکڑی'],['12 × 48','حوالہ']]){
+  assert.equal(validator(project(size,t)),true,'valid saved part rejected: '+size+', '+t);
+ }
+ for(const [size,t,q] of [['','16mm',1],['abc × 48','16mm',1],['12 × 48','3mm',1],['12 × 48','16mm',0],['12 × 48','16mm',1.5]]){
+  assert.equal(validator(project(size,t,q)),false,'invalid saved part accepted: '+size+', '+t+', '+q);
+ }
 });
-
 test('backup includes shared sheet projects and restore validates, persists, and rerenders them',()=>{
  const backup=app.slice(app.indexOf("$('backup').addEventListener"),app.indexOf("$('restore').addEventListener"));
  const restore=app.slice(app.indexOf("$('restore').addEventListener"),app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();'));
