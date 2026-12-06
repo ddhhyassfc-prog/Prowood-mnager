@@ -1,4 +1,5 @@
 const $=id=>document.getElementById(id);
+const maxCustomerBillImagePixels=16_777_216;
 const defaults={rateLasani:6500,rateUv:8500,ratePress:2800,rateGola:1200,rateWood:700,rateHinge6:900,rateHinge7:1100,rateHingeOther:180,rateRunner:1200,sheetWidth:48,sheetLength:96,lasaniThickness:16,uvThickness:17,pressThickness:4,woodSize:'1 × 2.5 انچ',woodLength:10,golaLength:8};
 const isRecord=value=>value!==null&&typeof value==='object'&&!Array.isArray(value);
 const isValidSettings=value=>isRecord(value)&&Object.entries(value).every(([key,v])=>!(key in defaults)||(key==='woodSize'?typeof v==='string':Number.isFinite(Number(v))&&(key.startsWith('rate')?Number(v)>=0:Number(v)>0)));
@@ -829,7 +830,7 @@ async function exportCustomerBill(format){
  const scale=2,w=1100,rowH=58,tableTop=draftLabel?180:145,h=tableTop+100+rows.length*rowH+30;
  // Prevent oversized canvas exports from silently producing an empty image on long bills.
  const pixelWidth=w*scale,pixelHeight=h*scale;
- if(pixelHeight>32767||pixelWidth*pixelHeight>16_777_216){toast(lang==='ur'?'تصویر والا بل بہت بڑا ہے؛ مکمل بل کے لیے PDF استعمال کریں':'Image bill exceeds the safe canvas size; use PDF for the complete bill');return;}
+ if(pixelHeight>32767||pixelWidth*pixelHeight>maxCustomerBillImagePixels){toast(lang==='ur'?'تصویر والا بل بہت بڑا ہے؛ مکمل بل کے لیے PDF استعمال کریں':'Image bill exceeds the safe canvas size; use PDF for the complete bill');return;}
  const canvas=document.createElement('canvas');canvas.width=pixelWidth;canvas.height=pixelHeight;
  const ctx=canvas.getContext('2d');if(!ctx){toast(lang==='ur'?'تصویر تیار نہیں ہوسکی؛ PDF استعمال کریں':'Image could not be prepared; use PDF');return;}ctx.scale(scale,scale);ctx.direction=lang==='ur'?'rtl':'ltr';ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.fillStyle='#183b32';ctx.textAlign='center';let headY=38;if(workshopLogoData){await new Promise(resolve=>{const logo=new Image();logo.onload=()=>{ctx.drawImage(logo,45,8,70,52);resolve()};logo.onerror=resolve;logo.src=workshopLogoData;});}ctx.font='bold 26px '+billFont;ctx.fillText(workshop.workshopName||title,w/2,headY);ctx.font='16px '+billFont;ctx.fillText(workshopDetails.join(' | '),w/2,headY+26);ctx.font='16px '+billFont;ctx.fillText((lang==='ur'?'کسٹمر: ':'Customer: ')+customer+'   '+(lang==='ur'?'بل نمبر: ':'Bill No: ')+billNo+'   '+(lang==='ur'?'تاریخ: ':'Date: ')+billDate,w/2,headY+53);ctx.font='bold 23px '+billFont;ctx.fillText(title,w/2,headY+88);if(draftLabel){ctx.fillStyle='#a33';ctx.font='bold 20px '+billFont;ctx.fillText(draftLabel,w/2,headY+115);}
  const x=lang==='ur'?[1000,550,150]:[150,550,1000];ctx.fillStyle='#eaf1ed';ctx.fillRect(35,tableTop,w-70,48);ctx.fillStyle='#183b32';ctx.font='bold 23px '+billFont;
