@@ -1148,3 +1148,16 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
  assert.equal(plan.materials[0].layout[0].rows[0].remainingWidth,0);
  assert.match(app,/row\.usedWidth\+'\/'\+plan\.sheetWidth/);
 });
+
+
+test('shared sheet projects can be removed individually and persist the remaining list',()=>{
+ const fn=app.match(/function removeSharedSheetProject\(index\)\{[\\s\\S]*?\\n\\}/)[0];
+ const state=[{name:'Wardrobe',parts:[{name:'A'}]},{name:'Kitchen',parts:[{name:'B'}]}];
+ const saved=[];let rendered=0,toasted='';
+ const remove=runInNewContext('(()=>{let sharedSheetProjects=state;const save=(key,value)=>saved.push([key,JSON.parse(JSON.stringify(value))]);const renderSharedSheetProjects=()=>rendered++;const toast=value=>toasted=value;'+fn+';return removeSharedSheetProject})()', {state,saved,rendered,toasted});
+ assert.equal(remove(0),true);
+ assert.deepEqual(Array.from(state,p=>p.name),['Kitchen']);
+ assert.equal(saved[0][0],'ww_shared_sheet_projects');
+ assert.equal(saved[0][1][0].name,'Kitchen');
+ assert.equal(remove(9),false);
+});
