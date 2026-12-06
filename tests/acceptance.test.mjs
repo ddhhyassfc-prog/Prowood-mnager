@@ -1583,3 +1583,55 @@ test('backup restore always clears the file input after handled success or failu
  const j=app.indexOf("loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();",i);
  assert.match(app.slice(i,j),/\}e\.target\.value='';\}\);/);
 });
+
+
+function makeReadStoredHarness(rawValue,{getError=null,validator=value=>true}={}) {
+ const calls=[];
+ const storage={getItem(key){calls.push(key);if(getError)throw getError;return rawValue;}};
+ const start=app.indexOf('function readStored(key,fallback,validate)');
+ const end=app.indexOf('\nlet settings=',start);
+ assert.ok(start>=0&&end>start,'readStored implementation must exist');
+ const fn=runInNewContext('('+app.slice(start,end).trim()+')',{localStorage:storage});
+ return {read:(key,fallback)=>fn(key,fallback,validator),calls};
+}
+test('readStored returns the exact fallback when a storage key is absent',()=>{
+ const fallback={safe:true};const h=makeReadStoredHarness(null);
+ assert.equal(h.read('missing',fallback),fallback);
+});
+test('readStored parses and returns valid stored JSON objects',()=>{
+ const value={rateLasani:6500,sheetWidth:48};const h=makeReadStoredHarness(JSON.stringify(value));
+ assert.deepEqual(h.read('settings',{},v=>v.sheetWidth===48),value);
+});
+test('readStored returns fallback when parsed JSON fails validation',()=>{
+ const fallback=[];const h=makeReadStoredHarness('{"wrong":true}');
+ assert.equal(h.read('custom',fallback,Array.isArray),fallback);
+});
+test('readStored returns fallback for malformed JSON without throwing',()=>{
+ const fallback={};const h=makeReadStoredHarness('{broken');
+ assert.equal(h.read('settings',fallback),fallback);
+});
+test('readStored returns fallback when localStorage getItem throws',()=>{
+ const fallback=[];const h=makeReadStoredHarness(null,{getError:new Error('storage disabled')});
+ assert.equal(h.read('custom',fallback),fallback);
+});
+test('readStored returns fallback when the supplied validator throws',()=>{
+ const fallback={};const h=makeReadStoredHarness('{"ok":true}',{validator(){throw new Error('validator failure');}});
+ assert.equal(h.read('settings',fallback),fallback);
+});
+test('readStored preserves valid zero values rather than treating them as missing',()=>{
+ const h=makeReadStoredHarness('0');
+ assert.equal(h.read('rate',-1,value=>value===0),0);
+});
+test('readStored preserves valid false boolean values',()=>{
+ const h=makeReadStoredHarness('false');
+ assert.equal(h.read('flag',true,value=>value===false),false);
+});
+test('readStored reads only the requested key and does not mutate storage',()=>{
+ const h=makeReadStoredHarness('[]');
+ h.read('ww_custom',[],Array.isArray);
+ assert.deepEqual(h.calls,['ww_custom']);
+});
+test('readStored rejects JSON null when validator requires a record',()=>{
+ const h=makeReadStoredHarness('null');
+ const fallback={};assert.equal(h.read('workshop',fallback,value=>value!==null&&typeof value==='object'&&!Array.isArray(value)),fallback);
+});
