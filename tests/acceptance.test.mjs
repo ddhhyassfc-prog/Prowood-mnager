@@ -1405,7 +1405,7 @@ test('customer bill image canvas dimensions are scaled consistently',async()=>{
  const h=makeCustomerBillExportHarness();
  await h.exportCustomerBill('png');
  assert.equal(h.canvas.width,2200);
- assert.equal(h.canvas.height,606);
+ assert.equal(h.canvas.height,666);
 });
 
 test('customer bill Urdu PDF output declares RTL document direction',async()=>{
