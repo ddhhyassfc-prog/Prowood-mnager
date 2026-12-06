@@ -126,12 +126,7 @@ jobs:
             adb shell pidof pk.woodwork.pro > /tmp/wwp-app-pid
             app_pid=$(tr -d '\r\n' < /tmp/wwp-app-pid)
             echo "Detected Wood Work Pro process: $app_pid"
-            if [ -z "$app_pid" ]; then
-              echo "Wood Work Pro process exited after launch; collecting Android crash diagnostics"
-              adb logcat -d -t 1200 | grep -E 'FATAL EXCEPTION|AndroidRuntime|Process .* has died|Fatal signal|chromium|WebView' || true
-              adb shell dumpsys activity activities | grep -E 'mResumedActivity|pk\.woodwork\.pro' || true
-              exit 1
-            fi
+            if [ -z "$app_pid" ]; then echo "Wood Work Pro process exited after launch; collecting Android crash diagnostics"; adb logcat -d -t 1200 | grep -E 'FATAL EXCEPTION|AndroidRuntime|Process .* has died|Fatal signal|chromium|WebView' || true; adb shell dumpsys activity activities | grep -E 'mResumedActivity|pk\.woodwork\.pro' || true; exit 1; fi
             adb forward tcp:9222 localabstract:webview_devtools_remote_$app_pid
             node scripts/android-webview-smoke.mjs
             adb forward --remove tcp:9222
