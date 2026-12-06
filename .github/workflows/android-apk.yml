@@ -58,6 +58,7 @@ jobs:
       - name: Run source checks and acceptance tests
         run: |
           npm run check
+          node --check scripts/android-webview-smoke.mjs
           npm test
       - name: Prepare web assets
         run: |
