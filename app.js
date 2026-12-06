@@ -471,7 +471,7 @@ function packCutPartsOnSheets(parts,sheetWidth=48,sheetLength=96){
  const rectangles=[];
  let invalid=0;
  for(const part of parts){
-  const dims=String(part.size||'').split(/\\s*×\\s*/).map(Number);
+  const dims=String(part.size||'').split(/\s*×\s*/).map(Number);
   const qty=Number(part.q);
   if(dims.length!==2||dims.some(v=>!Number.isFinite(v)||v<=0)||!Number.isSafeInteger(qty)||qty<1){invalid++;continue;}
   for(let i=0;i<qty;i++)rectangles.push({name:part.name,width:dims[0],height:dims[1]});
