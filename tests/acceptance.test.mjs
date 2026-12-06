@@ -1417,3 +1417,97 @@ test('customer bill Urdu PDF output declares RTL document direction',async()=>{
  assert.ok(captured.includes('سائز / پیمائش'));
  assert.match(captured,/تعداد/);
 });
+
+
+function makeBackupExportHarness(overrides={}) {
+ const state={
+  settings:{sheetWidth:48,rateLasani:1200},
+  custom:[{name:'PVC',rate:30}],
+  customParts:[{name:'Shelf',length:30,width:12,qty:2,thickness:16}],
+  customPartsByType:{kitchen:[{name:'Shelf',length:30,width:12,qty:2,thickness:16}]},
+  hardwareCatalog:[{name:'Runner',rate:250}],
+  sharedSheetProjects:[{id:'k1',name:'Kitchen'}],
+  workshop:{workshopName:'Test Workshop'},
+  workshopLogoData:'data:image/png;base64,AAAA',
+  ...overrides
+ };
+ let handler,blobOptions,blobText,downloadName,objectUrl,revokeUrl,clicked=false;
+ const anchor={click(){clicked=true;}};
+ const context={
+  ...state,
+  Blob:class {constructor(parts,options){blobText=parts.join('');blobOptions=options;}},
+  URL:{createObjectURL(blob){objectUrl='blob:backup-test';return objectUrl;},revokeObjectURL(url){revokeUrl=url;}},
+  document:{createElement(tag){assert.equal(tag,'a');return anchor;}},
+  $(){return {addEventListener(event,fn){assert.equal(event,'click');handler=fn;}}},
+ };
+ const start=app.indexOf("$('backup').addEventListener");
+ const end=app.indexOf("$('restore').addEventListener",start);
+ assert.ok(start>=0&&end>start,'backup click handler must exist');
+ runInNewContext(app.slice(start,end),context);
+ handler();
+ return {state,get blobOptions(){return blobOptions;},get blobText(){return blobText;},get downloadName(){return downloadName;},get objectUrl(){return objectUrl;},get revokeUrl(){return revokeUrl;},get clicked(){return clicked;},anchor};
+}
+
+test('backup export registers a click handler on the visible backup control',()=>{
+ const i=app.indexOf("$('backup').addEventListener");
+ assert.ok(i>=0);
+ assert.match(app.slice(i,i+100),/addEventListener\('click'/);
+});
+test('backup export creates a JSON blob with the correct MIME type',()=>{
+ const h=makeBackupExportHarness();
+ assert.equal(h.blobOptions.type,'application/json');
+});
+test('backup export serializes valid parseable JSON',()=>{
+ const h=makeBackupExportHarness();
+ assert.doesNotThrow(()=>JSON.parse(h.blobText));
+});
+test('backup export includes every supported top-level data collection',()=>{
+ const h=makeBackupExportHarness();
+ const d=JSON.parse(h.blobText);
+ for(const key of ['settings','custom','customParts','customPartsByType','hardwareCatalog','sharedSheetProjects','workshop','workshopLogo']) assert.ok(Object.hasOwn(d,key),key);
+});
+test('backup export preserves user sheet settings without changing units',()=>{
+ const h=makeBackupExportHarness({settings:{sheetWidth:48,sheetHeight:96,depth:18}});
+ assert.deepEqual(JSON.parse(h.blobText).settings,{sheetWidth:48,sheetHeight:96,depth:18});
+});
+test('backup export preserves custom material names and rates',()=>{
+ const custom=[{name:'PVC Gola',rate:125},{name:'Edge Band',rate:4.5}];
+ const h=makeBackupExportHarness({custom});
+ assert.deepEqual(JSON.parse(h.blobText).custom,custom);
+});
+test('backup export preserves custom cut parts and their thickness values',()=>{
+ const customParts=[{name:'Door',length:72,width:18,qty:2,thickness:16}];
+ const h=makeBackupExportHarness({customParts});
+ assert.deepEqual(JSON.parse(h.blobText).customParts,customParts);
+});
+test('backup export preserves project-specific custom parts',()=>{
+ const customPartsByType={kitchen:[{name:'Side',length:30,width:12,qty:2,thickness:16}],wardrobe:[{name:'Shelf',length:36,width:18,qty:3,thickness:16}]};
+ const h=makeBackupExportHarness({customPartsByType});
+ assert.deepEqual(JSON.parse(h.blobText).customPartsByType,customPartsByType);
+});
+test('backup export preserves hardware catalogue and shared sheet projects',()=>{
+ const hardwareCatalog=[{name:'Soft close runner',rate:450,projectQtyByType:{kitchen:2}}];
+ const sharedSheetProjects=[{id:'p1',name:'Wardrobe',parts:[{length:18,width:96,qty:2,thickness:16}]}];
+ const h=makeBackupExportHarness({hardwareCatalog,sharedSheetProjects});
+ const d=JSON.parse(h.blobText);
+ assert.deepEqual(d.hardwareCatalog,hardwareCatalog);
+ assert.deepEqual(d.sharedSheetProjects,sharedSheetProjects);
+});
+test('backup export preserves workshop details and its logo data URL',()=>{
+ const workshop={workshopName:'Al Noor Wood Works',workshopPhone:'03000000000'};
+ const workshopLogo='data:image/webp;base64,BBBB';
+ const h=makeBackupExportHarness({workshop,workshopLogoData:workshopLogo});
+ const d=JSON.parse(h.blobText);
+ assert.deepEqual(d.workshop,workshop);
+ assert.equal(d.workshopLogo,workshopLogo);
+});
+test('backup export formats JSON for readable manual inspection',()=>{
+ const h=makeBackupExportHarness();
+ assert.ok(h.blobText.includes('\n  "settings"'));
+});
+test('backup export clicks the download anchor and revokes its temporary object URL',()=>{
+ const h=makeBackupExportHarness();
+ assert.equal(h.clicked,true);
+ assert.equal(h.anchor.href,'blob:backup-test');
+ assert.equal(h.revokeUrl,'blob:backup-test');
+});
