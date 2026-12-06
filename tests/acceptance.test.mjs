@@ -1758,7 +1758,7 @@ test('custom material validator accepts trimmed non-empty labels with numeric ze
 test('sheet packer parses multiplication signs with optional surrounding whitespace',()=>{
  const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
  const run=runInNewContext('(()=>{'+pack+';return packCutPartsOnSheets([{size:"16×96",q:1},{size:" 16.5  ×  96 ",q:1}])})()');
- assert.equal(run.unfit,0);assert.equal(run.sheetCount,2);
+ assert.equal(run.unfit,0);assert.equal(run.sheetCount,1);
 });
 test('sheet packer rejects zero and negative dimensions instead of allocating sheets',()=>{
  const pack=app.match(/function packCutPartsOnSheets\(parts,sheetWidth=48,sheetLength=96\)\{[\s\S]*?\n\}/)[0];
