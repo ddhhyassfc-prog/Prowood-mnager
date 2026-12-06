@@ -18,8 +18,9 @@ socket.addEventListener('message', event => {
   else resolve(message.result?.result?.value);
 });
 await new Promise((resolve, reject) => {
-  socket.addEventListener('open', resolve, { once: true });
-  socket.addEventListener('error', () => reject(new Error('Could not connect to Android WebView DevTools')), { once: true });
+  const timer = setTimeout(() => reject(new Error('Timed out connecting to Android WebView DevTools')), 10000);
+  socket.addEventListener('open', () => { clearTimeout(timer); resolve(); }, { once: true });
+  socket.addEventListener('error', () => { clearTimeout(timer); reject(new Error('Could not connect to Android WebView DevTools')); }, { once: true });
 });
 function evaluate(expression) {
   const id = ++nextId;
