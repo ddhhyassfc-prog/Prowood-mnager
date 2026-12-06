@@ -104,6 +104,23 @@ jobs:
           mkdir -p /tmp/wwp-apk-check
           unzip -q app/build/outputs/apk/debug/app-debug.apk 'classes*.dex' -d /tmp/wwp-apk-check
           python -c "from pathlib import Path; dex=list(Path('/tmp/wwp-apk-check').glob('classes*.dex')); assert dex and any(b'UrduDigitClassifierPlugin' in item.read_bytes() for item in dex), 'UrduDigitClassifierPlugin missing from APK DEX'"
+      - name: Install and launch APK on Android emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          script: |
+            adb install android/app/build/outputs/apk/debug/app-debug.apk
+            adb shell am start -n pk.woodwork.pro/.MainActivity
+            sleep 8
+            adb shell pidof pk.woodwork.pro
+            if adb logcat -d -t 500 | grep -E 'FATAL EXCEPTION|Unable to start activity|NoClassDefFoundError'; then
+              echo "Android app startup error detected"
+              exit 1
+            fi
       - uses: actions/upload-artifact@v4
         with:
           name: Wood-Work-Pro-Android-APK
