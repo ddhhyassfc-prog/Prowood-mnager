@@ -14,6 +14,7 @@ on:
       - 'capacitor.config.json'
       - 'PRODUCT_SPEC.md'
       - 'tests/**'
+      - 'scripts/**'
       - 'native/**'
       - 'native-printer-entry.js'
       - 'fonts/**'
