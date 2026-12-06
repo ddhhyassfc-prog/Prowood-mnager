@@ -583,6 +583,13 @@ test('customer bill shows only material name, size and quantity in PDF and image
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
 
+test('shared sheet backup validation rejects unusable thicknesses and blank part fields',()=>{
+ assert.match(app,/!!item\.name\.trim\(\)/);
+ assert.match(app,/!!p\.name\.trim\(\)/);
+ assert.match(app,/!!p\.size\.trim\(\)/);
+ assert.match(app,/\^\\\\d\+\(\?:\\\\\.\\\\d\+\)\?mm\$/);
+});
+
 test('backup includes shared sheet projects and restore validates, persists, and rerenders them',()=>{
  const backup=app.slice(app.indexOf("$('backup').addEventListener"),app.indexOf("$('restore').addEventListener"));
  const restore=app.slice(app.indexOf("$('restore').addEventListener"),app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();'));
