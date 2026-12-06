@@ -1151,7 +1151,9 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
 
 
 test('shared sheet projects can be removed individually and persist the remaining list',()=>{
- const fn=app.match(/function removeSharedSheetProject\(index\)\{[\\s\\S]*?\\n\\}/)[0];
+ const start=app.indexOf('function removeSharedSheetProject(index){');
+ const end=app.indexOf('\\n}',start)+2;
+ const fn=app.slice(start,end);
  const state=[{name:'Wardrobe',parts:[{name:'A'}]},{name:'Kitchen',parts:[{name:'B'}]}];
  const saved=[];let rendered=0,toasted='';
  const remove=runInNewContext('(()=>{let sharedSheetProjects=state;const save=(key,value)=>saved.push([key,JSON.parse(JSON.stringify(value))]);const renderSharedSheetProjects=()=>rendered++;const toast=value=>toasted=value;'+fn+';return removeSharedSheetProject})()', {state,saved,rendered,toasted});
