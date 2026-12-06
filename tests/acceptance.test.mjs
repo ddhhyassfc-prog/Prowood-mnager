@@ -587,7 +587,9 @@ test('shared sheet backup validation rejects unusable thicknesses and blank part
  assert.match(app,/!!item\.name\.trim\(\)/);
  assert.match(app,/!!p\.name\.trim\(\)/);
  assert.match(app,/!!p\.size\.trim\(\)/);
- assert.match(app,/\^\\\\d\+\(\?:\\\\\.\\\\d\+\)\?mm\$/);
+ assert.ok(app.includes("/^[0-9]+(?:\\.[0-9]+)?mm(?: پریس)?$/"));
+ assert.ok(app.includes("['لکڑی','حوالہ'].includes(p.t)"));
+ assert.ok(app.includes("p.size&&/^\\\\s*\\\\d+"));
 });
 
 test('backup includes shared sheet projects and restore validates, persists, and rerenders them',()=>{
