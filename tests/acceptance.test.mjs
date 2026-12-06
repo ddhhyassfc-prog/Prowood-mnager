@@ -899,7 +899,7 @@ test('bed top-view drawing labels its vertical dimension as depth while other vi
  
 test('native Urdu OCR rejects oversized crops and invalid probability outputs before inference',()=>{
  assert.match(nativeOcr,/encoded\.length\(\)\s*>\s*2_800_000/);
- assert.match(nativeOcr,/bytes\.length\(\)\s*>\s*2\s*\*\s*1024\s*\*\s*1024/);
+ assert.match(nativeOcr,/bytes\.length\s*>\s*2\s*\*\s*1024\s*\*\s*1024/);
  assert.match(nativeOcr,/bounds\.inJustDecodeBounds\s*=\s*true/);
  assert.match(nativeOcr,/bounds\.outWidth\s*>\s*2048/);
  assert.match(nativeOcr,/bounds\.outHeight\s*>\s*2048/);
