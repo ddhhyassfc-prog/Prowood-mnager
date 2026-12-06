@@ -1706,3 +1706,50 @@ test('hardware validator rejects project quantity entries for unknown project ty
  assert.equal(validate({...base,projectQtyByType:{kitchen:2}}),true);
  assert.equal(validate({...base,projectQtyByType:{unknown:2}}),false);
 });
+
+
+test('shared sheet validator accepts all documented material thickness labels',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ const labels=['16mm','17mm','4mm','5mm','4mm پریس','5mm پریس','لکڑی','حوالہ'];
+ for(const t of labels)assert.equal(validate([{name:'Project',parts:[{name:'Panel',size:'16 × 96',t,q:1}]}]),true,t);
+});
+test('shared sheet validator rejects unrecognized material labels',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ assert.equal(validate([{name:'Project',parts:[{name:'Panel',size:'16 × 96',t:'18mm',q:1}]}]),false);
+});
+test('shared sheet validator accepts decimal dimensions and whitespace around multiplication sign',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ assert.equal(validate([{name:'Project',parts:[{name:'Panel',size:' 16.5 ×  95.25 ',t:'16mm',q:2}]}]),true);
+});
+test('shared sheet validator rejects malformed or non-positive panel dimensions',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ for(const size of ['16x96','0 × 96','16 × 0','-1 × 96','16 × 96 × 2',''])assert.equal(validate([{name:'Project',parts:[{name:'Panel',size,t:'16mm',q:1}]}]),false,size);
+});
+test('shared sheet validator requires positive safe integer quantities',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ for(const q of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1])assert.equal(validate([{name:'Project',parts:[{name:'Panel',size:'16 × 96',t:'16mm',q}]}]),false,String(q));
+ assert.equal(validate([{name:'Project',parts:[{name:'Panel',size:'16 × 96',t:'16mm',q:3}]}]),true);
+});
+test('shared sheet validator rejects blank project and panel names',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ assert.equal(validate([{name:' ',parts:[]}]),false);
+ assert.equal(validate([{name:'Project',parts:[{name:' ',size:'16 × 96',t:'16mm',q:1}]}]),false);
+});
+test('shared sheet validator rejects missing part arrays and non-record entries',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ assert.equal(validate([{name:'Project'}]),false);
+ assert.equal(validate([{name:'Project',parts:[null]}]),false);
+ assert.equal(validate([null]),false);
+});
+test('shared sheet validator accepts an empty project list',()=>{
+ const validate=evaluateAppValidator('isValidSharedSheetProjects');
+ assert.equal(validate([]),true);
+});
+test('custom part validator rejects non-record values and missing names',()=>{
+ const validate=evaluateAppValidator('isValidCustomPart');
+ for(const part of [null,[],{},'panel'])assert.equal(validate(part),false);
+});
+test('custom material validator accepts trimmed non-empty labels with numeric zero rate',()=>{
+ const validate=evaluateAppValidator('isValidCustomMaterial');
+ assert.equal(validate({name:'  PVC gola  ',rate:'0'}),true);
+});
