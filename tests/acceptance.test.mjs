@@ -1228,40 +1228,56 @@ test('shared sheet projects expose a delegated per-project removal action in the
 });
 
 
-function makeCustomerBillExportHarness({rowCount=1,contextAvailable=true,dataUrl='data:image/png;base64,AAAA'}={}){
- const values={billLanguage:'en',projectType:'kitchen',billNumber:'TEST-001',customerName:'Test Customer'};
- let canvasCreations=0,anchorClicks=0,dataUrlCalls=0;
- const messages=[];
- const ctx={scale(){},fillRect(){},fillText(){}};
+function makeCustomerBillExportHarness({
+ rowCount=1,contextAvailable=true,dataUrl='data:image/png;base64,AAAA',
+ billNumber='TEST-001',customerName='Test Customer',workshopName='Test Workshop',
+ workshopPhone='03000000000',confirmDraft=true,printer=null,popupAvailable=true,
+ billLanguage='en',projectType='kitchen',rows=null
+}={}){
+ const values={billLanguage,projectType,billNumber,customerName};
+ let canvasCreations=0,anchorClicks=0,dataUrlCalls=0,focusedField='';
+ let canvas=null,printHtml='',writtenHtml='',popupOpened=false;
+ const messages=[],textCalls=[],dataUrlTypes=[],downloads=[];
+ const ctx={
+  scale(...args){},fillRect(...args){},fillText(...args){textCalls.push(args);}
+ };
  const document={
   fonts:{load:async()=>{}},
   createElement(tag){
    if(tag==='canvas'){
     canvasCreations++;
-    return {width:0,height:0,getContext:()=>contextAvailable?ctx:null,toDataURL:()=>{dataUrlCalls++;return dataUrl;}};
+    canvas={width:0,height:0,getContext:()=>contextAvailable?ctx:null,toDataURL:(type,quality)=>{dataUrlCalls++;dataUrlTypes.push({type,quality});return dataUrl;}};
+    return canvas;
    }
-   if(tag==='a')return {click(){anchorClicks++;}};
+   if(tag==='a')return {download:'',href:'',click(){anchorClicks++;downloads.push({download:this.download,href:this.href});}};
    throw new Error('Unexpected element: '+tag);
   }
  };
- const env={
-  $:id=>({value:values[id]??'',focus(){}}),
-  maxCustomerBillImagePixels:16_777_216,
-  customerRows:Array.from({length:rowCount},(_,i)=>({name:'Material '+i,size:'16 × 60 in',qty:1})),
-  workshop:{workshopName:'Test Workshop',workshopPhone:'03000000000',showOwner:false,showPhone:true,showEmail:false,showAddress:false},
-  workshopLogoData:'',
-  document,
-  window:{confirm:()=>true},
-  toast:message=>messages.push(message),
-  escapeHtml:value=>String(value),
-  location:{href:'https://example.invalid/'},
-  URL
+ const window={
+  confirm:()=>confirmDraft,
+  open:()=>{popupOpened=true;if(!popupAvailable)return null;return {document:{write(html){writtenHtml=html;},close(){}}};}
  };
- const start=app.indexOf('async function exportCustomerBill');
- const end=app.indexOf('// Build marker',start);
- assert.ok(start>=0&&end>start,'customer bill export function must exist');
- const exportCustomerBill=runInNewContext('('+app.slice(start,end).trim().replace(/;\\s*$/,'')+')',env);
- return {exportCustomerBill,messages,get canvasCreations(){return canvasCreations;},get anchorClicks(){return anchorClicks;},get dataUrlCalls(){return dataUrlCalls;}};
+ if(printer)window.WoodWorkPrinter=printer;
+ const env={
+  $:id=>({value:values[id]??'',focus(){focusedField=id;}}),
+  maxCustomerBillImagePixels:16_777_216,
+  customerRows:rows||Array.from({length:rowCount},(_,i)=>({name:'Material '+i,size:'16 × 60 in',qty:1})),
+  workshop:{workshopName,workshopPhone,showOwner:false,showPhone:true,showEmail:false,showAddress:false},
+  workshopLogoData:'',document,window,toast:message=>messages.push(message),
+  escapeHtml:value=>String(value),location:{href:'https://example.invalid/'},URL
+ };
+ const fnStart=app.indexOf('async function exportCustomerBill');
+ const fnEnd=app.indexOf('// Build marker',fnStart);
+ assert.ok(fnStart>=0&&fnEnd>fnStart,'customer bill export function must exist');
+ const exportCustomerBill=runInNewContext('('+app.slice(fnStart,fnEnd).trim().replace(/;\\s*$/,'')+')',env);
+ return {
+  exportCustomerBill,messages,textCalls,dataUrlTypes,downloads,
+  get canvasCreations(){return canvasCreations;},get anchorClicks(){return anchorClicks;},
+  get dataUrlCalls(){return dataUrlCalls;},get canvas(){return canvas;},
+  get focusedField(){return focusedField;},get printHtml(){return printHtml;},
+  set printHtml(value){printHtml=value;},get writtenHtml(){return writtenHtml;},
+  get popupOpened(){return popupOpened;}
+ };
 }
 
 test('customer bill image export stops oversized bills before allocating a canvas',async()=>{
@@ -1288,4 +1304,116 @@ test('customer bill image export rejects an empty canvas data URI before clickin
  assert.equal(harness.dataUrlCalls,1);
  assert.equal(harness.anchorClicks,0);
  assert.ok(harness.messages.some(message=>message.includes('Image export failed')));
+});
+
+
+test('customer bill PNG export uses PNG encoding and a matching filename',async()=>{
+ const h=makeCustomerBillExportHarness();
+ await h.exportCustomerBill('png');
+ assert.equal(h.dataUrlTypes[0].type,'image/png');
+ assert.equal(h.downloads[0].download,'wood-work-pro-customer-bill.png');
+ assert.equal(h.anchorClicks,1);
+});
+
+test('customer bill JPG export uses JPEG encoding and the configured quality',async()=>{
+ const h=makeCustomerBillExportHarness();
+ await h.exportCustomerBill('jpg');
+ assert.deepEqual(h.dataUrlTypes[0],{type:'image/jpeg',quality:0.94});
+ assert.equal(h.downloads[0].download,'wood-work-pro-customer-bill.jpg');
+ assert.equal(h.anchorClicks,1);
+});
+
+test('customer bill export refuses an empty materials list before creating output',async()=>{
+ const h=makeCustomerBillExportHarness({rows:[]});
+ await h.exportCustomerBill('png');
+ assert.equal(h.canvasCreations,0);
+ assert.equal(h.anchorClicks,0);
+ assert.ok(h.messages.some(message=>message.includes('پہلے حساب کریں')));
+});
+
+test('customer bill export requires a bill number and focuses its field',async()=>{
+ const h=makeCustomerBillExportHarness({billNumber:'  '});
+ await h.exportCustomerBill('jpg');
+ assert.equal(h.focusedField,'billNumber');
+ assert.equal(h.canvasCreations,0);
+ assert.equal(h.anchorClicks,0);
+});
+
+test('customer bill export honors cancellation of a missing-workshop draft',async()=>{
+ const h=makeCustomerBillExportHarness({workshopName:'',confirmDraft:false});
+ await h.exportCustomerBill('png');
+ assert.equal(h.canvasCreations,0);
+ assert.equal(h.anchorClicks,0);
+});
+
+test('customer bill draft image clearly labels missing workshop details',async()=>{
+ const h=makeCustomerBillExportHarness({workshopName:'',confirmDraft:true});
+ await h.exportCustomerBill('png');
+ assert.ok(h.textCalls.some(call=>String(call[0]).includes('DRAFT BILL')));
+ assert.equal(h.anchorClicks,1);
+});
+
+test('customer bill PDF uses the native print service without allocating an image canvas',async()=>{
+ let captured='';
+ const h=makeCustomerBillExportHarness({printer:{printHtml:async payload=>{captured=payload.html;}}});
+ await h.exportCustomerBill('pdf');
+ assert.match(captured,/<th>Material<\\/th>/);
+ assert.match(captured,/<th>Size \\/ Measurement<\\/th>/);
+ assert.match(captured,/<th>Quantity<\\/th>/);
+ assert.doesNotMatch(captured,/Unit Price|Rate|Grand Total|Amount Due/);
+ assert.equal(h.canvasCreations,0);
+ assert.equal(h.anchorClicks,0);
+});
+
+test('customer bill PDF reports native print service failure without falling through',async()=>{
+ const h=makeCustomerBillExportHarness({printer:{printHtml:async()=>{throw new Error('printer unavailable');}}});
+ await h.exportCustomerBill('pdf');
+ assert.ok(h.messages.some(message=>message.includes('PDF print service unavailable')));
+ assert.equal(h.canvasCreations,0);
+ assert.equal(h.popupOpened,false);
+});
+
+test('customer bill PDF reports a blocked browser print popup',async()=>{
+ const h=makeCustomerBillExportHarness({popupAvailable:false});
+ await h.exportCustomerBill('pdf');
+ assert.ok(h.messages.some(message=>message.includes('پاپ اپ کی اجازت دیں')));
+ assert.equal(h.popupOpened,true);
+ assert.equal(h.canvasCreations,0);
+});
+
+test('customer bill browser PDF fallback creates a printable measurement-only table',async()=>{
+ const h=makeCustomerBillExportHarness();
+ await h.exportCustomerBill('pdf');
+ assert.match(h.writtenHtml,/<html lang="en" dir="ltr">/);
+ assert.match(h.writtenHtml,/Material 0/);
+ assert.match(h.writtenHtml,/16 × 60 in/);
+ assert.match(h.writtenHtml,/Quantity/);
+ assert.doesNotMatch(h.writtenHtml,/Unit Price|Rate|Grand Total|Amount Due/);
+ assert.equal(h.canvasCreations,0);
+});
+
+test('customer bill image table draws material name, measurement and quantity',async()=>{
+ const h=makeCustomerBillExportHarness({rows:[{name:'Side Panel',size:'18 × 96 in',qty:2}]});
+ await h.exportCustomerBill('png');
+ const drawn=h.textCalls.map(call=>String(call[0]));
+ assert.ok(drawn.includes('Side Panel'));
+ assert.ok(drawn.includes('18 × 96 in'));
+ assert.ok(drawn.includes('2'));
+});
+
+test('customer bill image canvas dimensions are scaled consistently',async()=>{
+ const h=makeCustomerBillExportHarness();
+ await h.exportCustomerBill('png');
+ assert.equal(h.canvas.width,2200);
+ assert.equal(h.canvas.height,606);
+});
+
+test('customer bill Urdu PDF output declares RTL document direction',async()=>{
+ let captured='';
+ const h=makeCustomerBillExportHarness({billLanguage:'ur',printer:{printHtml:async payload=>{captured=payload.html;}}});
+ await h.exportCustomerBill('pdf');
+ assert.match(captured,/<html lang="ur" dir="rtl">/);
+ assert.match(captured,/سامان/);
+ assert.match(captured,/سائز \\/ پیمائش/);
+ assert.match(captured,/تعداد/);
 });
