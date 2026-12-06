@@ -1357,9 +1357,9 @@ test('customer bill PDF uses the native print service without allocating an imag
  let captured='';
  const h=makeCustomerBillExportHarness({printer:{printHtml:async payload=>{captured=payload.html;}}});
  await h.exportCustomerBill('pdf');
- assert.match(captured,/<th>Material<\\/th>/);
- assert.match(captured,/<th>Size \\/ Measurement<\\/th>/);
- assert.match(captured,/<th>Quantity<\\/th>/);
+ assert.ok(captured.includes('<th>Material</th>'));
+ assert.ok(captured.includes('<th>Size / Measurement</th>'));
+ assert.ok(captured.includes('<th>Quantity</th>'));
  assert.doesNotMatch(captured,/Unit Price|Rate|Grand Total|Amount Due/);
  assert.equal(h.canvasCreations,0);
  assert.equal(h.anchorClicks,0);
@@ -1414,6 +1414,6 @@ test('customer bill Urdu PDF output declares RTL document direction',async()=>{
  await h.exportCustomerBill('pdf');
  assert.match(captured,/<html lang="ur" dir="rtl">/);
  assert.match(captured,/سامان/);
- assert.match(captured,/سائز \\/ پیمائش/);
+ assert.ok(captured.includes('سائز / پیمائش'));
  assert.match(captured,/تعداد/);
 });
