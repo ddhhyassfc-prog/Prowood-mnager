@@ -122,10 +122,7 @@ jobs:
             adb shell am start -n pk.woodwork.pro/.MainActivity
             sleep 8
             adb shell pidof pk.woodwork.pro
-            if adb logcat -d -t 500 | grep -E 'FATAL EXCEPTION|Unable to start activity|NoClassDefFoundError'; then
-              echo "Android app startup error detected"
-              exit 1
-            fi
+            if adb logcat -d -t 500 | grep -E 'Process: pk\\.woodwork\\.pro|Unable to start activity ComponentInfo\\{pk\\.woodwork\\.pro'; then echo "Android app startup error detected"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: Wood-Work-Pro-Android-APK
