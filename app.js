@@ -20,7 +20,7 @@ const isValidHardwareItem=item=>isRecord(item)&&typeof item.name==='string'&&!!i
 let hardwareCatalog=readStored('ww_hardware_catalog',[],value=>Array.isArray(value)&&value.every(isValidHardwareItem));
 let customerRows=[];
 let lastCalculatedParts=[];
-const isValidSharedSheetProjects=value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&typeof p.size==='string'&&typeof p.t==='string'&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0));
+const isValidSharedSheetProjects=value=>Array.isArray(value)&&value.every(item=>isRecord(item)&&typeof item.name==='string'&&!!item.name.trim()&&Array.isArray(item.parts)&&item.parts.every(p=>isRecord(p)&&typeof p.name==='string'&&!!p.name.trim()&&typeof p.size==='string'&&!!p.size.trim()&&typeof p.t==='string'&&/^\\d+(?:\\.\\d+)?mm$/.test(p.t)&&Number.isSafeInteger(Number(p.q))&&Number(p.q)>0));
 let sharedSheetProjects=readStored('ww_shared_sheet_projects',[],isValidSharedSheetProjects);
 let sketchSelected=false;
 let sketchObjectUrl=null;
