@@ -1684,7 +1684,7 @@ test('custom part validator rejects unsupported thickness values',()=>{
  for(const thickness of [3,6,18,'16mm',''])assert.equal(validate({name:'شیلف',length:30,width:20,qty:1,thickness}),false);
 });
 test('project custom-parts validator accepts each supported project type',()=>{
- const validate=evaluateAppValidator('isValidCustomPartsByType');
+ const validate=evaluateAppValidator('isValidCustomPartsByType',{isValidCustomPart:evaluateAppValidator('isValidCustomPart')});
  const part={name:'شیلف',length:30,width:20,qty:1,thickness:16};
  for(const type of ['kitchen','wardrobe','bed','door','ironingStand','custom'])assert.equal(validate({[type]:[part]}),true,type);
 });
