@@ -583,29 +583,39 @@ test('customer bill shows only material name, size and quantity in PDF and image
  assert.match(bill,/draftMissing=!workshop\.workshopName\|\|!workshop\.workshopPhone/);
 });
 
+test('backup includes shared sheet projects and restore validates, persists, and rerenders them',()=>{
+ const backup=app.slice(app.indexOf("$('backup').addEventListener"),app.indexOf("$('restore').addEventListener"));
+ const restore=app.slice(app.indexOf("$('restore').addEventListener"),app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();'));
+ assert.match(backup,/sharedSheetProjects/);
+ assert.match(restore,/const nextSharedSheetProjects=d\.sharedSheetProjects===undefined\?sharedSheetProjects:d\.sharedSheetProjects/);
+ assert.match(restore,/isValidSharedSheetProjects\(nextSharedSheetProjects\)/);
+ assert.match(restore,/save\('ww_shared_sheet_projects',sharedSheetProjects\)/);
+ assert.match(restore,/renderSharedSheetProjects\(\)/);
+});
+
 test('backup restore rolls back in-memory state and stored keys if a storage write fails',()=>{
  const i=app.indexOf("$('restore').addEventListener");
  const j=app.indexOf('loadSettings();loadCustom();loadHardwareCatalog();loadWorkshop();',i);
  const restore=app.slice(i,j);
- assert.match(restore,/const previous=\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData\}/);
- assert.match(restore,/const storageKeys=\['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'\]/);
+ assert.match(restore,/const previous=\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogoData\}/);
+ assert.match(restore,/const storageKeys=\['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog','ww_shared_sheet_projects'\]/);
  assert.match(restore,/catch\(storageError\)/);
- assert.match(restore,/\(\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData\}=previous\)/);
+ assert.match(restore,/\(\{settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogoData\}=previous\)/);
  assert.match(restore,/for\(const key of storageKeys\).*localStorage\.removeItem\(key\).*localStorage\.setItem\(key,value\)/);
  assert.match(restore,/throw storageError/);
 });
 
 test('backup restore restores original storage and memory after a mid-restore write failure',()=>{
- const start=app.indexOf(' const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,workshop,workshopLogoData}');
+ const start=app.indexOf(' const previous={settings,custom,customParts,customPartsByType,activeProjectType,hardwareCatalog,sharedSheetProjects,workshop,workshopLogoData}');
  const stop=app.indexOf("e.target.value='';});",start);
  assert.ok(start>=0&&stop>start,'restore transaction block must exist');
  const transaction=app.slice(start,stop);
  const initial={
   settings:{rate:1},custom:[{name:'old'}],customParts:[{name:'oldpart',length:1,width:1,qty:1,thickness:16}],
   customPartsByType:{kitchen:[]},activeProjectType:'kitchen',hardwareCatalog:[{name:'oldhw',rate:1,projectQty:1}],
-  workshop:{workshopName:'Old workshop'},workshopLogoData:'old-logo'
+  hardwareCatalog:[{name:'oldhw',rate:1,projectQty:1}],sharedSheetProjects:[{name:'old project',parts:[]}],workshop:{workshopName:'Old workshop'},workshopLogoData:'old-logo'
  };
- const keys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog'];
+ const keys=['ww_workshop','ww_workshop_logo','ww_settings','ww_custom','ww_custom_parts_by_type','ww_custom_parts','ww_hardware_catalog','ww_shared_sheet_projects'];
  const stored=Object.fromEntries(keys.map(k=>[k,'old:'+k]));
  let failed=false;
  const storage={
@@ -618,7 +628,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
   save(k,v){storage.setItem(k,JSON.stringify(v))},
   saveProjectCustomParts(){this.customPartsByType[this.activeProjectType]=this.customParts;this.save('ww_custom_parts_by_type',this.customPartsByType);this.save('ww_custom_parts',this.customParts)},
   saveHardwareCatalog(){storage.setItem('ww_hardware_catalog',JSON.stringify(this.hardwareCatalog))},
-  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},toast(message){messages.push(message)},
+  loadSettings(){},loadCustom(){},loadCustomParts(){},loadHardwareCatalog(){},loadWorkshop(){},renderSharedSheetProjects(){},toast(message){messages.push(message)},
   e:{target:{value:'file'}}
  };
  const nextSettings={rate:9},nextCustom=[{name:'new'}],nextParts=[{name:'newpart',length:2,width:2,qty:1,thickness:17}],nextPartsByType={kitchen:nextParts},nextHardware=[{name:'newhw',rate:2,projectQty:1}],nextWorkshop={workshopName:'New workshop'};
@@ -628,6 +638,7 @@ test('backup restore restores original storage and memory after a mid-restore wr
  assert.deepEqual(ctx.settings,initial.settings);
  assert.deepEqual(ctx.custom,initial.custom);
  assert.deepEqual(ctx.hardwareCatalog,initial.hardwareCatalog);
+ assert.deepEqual(ctx.sharedSheetProjects,initial.sharedSheetProjects);
  assert.equal(ctx.workshop.workshopName,'Old workshop');
  assert.ok(['بیک اپ فائل میں غلط یا نامکمل ڈیٹا ہے؛ کوئی تبدیلی محفوظ نہیں کی گئی','بحالی ناکام ہوئی؛ پرانا ڈیٹا مکمل واپس نہ آیا ہو سکتا ہے، براہِ کرم اسٹوریج چیک کریں'].includes(messages.at(-1)));
 });
