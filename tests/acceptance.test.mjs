@@ -591,10 +591,10 @@ test('shared sheet backup validation accepts real saved parts and rejects malfor
  const declaration=app.match(/const isValidSharedSheetProjects=([^;]+);/)[1];
  const validator=runInNewContext('('+declaration+')',{isRecord:value=>value!==null&&typeof value==='object'&&!Array.isArray(value)});
  const project=(size,t='16mm',q=1)=>[{name:'کچن',parts:[{name:'سائیڈ',size,t,q}]}];
- for(const [size,t] of [['12 × 48','16mm'],['18 × 96','17mm'],['12.5 × 48.25','4mm پریس'],['12 × 48','5mm پریس'],['12 × 48','لکڑی'],['12 × 48','حوالہ']]){
+ for(const [size,t] of [['12 × 48','16mm'],['18 × 96','17mm'],['12.5 × 48.25','4mm پریس'],['12 × 48','5mm پریس'],['12 × 48','4mm'],['12 × 48','5mm'],['12 × 48','لکڑی'],['12 × 48','حوالہ']]){
   assert.equal(validator(project(size,t)),true,'valid saved part rejected: '+size+', '+t);
  }
- for(const [size,t,q] of [['','16mm',1],['abc × 48','16mm',1],['12 × 48','3mm',1],['12 × 48','16mm',0],['12 × 48','16mm',1.5]]){
+ for(const [size,t,q] of [['','16mm',1],['abc × 48','16mm',1],['12 × 48','3mm',1],['12 × 48','18mm',1],['12 × 48','16mm پریس',1],['12 × 48','16mm',0],['12 × 48','16mm',1.5]]){
   assert.equal(validator(project(size,t,q)),false,'invalid saved part accepted: '+size+', '+t+', '+q);
  }
 });
