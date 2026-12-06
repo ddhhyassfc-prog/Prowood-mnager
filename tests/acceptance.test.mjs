@@ -1151,10 +1151,26 @@ test('shared sheet summary exposes row width usage and leftover width for worksh
 
 
 
-test('shared sheet projects expose a per-project removal action and persist removal',()=>{
- assert.match(app,/function removeSharedSheetProject\(index\)\{/);
- assert.match(app,/sharedSheetProjects\.splice\(index,1\)/);
- assert.match(app,/save\('ww_shared_sheet_projects',sharedSheetProjects\)/);
+test('shared sheet project removal rejects invalid indexes and preserves the other projects',()=>{
+ const declaration=app.match(/function removeSharedSheetProject\\(index\\)\\{[\\s\\S]*?\\n\\}/)[0];
+ const harness=runInNewContext('(()=>{let sharedSheetProjects=[{name:"Wardrobe"},{name:"Kitchen"},{name:"Bed"}];let saved=null,rendered=0,notices=0;const save=(key,value)=>{saved={key,value:[...value]}};const renderSharedSheetProjects=()=>rendered++;const toast=()=>notices++;'+declaration+';return {removeSharedSheetProject,getProjects:()=>sharedSheetProjects,getSaved:()=>saved,getRendered:()=>rendered,getNotices:()=>notices}})()');
+ assert.equal(harness.removeSharedSheetProject(-1),false);
+ assert.equal(harness.removeSharedSheetProject(3),false);
+ assert.equal(harness.removeSharedSheetProject(1.5),false);
+ assert.deepEqual(JSON.parse(JSON.stringify(harness.getProjects().map(p=>p.name))),['Wardrobe','Kitchen','Bed']);
+ assert.equal(harness.getSaved(),null);
+ assert.equal(harness.removeSharedSheetProject(1),true);
+ assert.deepEqual(JSON.parse(JSON.stringify(harness.getProjects().map(p=>p.name))),['Wardrobe','Bed']);
+ assert.equal(harness.getSaved().key,'ww_shared_sheet_projects');
+ assert.deepEqual(JSON.parse(JSON.stringify(harness.getSaved().value.map(p=>p.name))),['Wardrobe','Bed']);
+ assert.equal(harness.getRendered(),1);
+ assert.equal(harness.getNotices(),1);
+ assert.equal(harness.removeSharedSheetProject(1),true);
+ assert.deepEqual(JSON.parse(JSON.stringify(harness.getProjects().map(p=>p.name))),['Wardrobe']);
+ assert.equal(harness.getRendered(),2);
+});
+test('shared sheet projects expose a delegated per-project removal action in the rendered rows',()=>{
  assert.match(app,/data-shared-del=/);
- assert.match(app,/data-shared-del=/);
+ assert.match(app,/event\\.target\\.closest\\('\\[data-shared-del\\]'\\)/);
+ assert.match(app,/removeSharedSheetProject\\(Number\\(button\\.dataset\\.sharedDel\\)\\)/);
 });
