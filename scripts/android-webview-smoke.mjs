@@ -10,7 +10,8 @@ const pending = new Map();
 socket.addEventListener('message', event => {
   const message = JSON.parse(event.data);
   if (!message.id || !pending.has(message.id)) return;
-  const { resolve, reject } = pending.get(message.id);
+  const { resolve, reject, timer } = pending.get(message.id);
+  clearTimeout(timer);
   pending.delete(message.id);
   if (message.error) reject(new Error(message.error.message));
   else if (message.result?.exceptionDetails) reject(new Error(message.result.exceptionDetails.text || 'WebView JavaScript evaluation failed'));
@@ -23,11 +24,11 @@ await new Promise((resolve, reject) => {
 function evaluate(expression) {
   const id = ++nextId;
   return new Promise((resolve, reject) => {
-    pending.set(id, { resolve, reject });
-    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }));
-    setTimeout(() => {
+    const timer = setTimeout(() => {
       if (pending.delete(id)) reject(new Error('WebView evaluation timed out'));
     }, 10000);
+    pending.set(id, { resolve, reject, timer });
+    socket.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, returnByValue: true, awaitPromise: true } }));
   });
 }
 try {
