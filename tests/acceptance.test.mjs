@@ -1635,3 +1635,74 @@ test('readStored rejects JSON null when validator requires a record',()=>{
  const h=makeReadStoredHarness('null',{validator:value=>value!==null&&typeof value==='object'&&!Array.isArray(value)});
  const fallback={};assert.equal(h.read('workshop',fallback),fallback);
 });
+
+
+function evaluateAppValidator(name,extra={}) {
+ const patterns={
+  isValidSettings:/const isValidSettings=([^;]+);/,
+  isValidCustomMaterial:/const isValidCustomMaterial=([^;]+);/,
+  isValidCustomPart:/const isValidCustomPart=([^;]+);/,
+  isValidCustomPartsByType:/const isValidCustomPartsByType=([^;]+);/,
+  isValidHardwareItem:/const isValidHardwareItem=([^;]+);/,
+  isValidSharedSheetProjects:/const isValidSharedSheetProjects=([^;]+);/
+ };
+ const match=app.match(patterns[name]);assert.ok(match,'validator source exists: '+name);
+ const declarations=app.slice(0,app.indexOf(match[0]));
+ const setup=declarations.match(/const defaults=\{[^;]+;[\s\S]*?const projectTypes=\[[^;]+;/);
+ const sharedRecord='const isRecord=value=>value!==null&&typeof value==="object"&&!Array.isArray(value);';
+ const fn=runInNewContext('('+match[1]+')',{...extra,isRecord:extra.isRecord||((v)=>v!==null&&typeof v==='object'&&!Array.isArray(v)),defaults:extra.defaults||{},projectTypes:extra.projectTypes||['kitchen','wardrobe','bed','door','ironingStand','custom']});
+ return fn;
+}
+test('settings validator ignores unknown future keys but checks known numeric settings',()=>{
+ const validate=evaluateAppValidator('isValidSettings',{defaults:{rateLasani:1,sheetWidth:48,woodSize:'wood'}});
+ assert.equal(validate({futureSetting:'v2',rateLasani:0}),true);
+ assert.equal(validate({futureSetting:'v2',rateLasani:-1}),false);
+});
+test('settings validator rejects zero stock dimensions while allowing zero rates',()=>{
+ const validate=evaluateAppValidator('isValidSettings',{defaults:{rateLasani:1,sheetWidth:48}});
+ assert.equal(validate({rateLasani:0,sheetWidth:48}),true);
+ assert.equal(validate({rateLasani:0,sheetWidth:0}),false);
+});
+test('custom material validator rejects blank names and negative rates',()=>{
+ const validate=evaluateAppValidator('isValidCustomMaterial');
+ assert.equal(validate({name:'   ',rate:0}),false);
+ assert.equal(validate({name:'لامینیشن',rate:-0.01}),false);
+ assert.equal(validate({name:'لامینیشن',rate:0}),true);
+});
+test('custom part validator accepts the 240-inch boundary and rejects larger panels',()=>{
+ const validate=evaluateAppValidator('isValidCustomPart');
+ assert.equal(validate({name:'سائیڈ',length:240,width:240,qty:1,thickness:16}),true);
+ assert.equal(validate({name:'سائیڈ',length:240.01,width:20,qty:1,thickness:16}),false);
+});
+test('custom part validator requires positive safe integer quantities',()=>{
+ const validate=evaluateAppValidator('isValidCustomPart');
+ for(const qty of [0,-1,1.5,Number.MAX_SAFE_INTEGER+1])assert.equal(validate({name:'دروازہ',length:30,width:20,qty,thickness:16}),false);
+ assert.equal(validate({name:'دروازہ',length:30,width:20,qty:2,thickness:16}),true);
+});
+test('custom part validator rejects unsupported thickness values',()=>{
+ const validate=evaluateAppValidator('isValidCustomPart');
+ for(const thickness of [3,6,18,'16mm',''])assert.equal(validate({name:'شیلف',length:30,width:20,qty:1,thickness}),false);
+});
+test('project custom-parts validator accepts each supported project type',()=>{
+ const validate=evaluateAppValidator('isValidCustomPartsByType');
+ const part={name:'شیلف',length:30,width:20,qty:1,thickness:16};
+ for(const type of ['kitchen','wardrobe','bed','door','ironingStand','custom'])assert.equal(validate({[type]:[part]}),true,type);
+});
+test('project custom-parts validator rejects unknown project types and non-array entries',()=>{
+ const validate=evaluateAppValidator('isValidCustomPartsByType');
+ const part={name:'شیلف',length:30,width:20,qty:1,thickness:16};
+ assert.equal(validate({unknown:[part]}),false);
+ assert.equal(validate({kitchen:part}),false);
+});
+test('hardware validator accepts zero rate and rejects negative project quantities',()=>{
+ const validate=evaluateAppValidator('isValidHardwareItem');
+ const base={name:'ہینڈل',spec:'6 inch',unit:'عدد',rate:0,projectQty:0};
+ assert.equal(validate(base),true);
+ assert.equal(validate({...base,projectQty:-1}),false);
+});
+test('hardware validator rejects project quantity entries for unknown project types',()=>{
+ const validate=evaluateAppValidator('isValidHardwareItem');
+ const base={name:'رنر',spec:'soft close',unit:'جوڑا',rate:100,projectQty:1};
+ assert.equal(validate({...base,projectQtyByType:{kitchen:2}}),true);
+ assert.equal(validate({...base,projectQtyByType:{unknown:2}}),false);
+});
