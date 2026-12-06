@@ -123,8 +123,9 @@ jobs:
             adb install android/app/build/outputs/apk/debug/app-debug.apk
             adb shell am start -n pk.woodwork.pro/.MainActivity
             sleep 8
-            adb shell pidof pk.woodwork.pro
-            app_pid=$(adb shell pidof pk.woodwork.pro | tr -d '\r')
+            adb shell pidof pk.woodwork.pro > /tmp/wwp-app-pid
+            app_pid=$(cat /tmp/wwp-app-pid)
+            echo "Detected Wood Work Pro process: $app_pid"
             test -n "$app_pid"
             adb forward tcp:9222 localabstract:webview_devtools_remote_$app_pid
             node scripts/android-webview-smoke.mjs
