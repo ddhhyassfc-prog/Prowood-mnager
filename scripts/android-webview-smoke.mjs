@@ -2,11 +2,17 @@ const endpoint = 'http://127.0.0.1:9222/json';
 const response = await fetch(endpoint);
 if (!response.ok) throw new Error(`Chrome DevTools endpoint unavailable: ${response.status}`);
 const targets = await response.json();
-const target = targets.find(item => item.type === 'page' && item.webSocketDebuggerUrl);
+const target = targets.find(item => item.type === 'page' && item.webSocketDebuggerUrl && (item.url || '').includes('localhost')) || targets.find(item => item.type === 'page' && item.webSocketDebuggerUrl);
 if (!target) throw new Error('Android WebView page target not found');
 const socket = new WebSocket(target.webSocketDebuggerUrl);
 let nextId = 0;
 const pending = new Map();
+const runtimeErrors = [];
+socket.addEventListener('message', event => {
+  const message = JSON.parse(event.data);
+  if (message.method === 'Runtime.exceptionThrown') runtimeErrors.push(message.params.exceptionDetails?.text || 'Runtime exception');
+  if (message.method === 'Log.entryAdded' && message.params.entry?.level === 'error') runtimeErrors.push(message.params.entry.text);
+});
 socket.addEventListener('message', event => {
   const message = JSON.parse(event.data);
   if (!message.id || !pending.has(message.id)) return;
@@ -33,8 +39,11 @@ function evaluate(expression) {
   });
 }
 try {
-  const page = await evaluate(`({title:document.title,ready:document.readyState,calculate:!!document.querySelector('#calculate'),width:document.querySelector('#width')?.value})`);
-  if (page?.title !== 'Wood Work Pro' || !page.calculate || page.ready !== 'complete') throw new Error('Wood Work Pro WebView did not finish loading its calculator UI');
+  await evaluate(`Runtime.enable`);
+  await evaluate(`Log.enable`);
+  await new Promise(resolve => setTimeout(resolve, 1500));
+  const page = await evaluate(`({title:document.title,ready:document.readyState,url:location.href,calculate:!!document.querySelector('#calculate'),width:document.querySelector('#width')?.value,body:(document.body?.innerText||'').slice(0,1200),scripts:[...document.scripts].map(s=>s.src||'inline')})`);
+  if (page?.title !== 'Wood Work Pro' || !page.calculate || page.ready !== 'complete') throw new Error('Wood Work Pro WebView did not finish loading its calculator UI: ' + JSON.stringify({page,targets:targets.map(t=>({type:t.type,title:t.title,url:t.url})),runtimeErrors}));
   const calculation = await evaluate(`new Promise(resolve=>{document.querySelector('#calculate').click();setTimeout(()=>resolve({resultsVisible:!document.querySelector('#results').classList.contains('hidden'),cutRows:document.querySelectorAll('#cutList tr').length,sheets:document.querySelector('#sheetCount').textContent.trim(),cost:document.querySelector('#totalCost').textContent.trim()}),500)})`);
   if (!calculation?.resultsVisible || calculation.cutRows < 1 || !Number.isInteger(Number.parseInt(calculation.sheets, 10)) || Number.parseInt(calculation.sheets, 10) < 1 || !calculation.cost.startsWith('Rs.')) throw new Error('Kitchen calculation did not render valid sheet and cutting results: ' + JSON.stringify(calculation));
   const depths = await evaluate(`(()=>{const p=document.querySelector('#projectType'),d=document.querySelector('#depth');p.value='wardrobe';p.dispatchEvent(new Event('change',{bubbles:true}));const wardrobe=d.value;p.value='kitchen';p.dispatchEvent(new Event('change',{bubbles:true}));return {wardrobe,kitchen:d.value}})()`);
